@@ -1428,6 +1428,8 @@ BOOL CBasePlayerWeapon::PlayEmptySound()
 		case WEAPON_THANATOS1:
 		case WEAPON_DARTPISTOL:
 		case WEAPON_Y23S1DARTPISTOL:
+		case WEAPON_LAEVATEIN:
+		case WEAPON_RECOILBLITZ:
 			EMIT_SOUND(ENT(m_pPlayer->pev), CHAN_WEAPON, "weapons/dryfire_pistol.wav", 0.8, ATTN_NORM);
 			break;
 		default:

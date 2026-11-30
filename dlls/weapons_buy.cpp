@@ -387,6 +387,20 @@ DLL_GLOBAL WeaponAliasInfo weaponAliasInfo[] =
 	{ "at4ex",	WEAPON_AT4EX },
 	{ "rpg7",	WEAPON_RPG7 },
 	{ "bazooka",	WEAPON_BAZOOKA },
+	{ "divineblaster",	WEAPON_DIVINEBLASTER },
+	{ "heavensplitter",	WEAPON_HEAVENSPLITTER },
+	{ "laevatein",	WEAPON_LAEVATEIN },
+	{ "devastator",	WEAPON_DEVASTATOR },
+	{ "arbalest",	WEAPON_ARBALEST },
+	{ "gravityrepulsor",	WEAPON_GRAVITYREPULSOR },
+	{ "photonlauncher",	WEAPON_PHOTONLAUNCHER },
+	{ "naberius",	WEAPON_NABERIUS },
+	{ "sylphid",	WEAPON_SYLPHID },
+	{ "frostviper",	WEAPON_FROSTVIPER },
+	{ "ascalon5",	WEAPON_ASCALON5 },
+	{ "demonicviper",	WEAPON_DEMONICVIPER },
+	{ "freezeburn",	WEAPON_FREEZEBURN },
+	{ "recoilblitz",	WEAPON_RECOILBLITZ },
 
 	{ NULL,		WEAPON_NONE }
 };
@@ -452,8 +466,9 @@ DLL_GLOBAL KnifeAliasInfo knifeInfo[] =
 	{ "knife_swordbombard",	KNIFE_SWORDBOMBARD },
 	{ "z4b_mechanichand",	KNIFE_MECHANICHAND },
 	{ "z4b_shovelex",	KNIFE_SHOVELEX },
-
-	
+	{ "knife_twinshadowaxes",	KNIFE_TWINSHADOWAXES },
+	{ "knife_brionac",	KNIFE_BRIONAC },
+	{ NULL, KNIFE_NORMAL }
 };
 
 // must same as classname
@@ -1210,6 +1225,18 @@ bool IsPrimaryWeapon(int id)
 	case WEAPON_AT4EX:
 	case WEAPON_RPG7:
 	case WEAPON_BAZOOKA:
+	case WEAPON_DIVINEBLASTER:
+	case WEAPON_HEAVENSPLITTER:
+	case WEAPON_DEVASTATOR:
+	case WEAPON_ARBALEST:
+	case WEAPON_GRAVITYREPULSOR:
+	case WEAPON_PHOTONLAUNCHER:
+	case WEAPON_NABERIUS:
+	case WEAPON_SYLPHID:
+	case WEAPON_FROSTVIPER:
+	case WEAPON_ASCALON5:
+	case WEAPON_DEMONICVIPER:
+	case WEAPON_FREEZEBURN:
 		return true;
 	default:
 		break;
@@ -1285,6 +1312,8 @@ bool IsSecondaryWeapon(int id)
 	case WEAPON_FIRECRACKER:
 	case WEAPON_DARTPISTOL:
 	case WEAPON_Y23S1DARTPISTOL:
+	case WEAPON_LAEVATEIN:
+	case WEAPON_RECOILBLITZ:
 		return true;
 	default:
 		break;
@@ -1441,16 +1470,6 @@ bool MoE_HandleBuyCommands(CBasePlayer* pPlayer, const char* pszCommand)
 		ClientPrint(pPlayer->pev, HUD_PRINTCENTER, "#Cstrike_Already_Own_Weapon");
 		return false;
 	}
-#ifndef XASH_DEDICATED
-	auto iter = std::find_if(std::begin(g_MoEWeaponBuyInfoLocal), std::end(g_MoEWeaponBuyInfoLocal),
-		[pszCommand](const MoEWeaponBuyInfo_s& info) {
-			return !strcmp(info.pszClassName, pszCommand);
-		});
-
-	if (iter == std::end(g_MoEWeaponBuyInfoLocal)) {
-		return false;
-	}
-#else
 	auto iter = std::find_if(std::begin(g_MoEWeaponBuyInfo), std::end(g_MoEWeaponBuyInfo),
 		[pszCommand](const MoEWeaponBuyInfo_s& info) {
 			return !strcmp(info.pszClassName, pszCommand);
@@ -1459,7 +1478,6 @@ bool MoE_HandleBuyCommands(CBasePlayer* pPlayer, const char* pszCommand)
 	if (iter == std::end(g_MoEWeaponBuyInfo)) {
 		return false;
 	}
-#endif
 
 	if (pPlayer->m_iAccount < iter->iCost && iter->iID != WEAPON_PATROLDRONE) {
 		ClientPrint(pPlayer->pev, HUD_PRINTCENTER, "#Not_Enough_Money");

@@ -464,6 +464,34 @@ set (HLWPN_SRCS
 	# TODO(CSNZ): ../dlls/wpn_shared/z4b_shovelex.cpp
 	# TODO(CSNZ): ../dlls/wpn_shared/wpn_y23s1sfsmg.cpp
 	# TODO(CSNZ): ../dlls/wpn_shared/wpn_dartpistol.cpp
+
+	# 2020-2026 CSN:Z Super Weapons (26 weapons)
+	../dlls/wpn_shared/wpn_pianogun.cpp
+	../dlls/wpn_shared/wpn_pianogunex.cpp
+	../dlls/wpn_shared/wpn_wondercannon.cpp
+	../dlls/wpn_shared/wpn_divineblaster.cpp
+	../dlls/wpn_shared/wpn_heavensplitter.cpp
+	../dlls/wpn_shared/wpn_revivegun.cpp
+	../dlls/wpn_shared/wpn_huntbow.cpp
+	../dlls/wpn_shared/knife_twinshadowaxes.cpp
+	../dlls/wpn_shared/wpn_laevatein.cpp
+	../dlls/wpn_shared/wpn_devastator.cpp
+	../dlls/wpn_shared/wpn_divinetitan.cpp
+	../dlls/wpn_shared/knife_holysword.cpp
+	../dlls/wpn_shared/knife_whipsword.cpp
+	../dlls/wpn_shared/wpn_y22s2sfpistol.cpp
+	../dlls/wpn_shared/wpn_voidpistolex.cpp
+	../dlls/wpn_shared/wpn_arbalest.cpp
+	../dlls/wpn_shared/wpn_gravityrepulsor.cpp
+	../dlls/wpn_shared/wpn_photonlauncher.cpp
+	../dlls/wpn_shared/wpn_naberius.cpp
+	../dlls/wpn_shared/knife_brionac.cpp
+	../dlls/wpn_shared/wpn_sylphid.cpp
+	../dlls/wpn_shared/wpn_frostviper.cpp
+	../dlls/wpn_shared/wpn_ascalon5.cpp
+	../dlls/wpn_shared/wpn_demonicviper.cpp
+	../dlls/wpn_shared/wpn_freezeburn.cpp
+	../dlls/wpn_shared/wpn_recoilblitz.cpp
 	)
 
 set (HUD_SRCS

@@ -126,32 +126,42 @@ void WeaponsResource :: LoadWeaponSprites( WEAPON *pWeapon )
 
 			client_sprite_t* pList = SPR_GetList(sz, &i);
 
-			if (!pList)
-				return;
-
-			client_sprite_t* p;
-
-			char* buffer = (char*)gEngfuncs.COM_LoadFile((char*)sz, 5, nullptr);
-			char szSpriteName[32]{};
-			int x, y, w, h;
-			if (buffer && sscanf(buffer, "%s %d %d %d %d", szSpriteName, &x, &y, &w, &h) == 5)
+			if (pList)
 			{
-				sprintf(sz, "sprites/%s.spr", szSpriteName);
-				pWeapon->hInactive = pWeapon->hActive = SPR_Load(sz);
-				pWeapon->rcInactive = pWeapon->rcActive = { x, x + w, y, y + h };
+				char* buffer = (char*)gEngfuncs.COM_LoadFile((char*)sz, 5, nullptr);
+				char szSpriteName[32]{};
+				int x, y, w, h;
+				if (buffer && sscanf(buffer, "%s %d %d %d %d", szSpriteName, &x, &y, &w, &h) == 5)
+				{
+					sprintf(sz, "sprites/%s.spr", szSpriteName);
+					pWeapon->hInactive = pWeapon->hActive = SPR_Load(sz);
+					pWeapon->rcInactive = pWeapon->rcActive = { x, x + w, y, y + h };
 
-				gHR.iHistoryGap = max(gHR.iHistoryGap, pWeapon->rcActive.bottom - pWeapon->rcActive.top);
+					gHR.iHistoryGap = max(gHR.iHistoryGap, pWeapon->rcActive.bottom - pWeapon->rcActive.top);
+				}
+
+				gEngfuncs.COM_FreeFile(buffer);
+				return;
 			}
-
-			gEngfuncs.COM_FreeFile(buffer);
-			return;
 		}
 	}
 
 	client_sprite_t *pList = SPR_GetList(sz, &i);
 
 	if (!pList)
-		return;
+	{
+		// Fallback to stock HUD crosshair/slot sprite when custom weapon_*.txt is not installed yet
+		const char* szFallback = "sprites/weapon_m4a1.txt";
+		if (!strncmp(pWeapon->szName, "knife_", 6))
+			szFallback = "sprites/weapon_knife.txt";
+		else if (pWeapon->iSlot == 1)
+			szFallback = "sprites/weapon_deagle.txt";
+		else if (pWeapon->iSlot == 3)
+			szFallback = "sprites/weapon_hegrenade.txt";
+		pList = SPR_GetList((char*)szFallback, &i);
+		if (!pList)
+			return;
+	}
 
 	client_sprite_t *p;
 

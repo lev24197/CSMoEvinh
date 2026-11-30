@@ -4330,6 +4330,34 @@ void CHalfLifeMultiplay::DeathNotice(CBasePlayer* pVictim, entvars_t* pKiller, e
 						killer_weapon_name = "claymore";
 					else if (!Q_strcmp(killer_weapon_name, "claymore_mine"))
 						killer_weapon_name = "claymore";
+					else if (iId == WEAPON_DIVINEBLASTER)
+						killer_weapon_name = "divineblaster";
+					else if (iId == WEAPON_HEAVENSPLITTER)
+						killer_weapon_name = "heavensplitter";
+					else if (iId == WEAPON_LAEVATEIN)
+						killer_weapon_name = "laevatein";
+					else if (iId == WEAPON_DEVASTATOR)
+						killer_weapon_name = "devastator";
+					else if (iId == WEAPON_ARBALEST)
+						killer_weapon_name = "arbalest";
+					else if (iId == WEAPON_GRAVITYREPULSOR)
+						killer_weapon_name = "gravityrepulsor";
+					else if (iId == WEAPON_PHOTONLAUNCHER)
+						killer_weapon_name = "photonlauncher";
+					else if (iId == WEAPON_NABERIUS)
+						killer_weapon_name = "naberius";
+					else if (iId == WEAPON_SYLPHID)
+						killer_weapon_name = "sylphid";
+					else if (iId == WEAPON_FROSTVIPER)
+						killer_weapon_name = "frostviper";
+					else if (iId == WEAPON_ASCALON5)
+						killer_weapon_name = "ascalon5";
+					else if (iId == WEAPON_DEMONICVIPER)
+						killer_weapon_name = "demonicviper";
+					else if (iId == WEAPON_FREEZEBURN)
+						killer_weapon_name = "freezeburn";
+					else if (iId == WEAPON_RECOILBLITZ)
+						killer_weapon_name = "recoilblitz";
 					else
 						killer_weapon_name = STRING(pevInflictor->classname);
 				}

@@ -79,7 +79,52 @@ inline std::vector<MoEWeaponBuyInfo_s> g_MoEWeaponBuyInfo = {
     { WEAPON_G3SG1, "weapon_g3sg1",      "G3SG1",    5000, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_RIFLE },
     { WEAPON_M249, "weapon_m249",      "M249",    5750, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_MG },
 
-    { WEAPON_KNIFE, "weapon_knife", "海豹短刀",            0,    KNIFE_SLOT,          UNASSIGNED, BUY_KNIFE },
+    { WEAPON_KNIFE, "weapon_knife", "Knife",            0,    KNIFE_SLOT,          UNASSIGNED, BUY_KNIFE },
+
+    // === 2026 CSN:Z Super Weapons ===
+    { WEAPON_DEMONICVIPER,   "weapon_demonicviper",   "[2026] Demonic Viper",         6800, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_EQUIP, 1 },
+    { WEAPON_FREEZEBURN,     "weapon_freezeburn",     "[2026] Freezeburn Twin Arms",  6600, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_MG,    1 },
+    { WEAPON_RECOILBLITZ,    "weapon_recoilblitz",    "[2026] Recoil Blitz T2",       1800, PISTOL_SLOT,         UNASSIGNED, BUY_PISTOL, 1 },
+
+    // === 2025 CSN:Z Super Weapons ===
+    { WEAPON_FROSTVIPER,     "weapon_frostviper",     "[2025] Frost Viper",           6800, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_EQUIP, 1 },
+    { WEAPON_ASCALON5,       "weapon_ascalon5",       "[2025] Ascalon V",             6200, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_RIFLE, 1 },
+
+    // === 2024 CSN:Z Super Weapons ===
+    { WEAPON_NABERIUS,       "weapon_naberius",       "[2024] Arcane Naberius",       6800, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_RIFLE, 1 },
+    { KNIFE_BRIONAC,         "knife_brionac",         "[2024] Brionac",               0,    KNIFE_SLOT,          UNASSIGNED, BUY_KNIFE, 1 },
+    { WEAPON_SYLPHID,        "weapon_sylphid",        "[2024] Sylphid",               6200, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_SMG,   1 },
+
+    // === 2023 CSN:Z Super Weapons ===
+    { WEAPON_ARBALEST,       "weapon_arbalest",       "[2023] Space Arbalest",        6800, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_EQUIP, 1 },
+    { WEAPON_GRAVITYREPULSOR,"weapon_gravityrepulsor","[2023] Gravity Repulsor",      6500, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_SHOTGUN, 1 },
+    { WEAPON_PHOTONLAUNCHER, "weapon_photonlauncher", "[2023] Photon Launcher",       6000, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_SHOTGUN, 1 },
+
+    // === 2022 CSN:Z Super Weapons ===
+    { WEAPON_DIVINETITAN,    "weapon_divinetitan",    "[2022] Sandalphon",            1000, GRENADE_SLOT,        UNASSIGNED, BUY_EQUIP, 1 },
+    { KNIFE_HOLYSWORD,       "knife_holysword",       "[2022] Holy Sword",            0,    KNIFE_SLOT,          UNASSIGNED, BUY_KNIFE, 1 },
+    { KNIFE_WHIPSWORD,       "knife_whipsword",       "[2022] Whip Sword",            0,    KNIFE_SLOT,          UNASSIGNED, BUY_KNIFE, 1 },
+    { WEAPON_Y22S2SFPISTOL,  "weapon_y22s2sfpistol",  "[2022] SF Pistol EX",          1500, PISTOL_SLOT,         UNASSIGNED, BUY_PISTOL, 1 },
+    { WEAPON_VOIDPISTOLEX,   "weapon_voidpistolex",   "[2022] Void Avenger EX",       1800, PISTOL_SLOT,         UNASSIGNED, BUY_PISTOL, 1 },
+
+    // === 2021 CSN:Z Super Weapons ===
+    { WEAPON_REVIVEGUN,      "weapon_revivegun",      "[2021] Quantum Horizon",       6800, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_EQUIP, 1 },
+    { WEAPON_HUNTBOW,        "weapon_huntbow",        "[2021] Failnaught",            6200, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_RIFLE, 1 },
+    { KNIFE_TWINSHADOWAXES,  "knife_twinshadowaxes",  "[2021] Twin Shadow Axes",      0,    KNIFE_SLOT,          UNASSIGNED, BUY_KNIFE, 1 },
+    { WEAPON_LAEVATEIN,      "weapon_laevatein",      "[2021] FN57 Laevatein",        1600, PISTOL_SLOT,         UNASSIGNED, BUY_PISTOL, 1 },
+    { WEAPON_DEVASTATOR,     "weapon_devastator",     "[2021] M2HB Devastator",       6400, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_MG,    1 },
+
+    // === 2020 CSN:Z Super Weapons ===
+    { WEAPON_PIANOGUN,       "weapon_pianogun",       "[2020] Psychic Harmonium",     6500, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_EQUIP, 1 },
+    { WEAPON_PIANOGUNEX,     "weapon_pianogunex",     "[2020] Psychic Harmonium EX",  6800, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_EQUIP, 1 },
+    { WEAPON_WONDERCANNON,   "weapon_wondercannon",   "[2020] Lightning Fury",        6400, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_SHOTGUN, 1 },
+    { WEAPON_DIVINEBLASTER,  "weapon_divineblaster",  "[2020] Divine Blaster",        6800, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_RIFLE, 1 },
+    { WEAPON_HEAVENSPLITTER, "weapon_heavensplitter", "[2020] Heaven Splitter",       6600, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_SHOTGUN, 1 },
+
+    // === Existing CSO Classics Already Compiled in Repo ===
+    { WEAPON_GUNGNIR,        "weapon_gungnir",        "Gungnir",                      6000, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_EQUIP, 1 },
+    { WEAPON_VOIDPISTOL,     "weapon_voidpistol",     "Void Avenger",                 1600, PISTOL_SLOT,         UNASSIGNED, BUY_PISTOL, 1 },
+    { KNIFE_DUALSWORD,       "knife_dualsword",       "Dual Sword Phantom Slayer",    0,    KNIFE_SLOT,          UNASSIGNED, BUY_KNIFE, 1 },
 };
 
 

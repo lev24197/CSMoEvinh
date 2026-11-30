@@ -636,6 +636,8 @@ public:
 			|| m_iId == WEAPON_M79G
 			|| m_iId == WEAPON_JANUS1
 			|| m_iId == WEAPON_FIRECRACKER
+			|| m_iId == WEAPON_LAEVATEIN
+			|| m_iId == WEAPON_RECOILBLITZ
 			);
 	}
 	void SetPlayerShieldAnim();
@@ -653,6 +655,7 @@ public:
 	virtual void WeaponCallBack(int iType = 0) {};
 	virtual void FireBullet3CallBack(int iPenetration, Vector vecDir, TraceResult* pTrace) {};
 	virtual void WpnDeathCallBack(CBaseEntity* pVictim, entvars_t* pevInflictor, entvars_t* pevAttacker, float flDamage, int bitsDamageType) {};
+	virtual bool OnOwnerFatalDamage(entvars_t* pevInflictor, entvars_t* pevAttacker, float flDamage) { return false; }
 	virtual void EntityTakeDamageCallBack(int iWpnID, CBaseEntity* pVictim, entvars_t* pevInflictor, CBasePlayer* pAttacker, float flDamage, int bitsDamageType) {};
 
 public:

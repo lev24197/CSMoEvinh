@@ -354,6 +354,22 @@ enum WeaponIdType
 	WEAPON_DARTPISTOL,
 	WEAPON_Y23S1DARTPISTOL,
 
+	// 2020-2026 CSN:Z Epic & Transcendent Super Weapons
+	WEAPON_DIVINEBLASTER,    // 2020 Epic
+	WEAPON_HEAVENSPLITTER,   // 2020 Epic
+	WEAPON_LAEVATEIN,        // 2021 Transcendent Pistol
+	WEAPON_DEVASTATOR,       // 2021 Transcendent MG
+	WEAPON_ARBALEST,         // 2023 Epic (Space Arbalest)
+	WEAPON_GRAVITYREPULSOR,  // 2023 Epic
+	WEAPON_PHOTONLAUNCHER,   // 2023 Transcendent
+	WEAPON_NABERIUS,         // 2024 Epic (Arcane Naberius)
+	WEAPON_SYLPHID,          // 2024 Transcendent
+	WEAPON_FROSTVIPER,       // 2025 Epic
+	WEAPON_ASCALON5,         // 2025 Transcendent (Ascalon V)
+	WEAPON_DEMONICVIPER,     // 2026 Epic
+	WEAPON_FREEZEBURN,       // 2026 Legend/Transcendent (Freezeburn Twin Arms T3)
+	WEAPON_RECOILBLITZ,      // 2026 Transcendent Pistol (Recoil Blitz T2)
+
 };
 enum KnifeIdType
 {
@@ -416,6 +432,8 @@ enum KnifeIdType
 	KNIFE_SWORDBOMBARD,
 	KNIFE_MECHANICHAND,
 	KNIFE_SHOVELEX,
+	KNIFE_TWINSHADOWAXES,    // 2021 Epic Melee
+	KNIFE_BRIONAC,           // 2024 Epic Melee
 	NUM_KNIVES
 };
 

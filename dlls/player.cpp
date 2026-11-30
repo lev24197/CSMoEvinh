@@ -1026,6 +1026,15 @@ int CBasePlayer::TakeDamage(entvars_t *pevInflictor, entvars_t *pevAttacker, flo
 			MESSAGE_END();
 		}
 
+		if (m_pActiveItem && (pev->health - flDamage <= 0.0f))
+		{
+			CBasePlayerWeapon* pActiveWpn = dynamic_cast<CBasePlayerWeapon*>(m_pActiveItem);
+			if (pActiveWpn && pActiveWpn->OnOwnerFatalDamage(pevInflictor, pevAttacker, flDamage))
+			{
+				return 0;
+			}
+		}
+
 		LogAttack(pAttack, this, teamAttack, (int)flDamage, armorHit, pev->health - flDamage, pev->armorvalue, GetWeaponName(pevInflictor, pevAttacker));
 		fTookDamage = CBaseMonster::TakeDamage(pevInflictor, pevAttacker, (int)flDamage, bitsDamageType);
 
@@ -1230,7 +1239,23 @@ int CBasePlayer::TakeDamage(entvars_t *pevInflictor, entvars_t *pevAttacker, flo
 					|| pWeapon->m_iId == WEAPON_BUFFNG7
 					|| pWeapon->m_iId == WEAPON_WONDERCANNONEX
 					|| pWeapon->m_iId == WEAPON_RESTRICTIONPISTOL
-					|| pWeapon->m_iId == WEAPON_VOIDPISTOLEX)
+					|| pWeapon->m_iId == WEAPON_VOIDPISTOLEX
+					|| pWeapon->m_iId == WEAPON_DIVINEBLASTER
+					|| pWeapon->m_iId == WEAPON_HEAVENSPLITTER
+					|| pWeapon->m_iId == WEAPON_LAEVATEIN
+					|| pWeapon->m_iId == WEAPON_DEVASTATOR
+					|| pWeapon->m_iId == WEAPON_DIVINETITAN
+					|| pWeapon->m_iId == WEAPON_Y22S2SFPISTOL
+					|| pWeapon->m_iId == WEAPON_ARBALEST
+					|| pWeapon->m_iId == WEAPON_GRAVITYREPULSOR
+					|| pWeapon->m_iId == WEAPON_PHOTONLAUNCHER
+					|| pWeapon->m_iId == WEAPON_NABERIUS
+					|| pWeapon->m_iId == WEAPON_SYLPHID
+					|| pWeapon->m_iId == WEAPON_FROSTVIPER
+					|| pWeapon->m_iId == WEAPON_ASCALON5
+					|| pWeapon->m_iId == WEAPON_DEMONICVIPER
+					|| pWeapon->m_iId == WEAPON_FREEZEBURN
+					|| pWeapon->m_iId == WEAPON_RECOILBLITZ)
 				{
 					PLAYBACK_EVENT_FULL(FEV_HOSTONLY, pAttacker->edict(), PRECACHE_EVENT(1, "events/desperado.sc"), 0.0, 0, 0, 0.0, 0.0, (1 << 7), 0, TRUE, FALSE);
 				}

@@ -176,3 +176,4 @@ HOOK_EVENT(wpneffects, WpnEffects);
 // TODO(CSNZ): HOOK_EVENT(y22s2sfpistol, FireY22S2SFPistol);
 // TODO(CSNZ): HOOK_EVENT(sfpistol, FireSFPistol);
 // TODO(CSNZ): HOOK_EVENT(stunrifle, FireStunRifle);
+HOOK_EVENT(csnz_super, FireCSNZSuper);
