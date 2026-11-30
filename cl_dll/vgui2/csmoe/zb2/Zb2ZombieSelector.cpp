@@ -1,5 +1,6 @@
 #include "hud.h"
 #include "Zb2ZombieSelector.h"
+#include "gamemode/zb2/zb2_const.h"
 #include "CBaseViewport.h"
 
 #include <FileSystem.h>

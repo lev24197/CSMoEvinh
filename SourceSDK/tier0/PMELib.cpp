@@ -12,14 +12,14 @@
 #pragma warning( disable : 4530 )   // warning: exception handler -GX option
 
 #include "tier0/valve_off.h"
-#include "tier0/pmelib.h"
+#include "tier0/PMELib.h"
 #if _MSC_VER >=1300
 #else
 #include "winioctl.h"
 #endif
 #include "tier0/valve_on.h"
 
-#include "tier0/ioctlcodes.h"
+#include "tier0/IOCTLCodes.h"
 
 // NOTE: This has to be the last file included!
 #include "tier0/memdbgon.h"

@@ -331,11 +331,11 @@ BOOL CSgdrill::KnifeAttack(Vector vecSrc, Vector vecDir, float flDamage, float f
 #endif
 
 
-void CSgdrill::FindHullIntersection(const Vector &vecSrc, TraceResult &tr, const float *pflMins, const float *pfkMaxs, edict_t *pEntity)
+void CSgdrill::FindHullIntersection(const Vector &vecSrc, TraceResult &tr, const vec3_t pflMins, const vec3_t pfkMaxs, edict_t *pEntity)
 {
 	TraceResult trTemp;
 	float flDistance = 1000000;
-	const float *pflMinMaxs[2] = { pflMins, pfkMaxs };
+	const float *pflMinMaxs[2] = { pflMins.data(), pfkMaxs.data() };
 	Vector vecHullEnd = tr.vecEndPos;
 
 	vecHullEnd = vecSrc + ((vecHullEnd - vecSrc) * 2);

@@ -12,7 +12,7 @@
 #include <vgui/IPanel.h>
 #include <vgui/IScheme.h>
 #include <vgui/ISystem.h>
-#include <vgui/IVGUI.h>
+#include <vgui/IVGui.h>
 #include <vgui/KeyCode.h>
 
 #include <tier1/KeyValues.h>

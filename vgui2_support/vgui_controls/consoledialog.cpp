@@ -3,7 +3,7 @@
 #include <vgui/IInput.h>
 #include <vgui/IInputInternal.h>
 #include <vgui/IScheme.h>
-#include <vgui/IVGUI.h>
+#include <vgui/IVGui.h>
 #include <vgui/ISurface.h>
 #include <vgui/ILocalize.h>
 #include <vgui/KeyCode.h>
@@ -15,7 +15,7 @@
 #include <vgui_controls/TextEntry.h>
 #include <vgui_controls/RichText.h>
 
-#include <filesystem.h>
+#include <FileSystem.h>
 
 #if defined( _X360 )
 #include "xbox/xbox_win32stubs.h"

@@ -5,7 +5,7 @@
 
 #include <tier1/KeyValues.h>
 
-#include <vgui/IVGUI.h>
+#include <vgui/IVGui.h>
 #include <vgui/ISurface.h>
 #include <vgui/IPanel.h>
 

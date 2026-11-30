@@ -2,7 +2,7 @@
 
 #include "vgui_controls/Label.h"
 #include "KeyValues.h"
-#include "VGUI/IScheme.h"
+#include "vgui/IScheme.h"
 
 class CustomFontLabel : public vgui2::Label
 {

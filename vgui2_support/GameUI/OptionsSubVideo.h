@@ -14,7 +14,7 @@
 #include <vgui_controls/Panel.h>
 #include <vgui_controls/ComboBox.h>
 #include <vgui_controls/PropertyPage.h>
-#include "igameuifuncs.h"
+#include "IGameUIFuncs.h"
 
 namespace vgui2
 {

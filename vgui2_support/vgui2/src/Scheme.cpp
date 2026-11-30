@@ -19,12 +19,12 @@
 #include <vgui_controls/Controls.h>
 
 #include <tier1/KeyValues.h>
-#include <tier1/UtlVector.h>
-#include <tier1/UtlRBTree.h>
-#include <tier1/UtlSymbol.h>
+#include <tier1/utlvector.h>
+#include <tier1/utlrbtree.h>
+#include <tier1/utlsymbol.h>
 #include "Border.h"
-#include "bitmap.h"
-#include "filesystem.h"
+#include "Bitmap.h"
+#include "FileSystem.h"
 
 // memdbgon must be the last include file in a .cpp file!!!
 #include <tier0/memdbgon.h>

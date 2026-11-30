@@ -346,7 +346,7 @@ namespace sv {
 		}
 		void Init(Vector vecVelocity, float flDamage, CBasePlayer* player, int eventindex)
 		{
-			std::tie(m_BlackholeDamage, m_iTeam) = std::make_tuple(flDamage, player->m_iTeam);
+			std::tie(m_BlackholeDamage, m_iTeam) = std::make_tuple(flDamage, static_cast<TeamName>(player->m_iTeam));
 			vecForward = vecVelocity;
 			pev->velocity = vecVelocity * 600;
 			m_vecStartOrigin = pev->origin;

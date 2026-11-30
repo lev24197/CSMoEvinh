@@ -13,8 +13,8 @@
 #include <mshtmhst.h>
 
 #include <vgui/ISurface.h>
-#include "vgui/iinput.h"
-#include "vgui/iinputinternal.h"
+#include "vgui/IInput.h"
+#include "vgui/IInputInternal.h"
 #include "vgui_key_translation.h"
 
 #include <vgui_controls/Controls.h>

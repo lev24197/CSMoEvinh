@@ -29,7 +29,9 @@
 
 #include <math.h>
 
+namespace cl {
 float g_flRoundTime = 0.0f;
+}
 
 namespace cl::event::decal_reset {
 

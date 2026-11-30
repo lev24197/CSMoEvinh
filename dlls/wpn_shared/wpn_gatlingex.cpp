@@ -228,7 +228,7 @@ namespace sv {
 
 			void Init(Vector vecVelocity, float flDamage, int eventindex, CBasePlayer* player)
 			{
-				std::tie(m_fFireBallDamage, m_iTeam) = std::make_tuple(flDamage, player->m_iTeam);
+				std::tie(m_fFireBallDamage, m_iTeam) = std::make_tuple(flDamage, static_cast<TeamName>(player->m_iTeam));
 				m_vecNormalVeclocity = vecVelocity;
 				m_usFireGatlingex = eventindex;
 				pev->velocity = m_vecNormalVeclocity * 100;

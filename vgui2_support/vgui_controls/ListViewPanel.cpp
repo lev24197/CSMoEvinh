@@ -13,7 +13,7 @@
 #include <vgui/MouseCode.h>
 #include <vgui/KeyCode.h>
 #include <vgui/ISurface.h>
-#include <vgui/IVGUI.h>
+#include <vgui/IVGui.h>
 #include <vgui/IInput.h>
 #include <vgui/IInputInternal.h>
 #include <vgui/IPanel.h>

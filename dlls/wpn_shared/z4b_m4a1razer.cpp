@@ -448,7 +448,7 @@ void CM4A1Razer::SVDEXFire2(duration_t flCycleTime, BOOL fUseAutoAim)
 	if (pEnt)
 	{
 		float flExplodeDamage = g_pModRunning->DamageTrack() == DT_NONE ? 50 : 1750;
-		pEnt->Init(gpGlobals->v_forward * 1000, 0, g_pModRunning->DamageTrack() == DT_NONE ? 50 : 1750, 300, m_pPlayer->m_iTeam);
+		pEnt->Init(gpGlobals->v_forward * 1000, 0, g_pModRunning->DamageTrack() == DT_NONE ? 50 : 1750, 300, static_cast<TeamName>(m_pPlayer->m_iTeam));
 	}
 #endif
 

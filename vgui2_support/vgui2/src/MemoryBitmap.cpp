@@ -10,7 +10,7 @@
 
 #include <vgui/ISurface.h>
 
-#include "memorybitmap.h"
+#include "Memorybitmap.h"
 #include <vgui_controls/Controls.h>
 
 #include <string.h>

@@ -8,7 +8,7 @@
 #include <assert.h>
 
 #include <vgui/ISurface.h>
-#include <vgui/IVGUI.h>
+#include <vgui/IVGui.h>
 #include <vgui/IPanel.h>
 #include <vgui/VGUI.h>
 

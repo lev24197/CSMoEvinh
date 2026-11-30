@@ -23,7 +23,7 @@
 #include <vgui_controls/TextEntry.h>
 #include <vgui_controls/RichText.h>
 
-#include "igameuifuncs.h"
+#include "IGameUIFuncs.h"
 #include "keydefs.h"
 #include "FileSystem.h"
 #include "LoadingDialog.h"

@@ -10,7 +10,7 @@
 #include <vgui/ILocalize.h>
 #include <vgui/ISurface.h>
 #include <vgui/ISystem.h>
-#include <vgui/IVGUI.h>
+#include <vgui/IVGui.h>
 
 #include <tier1/KeyValues.h>
 

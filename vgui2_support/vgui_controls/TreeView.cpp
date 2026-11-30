@@ -16,7 +16,7 @@
 #include <vgui/IPanel.h>
 #include <vgui/ISurface.h>
 #include <vgui/ISystem.h>
-#include <vgui/IVgui.h>
+#include <vgui/IVGui.h>
 #include <vgui/KeyCode.h>
 #include <vgui/MouseCode.h>
 

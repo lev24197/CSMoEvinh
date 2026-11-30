@@ -1,7 +1,7 @@
 
 #include <Windows.h>
 #include <stdio.h>
-#include "UtlBuffer.h"
+#include "utlbuffer.h"
 #include <vgui/VGUI.h>
 #include <vgui_controls/Controls.h>
 #include "FileSystem.h"

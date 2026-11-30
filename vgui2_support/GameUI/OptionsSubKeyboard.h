@@ -12,7 +12,7 @@
 #endif
 
 #include "UtlVector.h"
-#include "UtlSymbol.h"
+#include "utlsymbol.h"
 
 #include <vgui_controls/PropertyPage.h>
 

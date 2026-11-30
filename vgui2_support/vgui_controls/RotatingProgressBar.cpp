@@ -11,7 +11,7 @@
 
 #include "RotatingProgressBar.h"
 
-#include <vgui/IVGUI.h>
+#include <vgui/IVGui.h>
 #include <vgui/ILocalize.h>
 #include <vgui/IScheme.h>
 #include <vgui/ISurface.h>

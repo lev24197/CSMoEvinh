@@ -37,7 +37,7 @@
 #include "MessageMap.h"
 
 #if defined( VGUI_USEKEYBINDINGMAPS )
-#include "KeyBindingMap.h"
+#include "keybindingmap.h"
 #endif
 
 #include "Controls.h"

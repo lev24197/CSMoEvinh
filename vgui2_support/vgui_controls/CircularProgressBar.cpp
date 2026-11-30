@@ -16,7 +16,7 @@
 #include <vgui/ISurface.h>
 
 #include <tier1/KeyValues.h>
-#include <mathlib/Vector2D.h>
+#include <mathlib/vector2d.h>
 
 
 // memdbgon must be the last include file in a .cpp file!!!

@@ -35,6 +35,10 @@ enum GameMode_e : byte
 	MOD_ZB4 = 11,
 	MOD_GD = 12,
 	MOD_ZBB = 13,
+	MOD_ZBZ = 14,
+	MOD_Z4E = 15,
+	MOD_ZSH = 16,
+	MOD_ZB3ZP = 17,
 };
 
 enum DamageTrack_e : byte

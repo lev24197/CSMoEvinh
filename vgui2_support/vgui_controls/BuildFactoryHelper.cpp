@@ -4,7 +4,7 @@
 //
 // $NoKeywords: $
 //=============================================================================//
-#include <vgui/IVGUI.h>
+#include <vgui/IVGui.h>
 #include "MessageMap.h"
 
 // memdbgon must be the last include file in a .cpp file!!!

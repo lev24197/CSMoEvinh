@@ -17,7 +17,7 @@
 #undef ShellExecute
 
 #include "FileSystem.h"
-#include "FileSystem_Helpers.h"
+#include "filesystem_helpers.h"
 
 #include <vgui/IInputInternal.h>
 #include <vgui_controls/Controls.h>

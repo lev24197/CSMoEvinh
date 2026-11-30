@@ -11,7 +11,7 @@
 #include <UtlVector.h>
 #include "mouseoverpanelbutton.h"
 #include "IViewportPanel.h"
-#include "IViewPort.h"
+#include "IViewport.h"
 
 #define PANEL_TEAM "TeamMenu"
 

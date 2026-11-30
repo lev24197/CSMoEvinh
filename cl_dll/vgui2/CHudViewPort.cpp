@@ -1,9 +1,9 @@
 
 #include <vgui/IInputInternal.h>
 #include <vgui/ISurface.h>
-#include <IEngineVgui.h>
+#include <IEngineVGui.h>
 
-#include "CHudViewport.h"
+#include "CHudViewPort.h"
 #include "CGameUITestPanel.h"
 #include "CClientMOTD.h"
 

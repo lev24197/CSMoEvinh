@@ -15,7 +15,7 @@
 #include <vgui_controls/ImagePanel.h>
 #include <vgui_controls/FileOpenDialog.h>
 #include <vgui_controls/MessageBox.h>
-#include <vgui/IVgui.h>
+#include <vgui/IVGui.h>
 #include <vgui/ILocalize.h>
 #include <vgui/IPanel.h>
 #include <vgui_controls/MessageBox.h>
@@ -26,7 +26,7 @@
 #include "LabeledCommandComboBox.h"
 #include "FileSystem.h"
 #include "BitmapImagePanel.h"
-#include "UtlBuffer.h"
+#include "utlbuffer.h"
 #include "ModInfo.h"
 #include "LogoFile.h"
 #include "BMPUtils.h"

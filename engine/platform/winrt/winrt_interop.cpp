@@ -12,7 +12,7 @@
 #include <winrt/Windows.Storage.AccessCache.h>
 #include <winrt/Windows.ApplicationModel.DataTransfer.h>
 
-#include <SDL_Video.h>
+#include <SDL_video.h>
 
 #include "winrt_interop.h"
 extern "C" {

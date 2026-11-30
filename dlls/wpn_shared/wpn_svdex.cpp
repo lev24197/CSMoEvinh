@@ -454,7 +454,7 @@ void CSVDEX::SVDEXFire2(duration_t flCycleTime, BOOL fUseAutoAim)
 	CSVDEXGrenade *pEnt = static_cast<CSVDEXGrenade *>(CBaseEntity::Create("svdex_grenade", vecSrc, m_pPlayer->pev->v_angle, ENT(m_pPlayer->pev)));
 	if (pEnt)
 	{
-		pEnt->Init(gpGlobals->v_forward * 1000 + gpGlobals->v_up * 135, 0, 900.0, 300, m_pPlayer->m_iTeam);
+		pEnt->Init(gpGlobals->v_forward * 1000 + gpGlobals->v_up * 135, 0, 900.0, 300, static_cast<TeamName>(m_pPlayer->m_iTeam));
 	}
 #endif
 

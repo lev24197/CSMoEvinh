@@ -23,7 +23,9 @@
 #include "weapons_moe_buy.h"
 #include "newmenus.h"
 #include "client/wdnmd.h"
+#if 0 // TODO(CSNZ): enable when z4b_shovelex is implemented
 #include "wpn_shared/z4b_shovelex.h"
+#endif
 #ifdef XASH_MYSQL
 #include "database/db_main.h"
 #endif
@@ -4414,12 +4416,14 @@ void CHalfLifeMultiplay::DeathNotice(CBasePlayer* pVictim, entvars_t* pKiller, e
 	else if (pevInflictor)
 		killer_weapon_name = STRING(pevInflictor->classname);
 
+#if 0 // TODO(CSNZ): enable when z4b_shovelex is implemented
 	if (!Q_strcmp(killer_weapon_name, "z4b_shovelex"))
 	{
 		CBasePlayerWeapon* pWeapon = static_cast<CBasePlayerWeapon*>(CBaseEntity::Instance(pevInflictor));
 
 		killer_weapon_name = SHOVELEX_CLASSNAME[pWeapon->m_iWeaponState];
 	}
+#endif
 
 	// strip the monster_* or weapon_* from the inflictor's classname
 	if (!Q_strncmp(killer_weapon_name, "weapon_", 7))

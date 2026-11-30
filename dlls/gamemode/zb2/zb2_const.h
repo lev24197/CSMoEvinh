@@ -1,4 +1,3 @@
-
 #ifndef ZB2_CONST_H
 #define ZB2_CONST_H
 #ifdef _WIN32
@@ -9,8 +8,16 @@ enum ZB2MessageType : byte
 {
 	ZB2_MESSAGE_HEALTH_RECOVERY,
 	ZB2_MESSAGE_SKILL_INIT,
-	ZB2_MESSAGE_SKILL_ACTIVATE
-
+	ZB2_MESSAGE_SKILL_ACTIVATE,
+	ZB2_MESSAGE_SKILL_ICON_CHANGE,
+	ZB2_MESSAGE_SKILL_ICON_PASS,
+	ZB2_MESSAGE_DRAW_RETINA,
+	ZB2_MESSAGE_HPBUFF,
+	ZB2_MESSAGE_ZOMBIESELECTOR,
+	ZB2_MESSAGE_ALARM,
+	ZB2_MESSAGE_TRACE_LOW_HEALTH,
+	ZB2_MESSAGE_RECORD_MAXHEALTH,
+	ZB2_MESSAGE_TRAP,
 };
 
 enum ZombieSkillSlot : byte
@@ -32,6 +39,28 @@ enum ZombieClassType : byte
 	ZOMBIE_CLASS_HEAL,
 	ZOMBIE_CLASS_DEIMOS,
 	ZOMBIE_CLASS_DEIMOS2,
+	ZOMBIE_CLASS_ZBS_DEIMOS2,
+	ZOMBIE_CLASS_TELEPORT,
+	ZOMBIE_CLASS_BOOSTER,
+	ZOMBIE_CLASS_CHINA,
+	ZOMBIE_CLASS_PASS,
+	ZOMBIE_CLASS_FLYING,
+	ZOMBIE_CLASS_REVIVAL,
+	ZOMBIE_CLASS_STAMPER,
+	ZOMBIE_CLASS_RESIDENT,
+	ZOMBIE_CLASS_WITCH,
+	ZOMBIE_CLASS_AKSHA,
+	ZOMBIE_CLASS_BOOMER,
+	ZOMBIE_CLASS_NEMESIS,
+	ZOMBIE_CLASS_SPIDER,
+	ZOMBIE_CLASS_DEATHKNIGHT,
+	ZOMBIE_CLASS_MEATWALL,
+	ZOMBIE_CLASS_Z4NORMAL,
+	ZOMBIE_CLASS_Z4SPEED,
+	ZOMBIE_CLASS_Z4HEAVY,
+	ZOMBIE_CLASS_Z4HIDDEN,
+	ZOMBIE_CLASS_Z4HUMPBACKS,
+	ZOMBIE_CLASS_SIREN,
 
 	MAX_ZOMBIE_CLASS
 };
@@ -49,6 +78,36 @@ enum ZombieSkillType : byte
 	ZOMBIE_SKILL_HEAL,
 	ZOMBIE_SKILL_SHOCK,
 	ZOMBIE_SKILL_CRAZY2,
+	ZOMBIE_SKILL_BOOSTER,
+	ZOMBIE_SKILL_TELEPORT,
+	ZOMBIE_SKILL_TELEPORT2,
+	ZOMBIE_SKILL_CHINA,
+	ZOMBIE_SKILL_STIFFEN = ZOMBIE_SKILL_CHINA,
+	ZOMBIE_SKILL_PASS,
+	ZOMBIE_SKILL_GLIDE,
+	ZOMBIE_SKILL_DIVE,
+	ZOMBIE_SKILL_REVIVAL,
+	ZOMBIE_SKILL_STAMPER,
+	ZOMBIE_SKILL_PENETRATION,
+	ZOMBIE_SKILL_JUMPUP,
+	ZOMBIE_SKILL_HOOK,
+	ZOMBIE_SKILL_JUMPUPM,
+	ZOMBIE_SKILL_ARMORRECOVERY,
+	ZOMBIE_SKILL_HPBUFF,
+	ZOMBIE_SKILL_STRENGTHRECOVERY,
+	ZOMBIE_SKILL_DASH,
+	ZOMBIE_SKILL_PILEEXP,
+	ZOMBIE_SKILL_CHARGE,
+	ZOMBIE_SKILL_DISCHARGE,
+	ZOMBIE_SKILL_SELFDESTRUCT,
+	ZOMBIE_SKILL_CREATEROCKET,
+	ZOMBIE_SKILL_WEBSHOOTER,
+	ZOMBIE_SKILL_WEBBOMB,
+	ZOMBIE_SKILL_PROTECT,
+	ZOMBIE_SKILL_DOGSHOOT,
+	ZOMBIE_SKILL_RUSH,
+	ZOMBIE_SKILL_SCREAM,
+	ZOMBIE_SKILL_SHIELD,
 
 	MAX_ZOMBIE_SKILL
 };
@@ -60,5 +119,42 @@ enum ZombieSkillStatus : byte
 	SKILL_STATUS_FREEZING,
 	SKILL_STATUS_USED
 };
+
+#ifdef __cplusplus
+#include <string>
+
+struct KeeperClassInfo_s
+{
+	std::string name;
+	std::string desc;
+	int level;
+};
+
+inline const KeeperClassInfo_s KeeperClassInfo[23] = {
+	{ "defaultzb", "Tank Zombie", 0 },
+	{ "lightzb", "Speed Zombie", 0 },
+	{ "heavyzb", "Heavy Zombie", 0 },
+	{ "pczb", "Psycho Zombie", 0 },
+	{ "doctorzb", "Heal Zombie", 0 },
+	{ "deimoszb", "Deimos Zombie", 0 },
+	{ "deimos2zb", "Ganymede Zombie", 0 },
+	{ "deimos2zb", "ZBS Deimos2", 0 },
+	{ "teleportzb", "Teleport Zombie", 99 },
+	{ "boosterzb", "Booster Zombie", 0 },
+	{ "chinazb", "China Zombie", 0 },
+	{ "passzb", "Pass Zombie", 0 },
+	{ "flyingzb", "Flying Zombie", 0 },
+	{ "revivalzb", "Revival Zombie", 99 },
+	{ "undertakerzb", "Stamper Zombie", 0 },
+	{ "residentzb", "Resident Zombie", 0 },
+	{ "witchzb", "Witch Zombie", 0 },
+	{ "akshazb", "Aksha Zombie", 0 },
+	{ "boomerzb", "Boomer Zombie", 0 },
+	{ "nemesiszb", "Nemesis Zombie", 99 },
+	{ "spiderzb", "Spider Zombie", 99 },
+	{ "deathknightzb", "Death Knight", 99 },
+	{ "sirenzb", "Siren Zombie", 0 },
+};
+#endif
 
 #endif

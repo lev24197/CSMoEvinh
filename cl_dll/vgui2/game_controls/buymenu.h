@@ -9,7 +9,7 @@
 
 #include "vgui_controls/WizardPanel.h"
 #include "IViewportPanel.h"
-#include "IViewPort.h"
+#include "IViewport.h"
 
 class CBuySubMenu;
 

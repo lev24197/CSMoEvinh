@@ -23,8 +23,8 @@
 #include <vgui/IInput.h>
 
 #include "FileSystem.h"
-#include "tier1/UtlBuffer.h"
-#include "igameuifuncs.h"
+#include "tier1/utlbuffer.h"
+#include "IGameUIFuncs.h"
 #include <vstdlib/IKeyValuesSystem.h>
 
 #include "keydefs.h"

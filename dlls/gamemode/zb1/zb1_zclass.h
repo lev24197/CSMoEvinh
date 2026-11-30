@@ -31,6 +31,8 @@ public:
 	virtual float AdjustDamageTaken(entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType) const = 0;
 	virtual void Pain_Zombie(int m_LastHitGroup, bool HasArmour) = 0;
 	virtual void DeathSound_Zombie() = 0;
+	virtual void SetStunSpeedTime(duration_t dt, float speed = 100.0f) {}
+	virtual void SetStunGravityTime(duration_t dt, float gravity = 1.0f) {}
 	// activation on constructor in order to RAII
 };
 
@@ -56,6 +58,12 @@ public:
 	void ResetMaxSpeed() const override;
 	void Pain_Zombie(int m_LastHitGroup, bool HasArmour) override;
 	void DeathSound_Zombie() override;
+	void SetStunSpeedTime(duration_t dt, float speed = 100.0f) override { m_tStunSpeedTime = gpGlobals->time + dt; ResetMaxSpeed(); }
+	void SetStunGravityTime(duration_t dt, float gravity = 1.0f) override { m_tStunGravityTime = gpGlobals->time + dt; ResetMaxSpeed(); }
+
+protected:
+	time_point_t m_tStunSpeedTime = invalid_time_point;
+	time_point_t m_tStunGravityTime = invalid_time_point;
 };
 
 }

@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <wchar.h>
-#include <UtlSymbol.h>
+#include <utlsymbol.h>
 
 #include <vgui/IBorder.h>
 #include <vgui/IInput.h>

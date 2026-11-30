@@ -220,7 +220,7 @@ public:
 
 	void Init(Vector vecVelocity, float flTouchDamage, CBasePlayer *player)
 	{
-		std::tie(m_flTouchDamage, m_iTeam) = std::make_tuple(flTouchDamage, player->m_iTeam);
+		std::tie(m_flTouchDamage, m_iTeam) = std::make_tuple(flTouchDamage, static_cast<TeamName>(player->m_iTeam));
 		pev->velocity = std::move(vecVelocity);
 		m_vecStartVelocity = pev->velocity = std::move(vecVelocity);
 		m_vecStartOrigin = pev->origin;

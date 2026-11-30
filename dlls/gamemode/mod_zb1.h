@@ -98,6 +98,8 @@ private:
 public:
 	virtual void BecomeZombie(ZombieLevel iEvolutionLevel);
 	virtual void BecomeHuman();
+	virtual void SetStunSpeedTime(duration_t dt, float speed = 100.0f) { if (m_pCharacter) m_pCharacter->SetStunSpeedTime(dt, speed); }
+	virtual void SetStunGravityTime(duration_t dt, float gravity = 1.0f) { if (m_pCharacter) m_pCharacter->SetStunGravityTime(dt, gravity); }
 
 	std::shared_ptr<IZombieModeCharacter> m_pCharacter;
 };

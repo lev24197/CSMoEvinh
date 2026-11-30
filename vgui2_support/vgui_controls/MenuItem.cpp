@@ -6,7 +6,7 @@
 //=============================================================================//
 
 #include <vgui/IScheme.h>
-#include <vgui/IVGUI.h>
+#include <vgui/IVGui.h>
 #include <vgui/ISurface.h>
 
 #include <tier1/KeyValues.h>

@@ -6,7 +6,9 @@
 #include "weapons.h"
 #include "client.h"
 #include "weapons_moe_buy.h"
+#if 0 // TODO(CSNZ): enable when wpn_patroldrone is implemented
 #include "wpn_shared/wpn_patroldrone.h"
+#endif
 
 
 namespace sv {
@@ -1515,6 +1517,7 @@ bool MoE_HandleBuyCommands(CBasePlayer* pPlayer, const char* pszCommand)
 						//buy patroldrone ammo
 						while (pGrenade)
 						{
+#if 0 // TODO(CSNZ): enable when wpn_patroldrone is implemented
 							if (pGrenade->m_iId == WEAPON_PATROLDRONE)
 							{
 								//add clip
@@ -1552,6 +1555,7 @@ bool MoE_HandleBuyCommands(CBasePlayer* pPlayer, const char* pszCommand)
 
 								return true;
 							}
+#endif
 
 							pGrenade = (CBasePlayerWeapon*)pGrenade->m_pNext;
 						}

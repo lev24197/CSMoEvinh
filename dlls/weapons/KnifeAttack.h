@@ -93,6 +93,17 @@ KnifeAttack(Vector vecSrc, Vector vecDir, float flDamage, float flRadius, int bi
 }
 inline hit_result_t
 KnifeAttack3(Vector vecSrc, Vector vecDir, float flDamage, float flRadius, float flAngleDegrees, int bitsDamageType,
+             entvars_t *pevInflictor, entvars_t *pevAttacker);
+
+inline hit_result_t
+KnifeAttack4(Vector vecSrc, Vector vecDir, float flDamage, float flRadius, float flAngleDegrees, int bitsDamageType,
+             entvars_t *pevInflictor, entvars_t *pevAttacker, BOOL = FALSE)
+{
+	return KnifeAttack3(vecSrc, vecDir, flDamage, flRadius, flAngleDegrees, bitsDamageType, pevInflictor, pevAttacker);
+}
+
+inline hit_result_t
+KnifeAttack3(Vector vecSrc, Vector vecDir, float flDamage, float flRadius, float flAngleDegrees, int bitsDamageType,
              entvars_t *pevInflictor, entvars_t *pevAttacker)
 {
 	TraceResult tr;

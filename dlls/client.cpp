@@ -31,8 +31,10 @@
 #include "player/player_zombie.h"
 #include "weapons_buy.h"
 #include "cbase/cbase_hash.h"
+#if 0 // TODO(CSNZ): enable when wpn_cannonex / wpn_turbulent1 are implemented
 #include "wpn_shared/wpn_cannonex.h"
 #include "wpn_shared/wpn_turbulent1.h"
+#endif
 #ifdef XASH_DEDICATED
 #include "player/player_fuck.h"
 #endif
@@ -45,7 +47,9 @@
 #include "newmenus.h"
 #include "client/admin.h"
 #include "client/wdnmd.h"
+#if 0 // TODO(CSNZ): enable when z4b_shovelex is implemented
 #include "wpn_shared/z4b_shovelex.h"
+#endif
 #include <tuple>
 
 namespace sv {
@@ -3641,6 +3645,7 @@ void EXT_FUNC ClientCommand(edict_t *pEntity)
 			}
 			else if (((pstr = Q_strstr(pcmd, "z4b_")) != NULL) && (pstr == pcmd))
 			{
+#if 0 // TODO(CSNZ): enable when z4b_shovelex is implemented
 				if (FStrEq(pcmd, SHOVELEX_CLASSNAME[0]) ||
 					FStrEq(pcmd, SHOVELEX_CLASSNAME[1]) ||
 					FStrEq(pcmd, SHOVELEX_CLASSNAME[2]) ||
@@ -3653,6 +3658,7 @@ void EXT_FUNC ClientCommand(edict_t *pEntity)
 					GetClassPtr<CBasePlayer>(pev)->SelectItem("z4b_shovelex");
 				}
 				else
+#endif
 					GetClassPtr<CBasePlayer>(pev)->SelectItem(pcmd);
 			}
 			else if (((pstr = Q_strstr(pcmd, "csgo_")) != NULL) && (pstr == pcmd))
@@ -4684,6 +4690,7 @@ int EXT_FUNC AddToFullPack (struct entity_state_s *state, int e, edict_t *ent, e
 
 	   if (pPlayer->m_pActiveItem)
 	   {
+#if 0 // TODO(CSNZ): enable when wpn_cannonex is implemented
 		   if (pPlayer->m_pActiveItem->m_iId == WEAPON_CANNONEX)
 		   {
 			   CCannonEX* pWeapon = (CCannonEX*)pPlayer->m_pActiveItem;
@@ -4694,6 +4701,7 @@ int EXT_FUNC AddToFullPack (struct entity_state_s *state, int e, edict_t *ent, e
 					   goto SEND_ENTITY;
 			   }
 		   }
+#endif
 	   }
    }
 

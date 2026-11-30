@@ -14,7 +14,7 @@
 #include "GameConsole.h"
 #include "GameUI_Interface.h"
 
-#include "IGameuiFuncs.h"
+#include "IGameUIFuncs.h"
 
 #include "vgui_controls/AnimationController.h"
 #include "vgui_controls/ImagePanel.h"

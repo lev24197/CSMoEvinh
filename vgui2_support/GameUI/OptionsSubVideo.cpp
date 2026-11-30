@@ -2,7 +2,7 @@
 #include "OptionsSubVideo.h"
 #include "CvarSlider.h"
 #include "CvarToggleCheckButton.h"
-#include "igameuifuncs.h"
+#include "IGameUIFuncs.h"
 #include "ModInfo.h"
 
 #include <vgui_controls/CheckButton.h>

@@ -4,7 +4,7 @@
 //
 //=============================================================================
 
-#include <vgui/IVGUI.h>
+#include <vgui/IVGui.h>
 #include "Controls.h"
 
 #include "AnimatingImagePanel.h"

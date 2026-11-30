@@ -12,7 +12,7 @@
 #include <vgui/IPanel.h>
 #include <vgui/IInputInternal.h>
 #include <vgui/ISurface.h>
-#include <vgui/IVGUI.h>
+#include <vgui/IVGui.h>
 
 #include "Controls.h"
 #include "MenuButton.h"

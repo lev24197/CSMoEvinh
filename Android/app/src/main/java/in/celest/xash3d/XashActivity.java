@@ -18,10 +18,6 @@ import java.util.List;
 import in.celest.xash3d.csbtem.BuildConfig;
 import android.provider.Settings.Secure;
 
-
-import com.tencent.bugly.crashreport.BuglyLog;
-import com.tencent.bugly.crashreport.CrashReport;
-
 import org.libsdl.app.SDLActivity;
 /**
  Xash Activity
@@ -71,14 +67,6 @@ public class XashActivity extends SDLActivity {
 		mPref = this.getSharedPreferences( "engine", 0 );
 
 		mAssetManager = this.getAssets();
-
-		CrashReport.UserStrategy strategy = new CrashReport.UserStrategy(getApplicationContext());
-		strategy.setAppVersion(String.valueOf(nativeGetBuildVersion()));
-		strategy.setEnableNativeCrashMonitor(true);
-
-
-		CrashReport.initCrashReport(getApplicationContext(), "39df575b0b", false, strategy);
-		CrashReport.setIsDevelopmentDevice(getApplicationContext(), BuildConfig.DEBUG);
 
 		nativeSetenv("XASH3D_BASEDIR", getExternalFilesDir());
 		//nativeSetenv("XASH3D_ENGLIBDIR", getFilesDir().getParentFile().getPath() + "/lib");
@@ -246,6 +234,6 @@ public class XashActivity extends SDLActivity {
 
 	public static void logToBugly(String str)
 	{
-		BuglyLog.w("Xash", str);
+		Log.w(TAG, str);
 	}
 }

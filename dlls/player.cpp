@@ -34,11 +34,13 @@
 #include "wpn_shared/wpn_hegrenade.h"
 #include "wpn_shared/wpn_flashbang.h"
 #include "wpn_shared/wpn_smokegrenade.h"
+#if 0 // TODO(CSNZ): enable when these CSNZ weapons are implemented
 #include "wpn_shared/wpn_m32venom.h"
 #include "wpn_shared/z4b_ar57amethyst.h"
 #include "wpn_shared/wpn_sgdrillex.h"
 #include "wpn_shared/wpn_guillotine.h"
 #include "wpn_shared/z4b_shovelex.h"
+#endif
 // gamemode
 #include "gamemode/mods.h"
 
@@ -953,6 +955,7 @@ int CBasePlayer::TakeDamage(entvars_t *pevInflictor, entvars_t *pevAttacker, flo
 		
 		CBaseEntity* temp = GetClassPtr<CBaseEntity>(pevInflictor);
 
+#if 0 // TODO(CSNZ): enable when wpn_m32venom is implemented
 		if (!Q_strcmp(STRING(temp->pev->classname), "m32venom_rocket"))
 		{
 			if(~m_iBuff & BUFF_M32VENOM)
@@ -974,6 +977,7 @@ int CBasePlayer::TakeDamage(entvars_t *pevInflictor, entvars_t *pevAttacker, flo
 				}
 			}
 		}
+#endif
 
 		
 
@@ -2311,6 +2315,7 @@ void CBasePlayer::Killed(entvars_t *pevAttacker, int iGib)
 			CBasePlayerWeapon* pWeapon = (CBasePlayerWeapon*)pAttackPlayer->m_pActiveItem;
 			pWeapon->m_iClip = 40;
 		}
+#if 0 // TODO(CSNZ): enable when wpn_sgdrillex is implemented
 		if (pAttackPlayer->m_pActiveItem->m_iId == WEAPON_SGDRILLEX)
 		{
 			CBasePlayerWeapon* pWeapon = (CBasePlayerWeapon*)pAttackPlayer->m_pActiveItem;
@@ -2329,6 +2334,7 @@ void CBasePlayer::Killed(entvars_t *pevAttacker, int iGib)
 			pWpn->m_flTimeNextCharge = invalid_time_point;
 			
 		}
+#endif
 		if (pAttackPlayer->m_pActiveItem->m_iId == WEAPON_Z4B_AQUARIUSPLASMAGUN)
 		{
 			CBasePlayerWeapon* pWeapon = (CBasePlayerWeapon*)pAttackPlayer->m_pActiveItem;
@@ -2376,6 +2382,7 @@ void CBasePlayer::Killed(entvars_t *pevAttacker, int iGib)
 			}
 			break;
 		}
+#if 0 // TODO(CSNZ): enable when z4b_ar57amethyst is implemented
 		case WEAPON_Z4B_AR57AMETHYST:
 		{
 
@@ -2383,6 +2390,7 @@ void CBasePlayer::Killed(entvars_t *pevAttacker, int iGib)
 			pWeapon->m_iClip = 40;
 			//m_rgAmmo[pWeapon->m_iPrimaryAmmoType] = 40;
 		}
+#endif
 		default:
 			break;
 		}
@@ -6898,12 +6906,14 @@ void CBasePlayer::SelectItem(const char *pstr)
 
 	if (pItem == m_pActiveItem)
 	{
+#if 0 // TODO(CSNZ): enable when z4b_shovelex is implemented
 		if (FClassnameIs(m_pActiveItem->pev, "z4b_shovelex"))
 		{
 			CKnifeShovelEX* pWeapon = (CKnifeShovelEX*)m_pActiveItem;
 			pWeapon->ChangeWeapon();
 			goto CHANGEMODE;
 		}
+#endif
 
 		return;
 	}
@@ -8693,6 +8703,7 @@ void CBasePlayer::DropPlayerItem(const char *pszItemName)
 				}
 			}
 
+#if 0 // TODO(CSNZ): enable when wpn_guillotine / wpn_guillotineex are implemented
 			if (FClassnameIs(pWeapon->pev, "weapon_guillotine"))
 			{
 				((CGuillotine*)pWeapon)->CrashAmmo();
@@ -8702,6 +8713,7 @@ void CBasePlayer::DropPlayerItem(const char *pszItemName)
 			{
 				((CGuillotineex*)pWeapon)->CrashAmmo();
 			}
+#endif
 
 			if (FClassnameIs(pWeapon->pev, "weapon_halogun"))
 			{

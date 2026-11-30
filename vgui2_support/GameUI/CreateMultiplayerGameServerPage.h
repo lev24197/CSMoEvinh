@@ -12,9 +12,9 @@
 #endif
 
 #include <vgui_controls/PropertyPage.h>
-#include "cvartogglecheckbutton.h"
-#include <UtlRBTree.h>
-#include <UtlSymbol.h>
+#include "CvarToggleCheckButton.h"
+#include <utlrbtree.h>
+#include <utlsymbol.h>
 
 namespace vgui2
 {

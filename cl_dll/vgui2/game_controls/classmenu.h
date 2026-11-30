@@ -13,7 +13,7 @@
 #include <vgui/KeyCode.h>
 #include "mouseoverpanelbutton.h"
 #include "IViewportPanel.h"
-#include "IViewPort.h"
+#include "IViewport.h"
 
 #define PANEL_CLASS "class"
 

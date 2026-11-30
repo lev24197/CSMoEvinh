@@ -169,10 +169,10 @@ set(HLDLL_SRCS
 	./gamemode/zb2/zb2_zclass_tank.cpp
 	./gamemode/zb2/zb2_zclass_speed.cpp
 	./gamemode/zb2/zb2_zclass_deimos2.cpp
-	./gamemode/zb2/zb2_zclass_deimos.cpp
-	./gamemode/zb2/zb2_zclass_pc.cpp
-	./gamemode/zb2/zb2_zclass_heal.cpp
-	./gamemode/zb2/zb2_zclass_heavy.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_deimos.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_pc.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_heal.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_heavy.cpp
 	./weapons_precache.cpp
 	./gamemode/zbb/zbb_basebuilder.cpp
 	./gamemode/zbb/zbb_ghost.cpp
@@ -182,53 +182,53 @@ set(HLDLL_SRCS
 	./gamemode/zbb/zbb_zombie.cpp
 	./refl/cbase_export.cpp
 	./bot/states/cs_bot_supplybox_rush.cpp
-	./gamemode/zb2/zb2_zclass_teleport.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_teleport.cpp
 	./gamemode/mod_zbb.cpp
-	./gamemode/zb2/deimostail.cpp
-	./gamemode/zb2/teleportentity.cpp
-	./gamemode/zb2/zombiebomb.cpp
-	./gamemode/zb2/zb2_zclass_booster.cpp
-	./gamemode/zb2/zb2_zclass_china.cpp
-	./gamemode/zb2/zb2_zclass_pass.cpp
-	./gamemode/zb2/zb2_zclass_flying.cpp
-	./gamemode/zb2/zb2_zclass_nemesis.cpp
+	# TODO(CSNZ): ./gamemode/zb2/deimostail.cpp
+	# TODO(CSNZ): ./gamemode/zb2/teleportentity.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zombiebomb.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_booster.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_china.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_pass.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_flying.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_nemesis.cpp
 	./balrog11cannon.cpp
-	./bunkerbuster.cpp
-	./gamemode/mod_zbz.cpp
-	./gamemode/zbz/zbz_skill.cpp
+	# TODO(CSNZ): ./bunkerbuster.cpp
+	# TODO(CSNZ): ./gamemode/mod_zbz.cpp
+	# TODO(CSNZ): ./gamemode/zbz/zbz_skill.cpp
 	./map_manager.cpp
 	./bot/states/cs_bot_defend.cpp
-	./gamemode/zb2/zb2_zclass_revival.cpp
-	./gamemode/zb2/zombietrap.cpp
-	./gamemode/zb2/zombiepile.cpp
-	./gamemode/zb2/zb2_zclass_stamper.cpp
-	./gamemode/mod_z4.cpp
-	./gamemode/zb2/zb2_zclass_resident.cpp
-	./gamemode/zb2/zb2_zclass_witch.cpp
-	./gamemode/zb2/zombiehook.cpp
-	./gamemode/zb2/zb2_zclass_zbs_deimos2.cpp
-	./gamemode/zb2/zb2_zclass_aksha.cpp
-	./gamemode/zb2/fireball.cpp
-	./gamemode/zb2/zb2_zclass_boomer.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_revival.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zombietrap.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zombiepile.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_stamper.cpp
+	# TODO(CSNZ): ./gamemode/mod_z4.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_resident.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_witch.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zombiehook.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_zbs_deimos2.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_aksha.cpp
+	# TODO(CSNZ): ./gamemode/zb2/fireball.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_boomer.cpp
 	./holyswordcannon.cpp
 	./player/player_fuck.cpp
-	./gamemode/zb2/zb2_zclass_spider.cpp
-	./gamemode/zb2/zb2_zclass_deathknight.cpp
-	./gamemode/zb2/webbomb.cpp
-	./gamemode/zb2/zb2_zclass_meatwall.cpp
-	./gamemode/zb2/zombidogegg.cpp
-	./cannonexdragon.cpp
-	./spearammo.cpp
-	./summonknifecannon.cpp
-	./gamemode/mod_z4e.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_spider.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_deathknight.cpp
+	# TODO(CSNZ): ./gamemode/zb2/webbomb.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_meatwall.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zombidogegg.cpp
+	# TODO(CSNZ): ./cannonexdragon.cpp
+	# TODO(CSNZ): ./spearammo.cpp
+	# TODO(CSNZ): ./summonknifecannon.cpp
+	# TODO(CSNZ): ./gamemode/mod_z4e.cpp
 	./sgmissilecannon.cpp
 	./newmenus.cpp
 	./client/admin.cpp
-	./gamemode/zb2/zb2_zclass_siren.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zb2_zclass_siren.cpp
 	./m95tigernet.cpp
 	./client/ghosthuntermenu.cpp
-	./gamemode/mod_zsh.cpp
-	./gamemode/zsh/zsh_building.cpp
+	# TODO(CSNZ): ./gamemode/mod_zsh.cpp
+	# TODO(CSNZ): ./gamemode/zsh/zsh_building.cpp
 	./m3dragoncannon.cpp
 	./m3dragoncannon_dragon.cpp
 	./wondercannonchain.cpp
@@ -236,36 +236,36 @@ set(HLDLL_SRCS
 	./y22s2sfpistolfield.cpp
 	./pianogunwave.cpp
 	./client/wdnmd.cpp
-	./database/db_config.cpp
-	./database/db_main.cpp
-	./gamemode/mod_zb3zp.cpp
+	# TODO(CSNZ): ./database/db_config.cpp
+	# TODO(CSNZ): ./database/db_main.cpp
+	# TODO(CSNZ): ./gamemode/mod_zb3zp.cpp
 	./lockongun_missile.cpp
-	./gamemode/zb3zp/zp_zclass_alien_boss.cpp
-	./gamemode/zb3zp/zp_zclass_source.cpp
-	./gamemode/zb3zp/zp_zclass_tank.cpp
-	./gamemode/zb3zp/zp_zclass_alien_infected.cpp
-	./gamemode/zb3zp/zp_zclass_ap.cpp
-	./gamemode/zb3zp/zp_zclass_hostex.cpp
-	./gamemode/zb3zp/zp_zclass_licker.cpp
-	./gamemode/zb3zp/zp_zclass_nohead.cpp
-	./gamemode/zb3zp/zp_zclass_pyrammid.cpp
-	./gamemode/zb3zp/zp_zclass_tf.cpp
-	./gamemode/zb3zp/zp_zclass_human.cpp
-	./guillotineammo.cpp
-	./guillotineexammo.cpp
-	./voidpistolblackhole.cpp
+	# TODO(CSNZ): ./gamemode/zb3zp/zp_zclass_alien_boss.cpp
+	# TODO(CSNZ): ./gamemode/zb3zp/zp_zclass_source.cpp
+	# TODO(CSNZ): ./gamemode/zb3zp/zp_zclass_tank.cpp
+	# TODO(CSNZ): ./gamemode/zb3zp/zp_zclass_alien_infected.cpp
+	# TODO(CSNZ): ./gamemode/zb3zp/zp_zclass_ap.cpp
+	# TODO(CSNZ): ./gamemode/zb3zp/zp_zclass_hostex.cpp
+	# TODO(CSNZ): ./gamemode/zb3zp/zp_zclass_licker.cpp
+	# TODO(CSNZ): ./gamemode/zb3zp/zp_zclass_nohead.cpp
+	# TODO(CSNZ): ./gamemode/zb3zp/zp_zclass_pyrammid.cpp
+	# TODO(CSNZ): ./gamemode/zb3zp/zp_zclass_tf.cpp
+	# TODO(CSNZ): ./gamemode/zb3zp/zp_zclass_human.cpp
+	# TODO(CSNZ): ./guillotineammo.cpp
+	# TODO(CSNZ): ./guillotineexammo.cpp
+	# TODO(CSNZ): ./voidpistolblackhole.cpp (duplicate of wpn_voidpistol.cpp)
 	./throwingknifeentity.cpp
 	./magicsgcannon.cpp
 	./m79rocket.cpp
-	./claymoremine.cpp
+	# TODO(CSNZ): ./claymoremine.cpp
 	./at4rocket.cpp
-	./gamemode/zsh/zsh_building_turret.cpp
-	./gamemode/zsh/zsh_building_turret_grenade.cpp
-	./gamemode/zsh/zsh_building_medical.cpp
-	./gamemode/zbz/supersupplybox.cpp
-	./gamemode/zbz/sentrygun.cpp
-	./gamemode/zb2/rushbox.cpp
-	./gamemode/zb2/zombiesmoke.cpp
+	# TODO(CSNZ): ./gamemode/zsh/zsh_building_turret.cpp
+	# TODO(CSNZ): ./gamemode/zsh/zsh_building_turret_grenade.cpp
+	# TODO(CSNZ): ./gamemode/zsh/zsh_building_medical.cpp
+	# TODO(CSNZ): ./gamemode/zbz/supersupplybox.cpp
+	# TODO(CSNZ): ./gamemode/zbz/sentrygun.cpp
+	# TODO(CSNZ): ./gamemode/zb2/rushbox.cpp
+	# TODO(CSNZ): ./gamemode/zb2/zombiesmoke.cpp
 	)
 
 set (HLWPN_SRCS
@@ -324,7 +324,7 @@ set (HLWPN_SRCS
 	../dlls/wpn_shared/wpn_k1a.cpp
 	../dlls/wpn_shared/wpn_kriss.cpp
 	../dlls/wpn_shared/wpn_m95.cpp
-	../dlls/wpn_shared/wpn_buffsg552ex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_buffsg552ex.cpp
 	../dlls/wpn_shared/wpn_m1887.cpp
 	../dlls/wpn_shared/wpn_scarh.cpp
 	../dlls/wpn_shared/wpn_scarl.cpp
@@ -336,7 +336,7 @@ set (HLWPN_SRCS
 	../dlls/wpn_shared/knife_skullaxe.cpp
 	../dlls/wpn_shared/knife_katana.cpp
 	../dlls/wpn_shared/knife_dragonsword.cpp
-	../dlls/wpn_shared/knife_dgaxe.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_dgaxe.cpp
 	../dlls/wpn_shared/wpn_gungnir.cpp
 	../dlls/wpn_shared/wpn_mg3.cpp
 	../dlls/wpn_shared/wpn_desperado.cpp
@@ -354,7 +354,7 @@ set (HLWPN_SRCS
 	../dlls/wpn_shared/wpn_balrog7.cpp
 	../dlls/wpn_shared/wpn_gatling.cpp
 	../dlls/wpn_shared/wpn_bow.cpp
-	../dlls/wpn_shared/wpn_huntbow.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_huntbow.cpp
 	../dlls/wpn_shared/wpn_m2.cpp
 	../dlls/wpn_shared/wpn_janus7xmas.cpp
 	../dlls/wpn_shared/wpn_chainsaw.cpp
@@ -368,7 +368,7 @@ set (HLWPN_SRCS
 	../dlls/wpn_shared/wpn_m134ex.cpp
 	../dlls/wpn_shared/wpn_starchaserar.cpp
 	../dlls/wpn_shared/wpn_gunkata.cpp
-	../dlls/wpn_shared/z4b_m37se.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_m37se.cpp
 	../dlls/wpn_shared/z4b_Frequency9.cpp
 	../dlls/wpn_shared/z4b_stormgiantx.cpp
 	../dlls/wpn_shared/z4b_lc_sword.cpp
@@ -386,284 +386,284 @@ set (HLWPN_SRCS
 	../dlls/wpn_shared/z4b_m4a1x.cpp
 	../dlls/wpn_shared/z4b_m4a1mw.cpp
 	../dlls/wpn_shared/z4b_ak47x.cpp
-	../dlls/wpn_shared/wpn_zombiebomb2.cpp
-	../dlls/wpn_shared/wpn_bendita.cpp
-	../dlls/wpn_shared/wpn_skull5.cpp
-	../dlls/wpn_shared/z4b_k1ases.cpp
-	../dlls/wpn_shared/z4b_m1887se.cpp
-	../dlls/wpn_shared/z4b_frequency1.cpp
-	../dlls/wpn_shared/wpn_balrog11.cpp
-	../dlls/wpn_shared/wpn_balrog11b.cpp
-	../dlls/wpn_shared/wpn_balrog11wc.cpp
-	../dlls/wpn_shared/knife_lance.cpp
-	../dlls/wpn_shared/wpn_m249ex.cpp
-	../dlls/wpn_shared/wpn_sfsmg.cpp
-	../dlls/wpn_shared/wpn_sfgun.cpp
-	../dlls/wpn_shared/wpn_sfmg.cpp
-	../dlls/wpn_shared/wpn_qbarrel.cpp
-	../dlls/wpn_shared/wpn_buffm249.cpp
-	../dlls/wpn_shared/knife_zombi_z4.cpp
-	../dlls/wpn_shared/wpn_pumpkin.cpp
-	../dlls/wpn_shared/wpn_buffm4a1.cpp
-	../dlls/wpn_shared/knife_stormgiant.cpp
-	../dlls/wpn_shared/wpn_buffak47.cpp
-	../dlls/wpn_shared/wpn_bison.cpp
-	../dlls/wpn_shared/knife_strongknife.cpp
-	../dlls/wpn_shared/knife_nataknifed.cpp
-	../dlls/wpn_shared/knife_thanatos9.cpp
-	../dlls/wpn_shared/wpn_y21s1jetgunmd.cpp
-	../dlls/wpn_shared/knife_skullt9.cpp
-	../dlls/wpn_shared/z4b_barrettd.cpp
-	../dlls/wpn_shared/wpn_sfsniper.cpp
-	../dlls/wpn_shared/knife_runeblade.cpp
-	../dlls/wpn_shared/wpn_plasmagun.cpp
-	../dlls/wpn_shared/knife_janus9.cpp
-	../dlls/wpn_shared/knife_balrog9.cpp
-	../dlls/wpn_shared/knife_summonknife.cpp
-	../dlls/wpn_shared/wpn_revivegun.cpp
-	../dlls/wpn_shared/knife_holysword.cpp
-	../dlls/wpn_shared/wpn_y20s2scard.cpp
-	../dlls/wpn_shared/wpn_zombielaw.cpp
-	../dlls/wpn_shared/wpn_m32venom.cpp
-	../dlls/wpn_shared/wpn_m95tiger.cpp
-	../dlls/wpn_shared/knife_y22s1holyswordmb.cpp
-	../dlls/wpn_shared/knife_magicknife.cpp
-	../dlls/wpn_shared/knife_whipsword.cpp
-	../dlls/wpn_shared/knife_zombi_z5.cpp
-	../dlls/wpn_shared/z4b_dualkukri.cpp
-	../dlls/wpn_shared/wpn_cannonex.cpp
-	../dlls/wpn_shared/wpn_speargun.cpp
-	../dlls/wpn_shared/z4b_dualslayer.cpp
-	../dlls/wpn_shared/wpn_hk23.cpp
-	../dlls/wpn_shared/wpn_m60.cpp
-	../dlls/wpn_shared/knife_jknife.cpp
-	../dlls/wpn_shared/knife_combat.cpp
-	../dlls/wpn_shared/knife_mastercombat.cpp
-	../dlls/wpn_shared/knife_hdagger.cpp
-	../dlls/wpn_shared/knife_axe.cpp
-	../dlls/wpn_shared/knife_hammer.cpp
-	../dlls/wpn_shared/wpn_mk48.cpp
-	../dlls/wpn_shared/wpn_lightzg.cpp
-	../dlls/wpn_shared/wpn_heavyzg.cpp
-	../dlls/wpn_shared/wpn_bpgm.cpp
-	../dlls/wpn_shared/wpn_m950.cpp
-	../dlls/wpn_shared/wpn_tmpdragon.cpp
-	../dlls/wpn_shared/wpn_zgun.cpp
-	../dlls/wpn_shared/wpn_k3.cpp
-	../dlls/wpn_shared/wpn_as50g.cpp
-	../dlls/wpn_shared/wpn_ak47g.cpp
-	../dlls/wpn_shared/wpn_sgmissile.cpp
-	../dlls/wpn_shared/wpn_sgmissilem.cpp
-	../dlls/wpn_shared/wpn_sgmissileex.cpp
-	../dlls/wpn_shared/wpn_cheytaclrrs.cpp
-	../dlls/wpn_shared/wpn_m400.cpp
-	../dlls/wpn_shared/wpn_m82.cpp
-	../dlls/wpn_shared/wpn_m24.cpp
-	../dlls/wpn_shared/wpn_trg42.cpp
-	../dlls/wpn_shared/wpn_aw50.cpp
-	../dlls/wpn_shared/wpn_sl8.cpp
-	../dlls/wpn_shared/wpn_sl8g.cpp
-	../dlls/wpn_shared/wpn_sl8ex.cpp
-	../dlls/wpn_shared/wpn_trg42g.cpp
-	../dlls/wpn_shared/wpn_sprifle.cpp
-	../dlls/wpn_shared/wpn_spsmg.cpp
-	../dlls/wpn_shared/z4b_holyfist.cpp
-	../dlls/wpn_shared/z4b_dualstinger.cpp
-	../dlls/wpn_shared/z4b_freedom.cpp
-	../dlls/wpn_shared/z4b_csg12ss.cpp
-	../dlls/wpn_shared/wpn_skull8.cpp
-	../dlls/wpn_shared/wpn_skull4.cpp
-	../dlls/wpn_shared/wpn_skull6.cpp
-	../dlls/wpn_shared/wpn_m249ep.cpp
-	../dlls/wpn_shared/z4b_heartstimulater.cpp
-	../dlls/wpn_shared/z4b_syringe.cpp
-	../dlls/wpn_shared/wpn_skull1.cpp
-	../dlls/wpn_shared/wpn_m3dragon.cpp
-	../dlls/wpn_shared/wpn_m3dragonm.cpp
-	../dlls/wpn_shared/wpn_herochainsaw.cpp
-	../dlls/wpn_shared/wpn_chainsawm.cpp
-	../dlls/wpn_shared/wpn_ethereal.cpp
-	../dlls/wpn_shared/wpn_railgun.cpp
-	../dlls/wpn_shared/wpn_thanatos7.cpp
-	../dlls/wpn_shared/wpn_crow7.cpp
-	../dlls/wpn_shared/wpn_winggun.cpp
-	../dlls/wpn_shared/wpn_m950se.cpp
-	../dlls/wpn_shared/wpn_chainsawex.cpp
-	../dlls/wpn_shared/wpn_lasersg.cpp
-	../dlls/wpn_shared/wpn_wondercannon.cpp
-	../dlls/wpn_shared/knife_y22s2sfsword.cpp
-	../dlls/wpn_shared/wpn_sfpistol.cpp
-	../dlls/wpn_shared/wpn_y22s2sfpistol.cpp
-	../dlls/wpn_shared/wpn_pianogun.cpp
-	../dlls/wpn_shared/wpn_pianogunex.cpp
-	../dlls/wpn_shared/wpn_stunrifle.cpp
-	../dlls/wpn_shared/z4b_ragingbull.cpp
-	../dlls/wpn_shared/wpn_kronos12.cpp
-	../dlls/wpn_shared/wpn_crossbowex21.cpp
-	../dlls/wpn_shared/wpn_buffawp.cpp
-	../dlls/wpn_shared/wpn_divinetitan.cpp
-	../dlls/wpn_shared/wpn_railcannon.cpp
-	../dlls/wpn_shared/wpn_skull11.cpp
-	../dlls/wpn_shared/wpn_janus11.cpp
-	../dlls/wpn_shared/wpn_crow5.cpp
-	../dlls/wpn_shared/wpn_janusmk5.cpp
-	../dlls/wpn_shared/wpn_janus3.cpp
-	../dlls/wpn_shared/wpn_crow3.cpp
-	../dlls/wpn_shared/wpn_crow11.cpp
-	../dlls/wpn_shared/z4b_m60amethyst.cpp
-	../dlls/wpn_shared/z4b_ar57amethyst.cpp
-	../dlls/wpn_shared/z4b_acramethyst.cpp
-	../dlls/wpn_shared/z4b_dbarrelamethyst.cpp
-	../dlls/wpn_shared/z4b_deagleamethyst.cpp
-	../dlls/wpn_shared/wpn_crossbow.cpp
-	../dlls/wpn_shared/wpn_broad.cpp
-	../dlls/wpn_shared/wpn_sgdrillex.cpp
-	../dlls/wpn_shared/wpn_balrog1.cpp
-	../dlls/wpn_shared/wpn_sapientia.cpp
-	../dlls/wpn_shared/wpn_balrog3.cpp
-	../dlls/wpn_shared/wpn_coilmg.cpp
-	../dlls/wpn_shared/wpn_charger7.cpp
-	../dlls/wpn_shared/wpn_charger5.cpp
-	../dlls/wpn_shared/wpn_airburster.cpp
-	../dlls/wpn_shared/wpn_poisongun.cpp
-	../dlls/wpn_shared/wpn_flamethrower.cpp
-	../dlls/wpn_shared/wpn_watercannon.cpp
-	../dlls/wpn_shared/wpn_spmg.cpp
-	../dlls/wpn_shared/wpn_lockongun.cpp
-	../dlls/wpn_shared/wpn_patroldrone.cpp
-	../dlls/wpn_shared/z4b_aquariusplasmagun.cpp
-	../dlls/wpn_shared/wpn_fglauncher.cpp
-	../dlls/wpn_shared/wpn_bloodhunter.cpp
-	../dlls/wpn_shared/wpn_buffaug.cpp
-	../dlls/wpn_shared/wpn_buffsg552.cpp
-	../dlls/wpn_shared/wpn_m1887g.cpp
-	../dlls/wpn_shared/wpn_cameragun.cpp
-	../dlls/wpn_shared/wpn_mgsm.cpp
-	../dlls/wpn_shared/wpn_bunkerbuster.cpp
-	../dlls/wpn_shared/wpn_thunderpistol.cpp
-	../dlls/wpn_shared/wpn_balrog5.cpp
-	../dlls/wpn_shared/wpn_thanatos11.cpp
-	../dlls/wpn_shared/wpn_m1887xmas.cpp
-	../dlls/wpn_shared/wpn_kronos5.cpp
-	../dlls/wpn_shared/wpn_an94.cpp
-	../dlls/wpn_shared/wpn_m16a4.cpp
-	../dlls/wpn_shared/wpn_kronos7.cpp
-	../dlls/wpn_shared/wpn_kronos3.cpp
-	../dlls/wpn_shared/wpn_kronos1.cpp
-	../dlls/wpn_shared/wpn_laserfist.cpp
-	../dlls/wpn_shared/wpn_laserfistex.cpp
-	../dlls/wpn_shared/wpn_rainbowgun.cpp
-	../dlls/wpn_shared/wpn_guillotine.cpp
-	../dlls/wpn_shared/wpn_guillotineex.cpp
-	../dlls/wpn_shared/wpn_speargunm.cpp
-	../dlls/wpn_shared/wpn_kingcobra.cpp
-	../dlls/wpn_shared/wpn_spsg.cpp
-	../dlls/wpn_shared/wpn_destroyer.cpp
-	../dlls/wpn_shared/wpn_blockar.cpp
-	../dlls/wpn_shared/wpn_blockmg.cpp
-	../dlls/wpn_shared/wpn_blockas.cpp
-	../dlls/wpn_shared/wpn_coilgun.cpp
-	../dlls/wpn_shared/wpn_bouncer.cpp
-	../dlls/wpn_shared/wpn_thanatos5.cpp
-	../dlls/wpn_shared/wpn_oicw.cpp
-	../dlls/wpn_shared/wpn_starchasersr.cpp
-	../dlls/wpn_shared/wpn_m1garand.cpp
-	../dlls/wpn_shared/wpn_dualkrisshero.cpp
-	../dlls/wpn_shared/wpn_skull2.cpp
-	../dlls/wpn_shared/wpn_dualuzi.cpp
-	../dlls/wpn_shared/wpn_spas12.cpp
-	../dlls/wpn_shared/wpn_spas12ex.cpp
-	../dlls/wpn_shared/wpn_spas12ex2.cpp
-	../dlls/wpn_shared/wpn_gilboaex.cpp
-	../dlls/wpn_shared/wpn_musket.cpp
-	../dlls/wpn_shared/wpn_buffng7.cpp
-	../dlls/wpn_shared/wpn_bufffiveseven.cpp
-	../dlls/wpn_shared/wpn_guitar.cpp
-	../dlls/wpn_shared/wpn_violingun.cpp
-	../dlls/wpn_shared/wpn_holybomb.cpp
-	../dlls/wpn_shared/wpn_wondercannonex.cpp
-	../dlls/wpn_shared/wpn_cake.cpp
-	../dlls/wpn_shared/wpn_mooncake.cpp
-	../dlls/wpn_shared/wpn_heartbomb.cpp
-	../dlls/wpn_shared/wpn_fgrenade.cpp
-	../dlls/wpn_shared/wpn_fgrenade2.cpp
-	../dlls/wpn_shared/wpn_m24grenade.cpp
-	../dlls/wpn_shared/wpn_cartfrag.cpp
-	../dlls/wpn_shared/wpn_sfgrenade.cpp
-	../dlls/wpn_shared/wpn_chaingren.cpp
-	../dlls/wpn_shared/z4b_tiga.cpp
-	../dlls/wpn_shared/wpn_restrictionpistol.cpp
-	../dlls/wpn_shared/knife_y22s3dragonsword.cpp
-	../dlls/wpn_shared/wpn_janus7.cpp
-	../dlls/wpn_shared/wpn_y22s3janus7.cpp
-	../dlls/wpn_shared/wpn_voidpistolex.cpp
-	../dlls/wpn_shared/wpn_waterpistol.cpp
-	../dlls/wpn_shared/knife_monkeywpnset3.cpp
-	../dlls/wpn_shared/knife_ozwpnset3.cpp
-	../dlls/wpn_shared/wpn_monkeywpnset2.cpp
-	../dlls/wpn_shared/wpn_dualkriss.cpp
-	../dlls/wpn_shared/wpn_mosin.cpp
-	../dlls/wpn_shared/z4b_steyrtmpd.cpp
-	../dlls/wpn_shared/wpn_tknife.cpp
-	../dlls/wpn_shared/wpn_tknifeex.cpp
-	../dlls/wpn_shared/wpn_tknifeex2.cpp
-	../dlls/wpn_shared/wpn_laserminigun.cpp
-	../dlls/wpn_shared/wpn_mk3a1.cpp
-	../dlls/wpn_shared/wpn_mk3a1se.cpp
-	../dlls/wpn_shared/wpn_drillgun.cpp
-	../dlls/wpn_shared/wpn_vulcanus3.cpp
-	../dlls/wpn_shared/wpn_vulcanus11.cpp
-	../dlls/wpn_shared/wpn_vulcanus7.cpp
-	../dlls/wpn_shared/wpn_skull3.cpp
-	../dlls/wpn_shared/wpn_skull3d.cpp
-	../dlls/wpn_shared/z4b_deathray.cpp
-	../dlls/wpn_shared/wpn_cartredl.cpp
-	../dlls/wpn_shared/wpn_cartredh.cpp
-	../dlls/wpn_shared/wpn_cartbluec.cpp
-	../dlls/wpn_shared/wpn_cartblues.cpp
-	../dlls/wpn_shared/knife_tomahawk.cpp
-	../dlls/wpn_shared/knife_crowbarcraft.cpp
-	../dlls/wpn_shared/knife_vulcanus9.cpp
-	../dlls/wpn_shared/wpn_magicsg.cpp
-	../dlls/wpn_shared/z4b_malorian3516.cpp
-	../dlls/wpn_shared/knife_sfsword.cpp
-	../dlls/wpn_shared/knife_dragontail.cpp
-	../dlls/wpn_shared/knife_katanad.cpp
-	../dlls/wpn_shared/knife_crow9.cpp
-	../dlls/wpn_shared/knife_turbulent9.cpp
-	../dlls/wpn_shared/knife_spknife.cpp
-	../dlls/wpn_shared/knife_swordbombard.cpp
-	../dlls/wpn_shared/knife_ironfan.cpp
-	../dlls/wpn_shared/wpn_thanatos3.cpp
-	../dlls/wpn_shared/wpn_dfpistol.cpp
-	../dlls/wpn_shared/wpn_turbulent1.cpp
-	../dlls/wpn_shared/wpn_vulcanus1.cpp
-	../dlls/wpn_shared/wpn_crow1.cpp
-	../dlls/wpn_shared/wpn_thanatos1.cpp
-	../dlls/wpn_shared/wpn_vulcanus5.cpp
-	../dlls/wpn_shared/wpn_m79.cpp
-	../dlls/wpn_shared/wpn_m79g.cpp
-	../dlls/wpn_shared/wpn_firecracker.cpp
-	../dlls/wpn_shared/wpn_hk121ex.cpp
-	../dlls/wpn_shared/wpn_claymore.cpp
-	../dlls/wpn_shared/wpn_at4.cpp
-	../dlls/wpn_shared/wpn_sbmine.cpp
-	../dlls/wpn_shared/wpn_at4ex.cpp
-	../dlls/wpn_shared/wpn_bazooka.cpp
-	../dlls/wpn_shared/wpn_janus1.cpp
-	../dlls/wpn_shared/wpn_halogun.cpp
-	../dlls/wpn_shared/wpn_chainsr.cpp
-	../dlls/wpn_shared/z4b_mechanicherogun.cpp
-	../dlls/wpn_shared/z4b_mechanicxm214.cpp
-	../dlls/wpn_shared/z4b_mechanichand.cpp
-	../dlls/wpn_shared/wpn_stickybomb.cpp
-	../dlls/wpn_shared/wpn_holybombex.cpp
-	../dlls/wpn_shared/wpn_waterbomb.cpp
-	../dlls/wpn_shared/wpn_y20s1grenade.cpp
-	../dlls/wpn_shared/wpn_chinaeventbomb.cpp
-	../dlls/wpn_shared/z4b_shovelex.cpp
-	../dlls/wpn_shared/wpn_y23s1sfsmg.cpp
-	../dlls/wpn_shared/wpn_dartpistol.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_zombiebomb2.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_bendita.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_skull5.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_k1ases.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_m1887se.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_frequency1.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_balrog11.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_balrog11b.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_balrog11wc.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_lance.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m249ex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_sfsmg.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_sfgun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_sfmg.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_qbarrel.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_buffm249.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_zombi_z4.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_pumpkin.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_buffm4a1.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_stormgiant.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_buffak47.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_bison.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_strongknife.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_nataknifed.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_thanatos9.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_y21s1jetgunmd.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_skullt9.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_barrettd.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_sfsniper.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_runeblade.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_plasmagun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_janus9.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_balrog9.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_summonknife.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_revivegun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_holysword.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_y20s2scard.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_zombielaw.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m32venom.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m95tiger.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_y22s1holyswordmb.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_magicknife.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_whipsword.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_zombi_z5.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_dualkukri.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_cannonex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_speargun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_dualslayer.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_hk23.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m60.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_jknife.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_combat.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_mastercombat.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_hdagger.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_axe.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_hammer.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_mk48.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_lightzg.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_heavyzg.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_bpgm.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m950.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_tmpdragon.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_zgun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_k3.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_as50g.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_ak47g.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_sgmissile.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_sgmissilem.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_sgmissileex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_cheytaclrrs.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m400.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m82.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m24.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_trg42.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_aw50.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_sl8.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_sl8g.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_sl8ex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_trg42g.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_sprifle.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_spsmg.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_holyfist.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_dualstinger.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_freedom.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_csg12ss.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_skull8.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_skull4.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_skull6.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m249ep.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_heartstimulater.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_syringe.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_skull1.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m3dragon.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m3dragonm.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_herochainsaw.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_chainsawm.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_ethereal.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_railgun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_thanatos7.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_crow7.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_winggun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m950se.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_chainsawex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_lasersg.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_wondercannon.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_y22s2sfsword.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_sfpistol.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_y22s2sfpistol.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_pianogun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_pianogunex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_stunrifle.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_ragingbull.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_kronos12.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_crossbowex21.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_buffawp.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_divinetitan.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_railcannon.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_skull11.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_janus11.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_crow5.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_janusmk5.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_janus3.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_crow3.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_crow11.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_m60amethyst.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_ar57amethyst.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_acramethyst.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_dbarrelamethyst.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_deagleamethyst.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_crossbow.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_broad.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_sgdrillex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_balrog1.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_sapientia.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_balrog3.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_coilmg.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_charger7.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_charger5.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_airburster.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_poisongun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_flamethrower.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_watercannon.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_spmg.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_lockongun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_patroldrone.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_aquariusplasmagun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_fglauncher.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_bloodhunter.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_buffaug.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_buffsg552.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m1887g.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_cameragun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_mgsm.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_bunkerbuster.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_thunderpistol.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_balrog5.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_thanatos11.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m1887xmas.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_kronos5.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_an94.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m16a4.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_kronos7.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_kronos3.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_kronos1.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_laserfist.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_laserfistex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_rainbowgun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_guillotine.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_guillotineex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_speargunm.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_kingcobra.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_spsg.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_destroyer.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_blockar.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_blockmg.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_blockas.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_coilgun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_bouncer.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_thanatos5.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_oicw.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_starchasersr.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m1garand.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_dualkrisshero.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_skull2.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_dualuzi.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_spas12.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_spas12ex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_spas12ex2.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_gilboaex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_musket.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_buffng7.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_bufffiveseven.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_guitar.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_violingun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_holybomb.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_wondercannonex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_cake.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_mooncake.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_heartbomb.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_fgrenade.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_fgrenade2.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m24grenade.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_cartfrag.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_sfgrenade.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_chaingren.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_tiga.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_restrictionpistol.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_y22s3dragonsword.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_janus7.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_y22s3janus7.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_voidpistolex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_waterpistol.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_monkeywpnset3.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_ozwpnset3.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_monkeywpnset2.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_dualkriss.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_mosin.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_steyrtmpd.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_tknife.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_tknifeex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_tknifeex2.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_laserminigun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_mk3a1.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_mk3a1se.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_drillgun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_vulcanus3.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_vulcanus11.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_vulcanus7.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_skull3.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_skull3d.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_deathray.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_cartredl.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_cartredh.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_cartbluec.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_cartblues.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_tomahawk.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_crowbarcraft.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_vulcanus9.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_magicsg.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_malorian3516.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_sfsword.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_dragontail.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_katanad.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_crow9.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_turbulent9.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_spknife.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_swordbombard.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/knife_ironfan.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_thanatos3.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_dfpistol.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_turbulent1.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_vulcanus1.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_crow1.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_thanatos1.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_vulcanus5.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m79.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_m79g.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_firecracker.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_hk121ex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_claymore.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_at4.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_sbmine.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_at4ex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_bazooka.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_janus1.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_halogun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_chainsr.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_mechanicherogun.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_mechanicxm214.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_mechanichand.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_stickybomb.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_holybombex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_waterbomb.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_y20s1grenade.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_chinaeventbomb.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/z4b_shovelex.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_y23s1sfsmg.cpp
+	# TODO(CSNZ): ../dlls/wpn_shared/wpn_dartpistol.cpp
 	)
 
 set(PM_SRCS

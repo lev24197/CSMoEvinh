@@ -25,12 +25,36 @@ GNU General Public License for more details.
 #include "monsters.h"
 
 #include <memory>
+#include <string>
+#include <variant>
 
 namespace sv {
 
 class CBaseEntity;
 
 class CBasePlayer; // player.h
+
+using ModConfigValue = std::variant<std::monostate, int, float, duration_t, std::string>;
+
+inline int to_int(const ModConfigValue &v, int def = 0)
+{
+	if (auto p = std::get_if<int>(&v))
+		return *p;
+	if (auto p = std::get_if<float>(&v))
+		return static_cast<int>(*p);
+	return def;
+}
+
+inline duration_t to_duration(const ModConfigValue &v, duration_t def = 0s)
+{
+	if (auto p = std::get_if<duration_t>(&v))
+		return *p;
+	if (auto p = std::get_if<float>(&v))
+		return duration_t(*p);
+	if (auto p = std::get_if<int>(&v))
+		return duration_t(static_cast<float>(*p));
+	return def;
+}
 
 class IBaseMod
 {
@@ -46,6 +70,18 @@ public:
 	virtual HitBoxGroup GetAdjustedTraceAttackHitgroup(CBaseEntity *victim, entvars_t * pevAttacker, float flDamage, const Vector & vecDir, TraceResult * ptr, int bitsDamageType) { return static_cast<HitBoxGroup>(ptr->iHitgroup); }
 	virtual int AddToFullPack_Post(struct entity_state_s *state, int e, edict_t *ent, edict_t *host, int hostflags, int player, unsigned char *pSet) { return 0; }
 	virtual int ShouldCollide(CBaseEntity *pTouched, CBaseEntity *pOther) { return 1; }
+	virtual void W_Precache() {}
+	virtual bool CanChangeTeam(CBasePlayer *player, int newTeam, int oldTeam) { return true; }
+	virtual bool Host_Say(edict_t *pEntity, int teamonly, const char *p) { return false; }
+	virtual int OverrideGameScenarioImpl(int orig) { return orig; }
+	template<typename E>
+	E OverrideGameScenario(E orig) { return static_cast<E>(OverrideGameScenarioImpl(static_cast<int>(orig))); }
+	virtual ModConfigValue QueryModConfig(const char *key, ModConfigValue def = {})
+	{
+		if (key && !strcmp(key, "MaxMoney"))
+			return MaxMoney();
+		return def;
+	}
 };
 
 class CBaseModDefault : public CHalfLifeMultiplay, ruleof350::unique, virtual public IBaseMod

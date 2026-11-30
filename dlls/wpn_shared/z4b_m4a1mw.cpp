@@ -284,7 +284,7 @@ struct Z4B_M4A1MW_WeaponData
 		{
 			float flTouchDamage = g_pModRunning->DamageTrack() == DT_NONE ? 15 : 120;
 			float flExplodeDamage = g_pModRunning->DamageTrack() == DT_NONE ? 30 : 200;
-			pEnt->Init(gpGlobals->v_forward * 1000, flTouchDamage, flExplodeDamage, m_pPlayer->m_iTeam);
+			pEnt->Init(gpGlobals->v_forward * 1000, flTouchDamage, flExplodeDamage, static_cast<TeamName>(m_pPlayer->m_iTeam));
 		}
 #endif
 

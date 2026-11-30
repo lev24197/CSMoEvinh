@@ -9,8 +9,8 @@
 #include <vgui_controls/Frame.h>
 
 #include <vgui/ISurface.h>
-#include <IEngineVgui.h>
-#include "CHudViewport.h"
+#include <IEngineVGui.h>
+#include "CHudViewPort.h"
 
 #include <vgui_controls/Controls.h>
 

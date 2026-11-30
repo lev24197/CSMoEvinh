@@ -327,7 +327,7 @@ void CBow::PrimaryAttack(void)
 	CBowArrow *pEnt = static_cast<CBowArrow *>(CBaseEntity::Create("bow_arrow", m_pPlayer->GetGunPosition(), Stock_Get_Velocity_Angle(gpGlobals->v_forward * 2000, vecArrowAngle), ENT(m_pPlayer->pev)));
 	if (pEnt)
 	{
-		pEnt->Init(gpGlobals->v_forward * 2000, GetPrimaryAttackDamage(), m_pPlayer->m_iTeam, m_iMode, 0.15);
+		pEnt->Init(gpGlobals->v_forward * 2000, GetPrimaryAttackDamage(), static_cast<TeamName>(m_pPlayer->m_iTeam), m_iMode, 0.15);
 	}
 #endif
 
@@ -417,7 +417,7 @@ void CBow::ItemPostFrame(void)
 			CBowArrow *pEnt = static_cast<CBowArrow *>(CBaseEntity::Create("bow_arrow", m_pPlayer->GetGunPosition(), Stock_Get_Velocity_Angle(gpGlobals->v_forward * 2200, vecArrowAngle), ENT(m_pPlayer->pev)));
 			if (pEnt)
 			{
-				pEnt->Init(gpGlobals->v_forward * 2200, GetPrimaryAttackDamage(), m_pPlayer->m_iTeam, m_iMode, 0.15);
+				pEnt->Init(gpGlobals->v_forward * 2200, GetPrimaryAttackDamage(), static_cast<TeamName>(m_pPlayer->m_iTeam), m_iMode, 0.15);
 			}
 #endif
 			pev->punchangle[0] -= 3.0;

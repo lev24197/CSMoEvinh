@@ -5,7 +5,7 @@
 #endif
 
 #include "game_controls/buysubmenu.h"
-#include "BuyPresetButton.h"
+#include "buypresetbutton.h"
 #include "cstrikebuymouseoverpanelbutton.h"
 #include "cso_controls/NewTabButton.h"
 #include "WeaponImagePanel.h"

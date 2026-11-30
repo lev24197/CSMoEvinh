@@ -773,7 +773,7 @@ void CGungnir::ShootProjectile()
 	CGungnirProjectile *pEnt = static_cast<CGungnirProjectile *>(CBaseEntity::Create("gungnir_projectile", vecSrc, m_pPlayer->pev->v_angle, ENT(m_pPlayer->pev)));
 	if (pEnt)
 	{
-		pEnt->Init(gpGlobals->v_forward * 1500, GetDamage_ProjectileA(), GetDamage_ProjectileB(), 110, m_pPlayer->m_iTeam);
+		pEnt->Init(gpGlobals->v_forward * 1500, GetDamage_ProjectileA(), GetDamage_ProjectileB(), 110, static_cast<TeamName>(m_pPlayer->m_iTeam));
 	}
 #endif
 
@@ -796,7 +796,7 @@ void CGungnir::ShootSpear()
 	CGungnirSpear *pEnt = static_cast<CGungnirSpear *>(CBaseEntity::Create("gungnir_spear", vecSrcA, m_pPlayer->pev->v_angle, ENT(m_pPlayer->pev)));
 	if (pEnt)
 	{
-		pEnt->Init(gpGlobals->v_forward * 2000, GetDamage_SpearA(), GetDamage_SpearB(), GetDamage_SpearC(), 110, m_pPlayer->m_iTeam);
+		pEnt->Init(gpGlobals->v_forward * 2000, GetDamage_SpearA(), GetDamage_SpearB(), GetDamage_SpearC(), 110, static_cast<TeamName>(m_pPlayer->m_iTeam));
 	}
 #endif
 

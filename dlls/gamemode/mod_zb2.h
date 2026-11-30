@@ -77,6 +77,7 @@ public:
 	void OnThink() override;
 	void Pain(int m_LastHitGroup, bool HasArmour) override;
 	BOOL DeployWeapon(CBasePlayerItem *item) override;
+	virtual void SetBanSkillsTime(duration_t dt) { m_flBanSkillsTime = gpGlobals->time + dt; }
 
 protected:
 	virtual bool CanUseZombieSkill();
@@ -102,6 +103,7 @@ private:
 	//std::unique_ptr<IZombieSkill> m_pZombieSkill;
 	std::shared_ptr<IZombieModeCharacter_ZB2> m_pCharacter_ZB2;
 	EngineClock::time_point m_flTimeNextZombieHealthRecovery;
+	time_point_t m_flBanSkillsTime = invalid_time_point;
 	int m_iZombieInfections;
 };
 

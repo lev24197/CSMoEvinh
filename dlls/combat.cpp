@@ -18,7 +18,9 @@
 #include "bot_include.h"
 #include <dlls/gamemode/mod_zb1.h>
 
+#if 0 // TODO(CSNZ): enable when wpn_wondercannon is implemented
 #include "wpn_shared/wpn_wondercannon.h"
+#endif
 #include <common/beamdef.h>
 
 namespace sv {
@@ -2256,9 +2258,11 @@ CBaseEntity::FireBullets3(Vector vecSrc, Vector vecDirShooting, float vecSpread,
 							{
 								CBasePlayerWeapon* pWeapon = (CBasePlayerWeapon*)pAttack->m_pActiveItem;
 
+#if 0 // TODO(CSNZ): enable when wpn_wondercannon is implemented
 								CWonderCannon* pLinkWeapon = dynamic_cast<CWonderCannon*>(pWeapon);
 								if (pLinkWeapon)
 									pLinkWeapon->DoExpAttachVicStart(pEntity);
+#endif
 							}
 						}
 					}
@@ -3039,9 +3043,11 @@ void FireBulletsForMobile(Vector vecSrc, Vector vecDir, float flDistance, float 
 									{
 										CBasePlayerWeapon* pWeapon = (CBasePlayerWeapon*)pAttack->m_pActiveItem;
 
+#if 0 // TODO(CSNZ): enable when wpn_wondercannon is implemented
 										CWonderCannon* pLinkWeapon = dynamic_cast<CWonderCannon*>(pWeapon);
 										if (pLinkWeapon)
 											pLinkWeapon->DoExpAttachVicStart(pEnt);
+#endif
 									}
 								}
 							}

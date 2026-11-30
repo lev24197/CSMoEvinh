@@ -30,7 +30,7 @@
 
 #include <vgui/IInputInternal.h>
 #include <vgui/ISystem.h>
-#include <vgui/IVGUI.h>
+#include <vgui/IVGui.h>
 #include <vgui/ISurface.h>
 
 #include "BuildGroup.h"
@@ -40,7 +40,7 @@
 #include "EditablePanel.h"
 #include "MessageBox.h"
 
-#include <filesystem.h>
+#include <FileSystem.h>
 
 #if defined( _X360 )
 #include "xbox/xbox_win32stubs.h"
