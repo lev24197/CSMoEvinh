@@ -115,7 +115,13 @@ bool CFontManager::SetFontGlyphSet(HFont font, const char *windowsFontName, int 
 void CFontManager::AddEmojiFont(HFont font, int tall, int weight, int blur, int scanlines, int flags)
 {
     if(!m_pEmojiFont)
-        m_pEmojiFont = CreateOrFindWin32Font( "AppleColorEmoji", 20, 0, false, false, vgui2::ISurface::FONTFLAG_EMOJI );
+    {
+#if defined(LINUX) || defined(OSX) || defined(_WIN32)
+        int memSize = 0;
+        if(m_pFontDataHelper && m_pFontDataHelper( "AppleColorEmoji", memSize, NULL ))
+#endif
+            m_pEmojiFont = CreateOrFindWin32Font( "AppleColorEmoji", 20, 0, false, false, vgui2::ISurface::FONTFLAG_EMOJI );
+    }
 
 	if(m_pEmojiFont)
 		m_FontAmalgams[font].AddFont(m_pEmojiFont, 0x1F000, 0x1F9D0);
@@ -169,7 +175,10 @@ bool CFontManager::SetFontGlyphSet(HFont font, const char *windowsFontName, int 
 	do
 	{
 		// add to the amalgam
-		if ( bForceSingleFontForXbox || IsFontForeignLanguageCapable( windowsFontName ) || !Q_stricmp(windowsFontName, "DFYuanW9-GB") )
+		if ( bForceSingleFontForXbox || IsFontForeignLanguageCapable( windowsFontName ) ||
+			!Q_stricmp(windowsFontName, "DFYuanW9-GB") ||
+			!Q_stricmp(windowsFontName, "Verdana") ||
+			!Q_stricmp(windowsFontName, "Trebuchet MS") )
 		{
 			if ( winFont )
 			{

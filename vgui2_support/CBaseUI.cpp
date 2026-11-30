@@ -102,11 +102,19 @@ public:
 	}
 };
 
+#ifdef XASH_STATIC_GAMELIB
+extern void Sys_PrintLog( const char *pMsg );
+static void BaseUI_BootLog( const char *msg ) { Sys_PrintLog( msg ); }
+#else
+static void BaseUI_BootLog( const char *msg ) { (void)msg; }
+#endif
+
 void CBaseUI::Initialize(CreateInterfaceFn* factories, int count) {
 	if (staticClient) {
 		return;
 	}
 
+	BaseUI_BootLog("[BOOT] VGui2: CBaseUI::Initialize begin\n");
 #ifndef XASH_STATIC_GAMELIB
 	m_hFileSystemModule = Sys_LoadModule("FileSystem_stdio.dll");
 	m_hVGuiModule = Sys_LoadModule("vgui2.dll");
@@ -125,6 +133,7 @@ void CBaseUI::Initialize(CreateInterfaceFn* factories, int count) {
 #endif
 	
 	vgui2::VGuiControls_Init("BaseUI", m_FactoryList, m_iNumFactories);
+	BaseUI_BootLog("[BOOT] VGui2: VGuiControls_Init ok\n");
 
 #ifdef XASH_STATIC_GAMELIB
     auto gameUIFactory = Sys_GetFactoryThis();
@@ -157,11 +166,17 @@ void CBaseUI::Initialize(CreateInterfaceFn* factories, int count) {
 	m_FactoryList[4] = Sys_GetFactoryThis(); // Sys_GetFactory(m_hClientModule);
 	m_iNumFactories = 5;
 	staticClient = (IClientVGUI *)m_FactoryList[4](CLIENTVGUI_INTERFACE_VERSION, NULL);
+	{
+		char buf[256];
+		snprintf(buf, sizeof(buf), "[BOOT] VGui2: CBaseUI::Initialize done (GameUI=%p Console=%p Input=%p Client=%p)\n",
+			(void*)staticGameUIFuncs, (void*)staticGameConsole, (void*)g_pInputInternal, (void*)staticClient);
+		BaseUI_BootLog(buf);
+	}
 	//gClDllFuncs.pfnInitialize(&gEngfuncs, CLDLL_INTERFACE_VERSION);
 }
 
 void CBaseUI::Start(struct cl_enginefuncs_s *engineFuncs, int interfaceVersion) {
-	
+	BaseUI_BootLog("[BOOT] VGui2: CBaseUI::Start staticPanel\n");
 	staticPanel = new CStaticPanel();
 	staticPanel->SetCursor(vgui2::dc_none);
 
@@ -186,11 +201,18 @@ void CBaseUI::Start(struct cl_enginefuncs_s *engineFuncs, int interfaceVersion) 
 	IHTMLChromeController *chromeController = nullptr;
 	if(m_FactoryList[3])
 		chromeController = (IHTMLChromeController *)m_FactoryList[3](HTML_CHROME_CONTROLLER_INTERFACE_VERSION, NULL);
+	BaseUI_BootLog("[BOOT] VGui2: staticSurface->Init\n");
 	staticSurface->Init(staticPanel->GetVPanel(), chromeController);
 	staticSurface->SetLanguage("schinese");
 	staticSurface->IgnoreMouseVisibility(true);
 
-	vgui2::scheme()->LoadSchemeFromFile("resource/TrackerScheme.res", "BaseUI");
+	BaseUI_BootLog("[BOOT] VGui2: LoadScheme TrackerScheme.res\n");
+	vgui2::HScheme hTrackerScheme = vgui2::scheme()->LoadSchemeFromFile("resource/TrackerScheme.res", "BaseUI");
+	{
+		char buf[160];
+		snprintf(buf, sizeof(buf), "[BOOT] VGui2: TrackerScheme=%lu localize AddFile\n", (unsigned long)hTrackerScheme);
+		BaseUI_BootLog(buf);
+	}
 	vgui2::localize()->AddFile(vgui2::filesystem(), "resource/tracker_%language%.txt");
 	vgui2::localize()->AddFile(vgui2::filesystem(), "resource/valve_%language%.txt");
 
@@ -204,6 +226,7 @@ void CBaseUI::Start(struct cl_enginefuncs_s *engineFuncs, int interfaceVersion) 
 	vgui2::ivgui()->Start();
 	vgui2::ivgui()->SetSleep(false);
 
+	BaseUI_BootLog("[BOOT] VGui2: create BaseClientPanel/BaseGameUIPanel\n");
 	staticClientDLLPanel = new CEnginePanel(staticPanel, "BaseClientPanel");
 
 	{
@@ -244,16 +267,19 @@ void CBaseUI::Start(struct cl_enginefuncs_s *engineFuncs, int interfaceVersion) 
 	
 	if (staticGameUIFuncs)
 	{
+		BaseUI_BootLog("[BOOT] VGui2: GameUI->Initialize\n");
 		staticGameUIFuncs->Initialize(m_FactoryList, m_iNumFactories);
 	}
 
 	if (staticClient) {
+		BaseUI_BootLog("[BOOT] VGui2: Client->Initialize\n");
 		staticClient->Initialize(m_FactoryList, m_iNumFactories);
 		staticSurface->SetVGUI2MouseControl(true);
 	}
 
 	if (staticGameUIFuncs)
 	{
+		BaseUI_BootLog("[BOOT] VGui2: GameUI->Start\n");
 		void* system = nullptr;
 		staticGameUIFuncs->Start(&gEngfuncs, CLDLL_INTERFACE_VERSION, system);
 	}
@@ -261,12 +287,18 @@ void CBaseUI::Start(struct cl_enginefuncs_s *engineFuncs, int interfaceVersion) 
 	staticClientDLLPanel->SetScheme("ClientScheme");
 
 	if (staticClient) {
+		BaseUI_BootLog("[BOOT] VGui2: Client->Start\n");
 		staticClient->Start();
 		staticClient->SetParent(staticClientDLLPanel->GetVPanel());
 	}
 
 	int wide, tall;
 	staticSurface->GetScreenSize(wide, tall);
+	{
+		char buf[160];
+		snprintf(buf, sizeof(buf), "[BOOT] VGui2: SetBounds %dx%d\n", wide, tall);
+		BaseUI_BootLog(buf);
+	}
 	
 	staticPanel->SetBounds(0, 0, wide, tall);
 	staticGameUIPanel->SetBounds(0, 0, wide, tall);
@@ -274,6 +306,7 @@ void CBaseUI::Start(struct cl_enginefuncs_s *engineFuncs, int interfaceVersion) 
 	
 	if (staticGameConsole)
 	{
+		BaseUI_BootLog("[BOOT] VGui2: GameConsole->Initialize\n");
 		staticGameConsole->Initialize();
 		staticGameConsole->SetParent(staticGameUIPanel->GetVPanel());
 	}
@@ -282,8 +315,10 @@ void CBaseUI::Start(struct cl_enginefuncs_s *engineFuncs, int interfaceVersion) 
 
 	if (staticGameUIFuncs)
 	{
+		BaseUI_BootLog("[BOOT] VGui2: ActivateGameUI\n");
 		staticGameUIFuncs->ActivateGameUI();
 	}
+	BaseUI_BootLog("[BOOT] VGui2: CBaseUI::Start done\n");
 }
 
 void CBaseUI::Shutdown() {

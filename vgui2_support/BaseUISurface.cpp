@@ -137,14 +137,20 @@ void BaseUISurface::Init(vgui2::VPANEL embeddedPanel, IHTMLChromeController *pCh
 #endif
 
     // Added : CSO font loading
-    FileFindHandle_t findHandle = NULL;
+    FileFindHandle_t findHandle = FILESYSTEM_INVALID_FIND_HANDLE;
     const char *pszFilename = vgui2::filesystem()->FindFirst("resource/font/*.ttf", &findHandle);
+    bool bLoadedCustomFont = false;
     while (pszFilename)
     {
-        AddCustomFontFile(pszFilename);
+        if (AddCustomFontFile(pszFilename))
+            bLoadedCustomFont = true;
         pszFilename = vgui2::filesystem()->FindNext(findHandle);
     }
     vgui2::filesystem()->FindClose(findHandle);
+    if (!bLoadedCustomFont)
+    {
+        AddCustomFontFile("resource/font/font.ttf");
+    }
 
 	m_pChromeController = pChromeController;
 
@@ -331,6 +337,7 @@ void BaseUISurface::DrawFilledRect(int x0, int y0, int x1, int y1) {
     SPR_AdjustSize(&rect[0].point[0], &rect[0].point[1], &rect[1].point[0], &rect[1].point[1]);
     ImGui_Surface_DrawRectangle(rect[0].point[0], rect[0].point[1], rect[1].point[0] - rect[0].point[0], rect[1].point[1] - rect[0].point[1], _drawColor[0], _drawColor[1], _drawColor[2],  255 - _drawColor[3]);
 #else
+    if (!g_api) return;
     g_api->SetupDrawingRect(_drawColor);
     g_api->EnableTexture(false);
     g_api->DrawQuad(&clippedRect[0], &clippedRect[1]);
@@ -562,6 +569,7 @@ void BaseUISurface::DrawSetTextureFile(int id, const char  * filename, int hardw
 }
 
 void BaseUISurface::DrawSetTextureRGBA(int id, const unsigned char *rgba, int wide, int tall, int hardwareFilter, bool forceReload) {
+	if (!g_api) return;
 	g_api->UploadTexture(id, (const char *)rgba, wide, tall);
 	DrawSetTexture(id);
 }
@@ -578,15 +586,18 @@ void BaseUISurface::DrawSetTexture(int id) {
 #ifdef USE_IMGUI_SURFACE
     // nothing
 #else
-	g_api->BindTexture(id);
+	if (g_api)
+		g_api->BindTexture(id);
 #endif
 }
 
 void BaseUISurface::DrawGetTextureSize(int id, int &wide, int &tall) {
-	int width, height;
-	g_api->BindTexture(id);
-	g_api->GetTextureSizes(&width, &height);
-	g_api->BindTexture(m_iCurrentTexture);
+	int width = 0, height = 0;
+	if (g_api) {
+		g_api->BindTexture(id);
+		g_api->GetTextureSizes(&width, &height);
+		g_api->BindTexture(m_iCurrentTexture);
+	}
 	wide = width;
 	tall = height;
 }
@@ -610,6 +621,7 @@ void BaseUISurface::DrawTexturedRect(int x0, int y0, int x1, int y1) {
         ImGui_Surface_DrawImage(g_textures[id], clippedRect[0].point[0], clippedRect[0].point[1], clippedRect[1].point[0], clippedRect[1].point[1], clippedRect[0].coord[0], clippedRect[0].coord[1], clippedRect[1].coord[0], clippedRect[1].coord[1], _drawColor[0], _drawColor[1], _drawColor[2],  255 - _drawColor[3]);
     }
 #else
+	if (!g_api) return;
 	g_api->SetupDrawingImage(_drawColor);
 	g_api->DrawQuad(&clippedRect[0], &clippedRect[1]);
 #endif
@@ -620,6 +632,7 @@ bool BaseUISurface::IsTextureIDValid(int) {
 }
 
 int BaseUISurface::CreateNewTextureID(bool procedural) {
+	if (!g_api) return 0;
 	return g_api->GenerateTexture();
 }
 
@@ -701,7 +714,8 @@ void BaseUISurface::Invalidate(vgui2::VPANEL) {
 
 void BaseUISurface::SetCursor(vgui2::HCursor cursor) {
 	_currentCursor = cursor;
-	g_api->CursorSelect((VGUI_DefaultCursor)cursor);
+	if (g_api)
+		g_api->CursorSelect((VGUI_DefaultCursor)cursor);
 }
 
 bool BaseUISurface::IsCursorVisible() {
@@ -1007,7 +1021,8 @@ void BaseUISurface::CalculateMouseVisible() {
 		LockCursor();
 	}
 
-	g_api->SetVisible(_needMouse);
+	if (g_api)
+		g_api->SetVisible(_needMouse);
 }
 
 bool BaseUISurface::NeedKBInput() {
@@ -1019,8 +1034,9 @@ bool BaseUISurface::HasCursorPosFunctions() {
 }
 
 void BaseUISurface::SurfaceGetCursorPos(int &x, int &y) {
-	int _x, _y;
-	g_api->GetCursorPos(&_x, &_y);
+	int _x = 0, _y = 0;
+	if (g_api)
+		g_api->GetCursorPos(&_x, &_y);
 	x = _x;
 	y = _y;
 }
@@ -1038,7 +1054,7 @@ void BaseUISurface::SetVGUI2MouseControl(bool state) {
 }
 
 void BaseUISurface::DrawTexturedPolygon(vgui2::Vertex_t *pVertices, int n) {
-    if( _drawColor[ 3 ] == 255 )
+    if( _drawColor[ 3 ] == 255 || !g_api )
         return;
 
     g_api->EnableTexture(false);
@@ -1188,6 +1204,7 @@ void BaseUISurface::DrawSetSubTextureRGBA(int textureID, int drawX, int drawY, c
 		rgba
 	);
 	*/
+	if (!g_api) return;
 	return g_api->UploadTextureBlock(textureID, drawX, drawY, rgba, subTextureWide, subTextureTall);
 }
 
@@ -1324,7 +1341,8 @@ void BaseUISurface::DrawFlushText(void)
 #ifdef USE_IMGUI_SURFACE
         // nothing
 #else
-        g_api->BindTexture(m_BatchedCharInfos[i].textureId);
+        if (g_api)
+            g_api->BindTexture(m_BatchedCharInfos[i].textureId);
 #endif
         DrawQuad(m_BatchedCharInfos[i].verts[0], m_BatchedCharInfos[i].verts[1], _drawTextColor);
     }
@@ -1347,6 +1365,7 @@ void BaseUISurface::DrawQuad(vpoint_t ul, vpoint_t lr, int *pColor)
         gEngfuncs.Con_DPrintf("BaseUISurface::DrawQuad invalid texture %d", id);
     }
 #else
+    if (!g_api) return;
     int pColor2[4] = { pColor[0], pColor[1], pColor[2], 255 - pColor[3] };
     g_api->SetupDrawingImage(pColor2);
     g_api->DrawQuad(&ul, &lr);
@@ -1368,6 +1387,7 @@ void BaseUISurface::DrawQuadBlend(vpoint_t ul, vpoint_t lr, int *pColor)
         gEngfuncs.Con_DPrintf("BaseUISurface::DrawQuadBlend invalid texture %d", id);
     }
 #else
+    if (!g_api) return;
     int pColor2[4] = { pColor[0], pColor[1], pColor[2], 255 - pColor[3] };
     g_api->SetupDrawingImage(pColor2);
     g_api->DrawQuad(&ul, &lr);
@@ -1401,6 +1421,7 @@ void BaseUISurface::DrawQuadArray(int quadCount, vpoint_t *pVerts, int *pColor)
         gEngfuncs.Con_DPrintf("BaseUISurface::DrawQuadArray invalid texture %d", id);
     }
 #else
+    if (!g_api) return;
     int pColor2[4] = { pColor[0], pColor[1], pColor[2], 255 - pColor[3] };
     g_api->SetupDrawingImage(pColor2);
     for (int i = 0; i < quadCount; ++i)
@@ -1471,17 +1492,35 @@ const void *BaseUISurface::FontDataHelper( const char *pchFontName, int &size, c
             FILE *f = fopen(fontFileName, "rb");
             if(f)
             {
-                fseek(f, SEEK_SET, SEEK_END);
-                fileSize = ftell(f);
-                buffer = gFileSystemAPI.FS_MapAlloc(fileSize);
-                fseek(f, SEEK_SET, 0);
-                fread((char *)buffer, 1, fileSize, f);
+                if( fseek(f, 0, SEEK_END) == 0 )
+                {
+                    long sz = ftell(f);
+                    if( sz > 0 && fseek(f, 0, SEEK_SET) == 0 )
+                    {
+                        void *allocBuf = gFileSystemAPI.FS_MapAlloc((fs_offset_t)sz);
+                        if( allocBuf )
+                        {
+                            size_t nread = fread(allocBuf, 1, (size_t)sz, f);
+                            if( nread == (size_t)sz )
+                            {
+                                buffer = allocBuf;
+                                fileSize = (fs_offset_t)sz;
+                            }
+                            else
+                            {
+                                gFileSystemAPI.FS_MapFree(allocBuf, (fs_offset_t)sz);
+                            }
+                        }
+                    }
+                }
                 fclose(f);
             }
         }
 
-        if ( !buffer )
+        if ( !buffer || fileSize <= 0 )
         {
+            if ( buffer )
+                gFileSystemAPI.FS_MapFree(buffer, fileSize);
             Msg( "Failed to load custom font file '%s'\n", fontFileName );
             return NULL;
         }
@@ -1509,6 +1548,13 @@ const void *BaseUISurface::FontDataHelper( const char *pchFontName, int &size, c
             }
         }
 
+        if ( !pchFontName || !pchFontName[ 0 ] )
+        {
+            FT_Done_Face( face );
+            gFileSystemAPI.FS_MapFree(buffer, fileSize);
+            return NULL;
+        }
+
         // Replace spaces and dashes with underscores.
         CUtlString strFontName( pchFontName );
         RemoveSpaces( strFontName );
@@ -1525,6 +1571,9 @@ const void *BaseUISurface::FontDataHelper( const char *pchFontName, int &size, c
     }
     else
     {
+        if ( !pchFontName || !pchFontName[ 0 ] )
+            return NULL;
+
         // Replace spaces and dashes with underscores.
         CUtlString strFontName( pchFontName );
         RemoveSpaces( strFontName );

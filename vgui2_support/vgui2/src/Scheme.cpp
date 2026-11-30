@@ -257,7 +257,7 @@ IScheme *CSchemeManager::GetIScheme( HScheme scheme )
 	if ( scheme >= (unsigned long)m_Schemes.Count() )
 	{
 		AssertOnce( !"Invalid scheme requested." );
-		return NULL;
+		return m_Schemes.Count() > 0 ? m_Schemes[0] : NULL;
 	}
 	else
 	{
@@ -955,6 +955,8 @@ int CSchemeManager::GetProportionalNormalizedValueEx( HScheme scheme, int scaled
 //-----------------------------------------------------------------------------
 const char *CScheme::GetResourceString(const char *stringName)
 {
+	if (!m_pkvBaseSettings || !stringName)
+		return "";
 	return m_pkvBaseSettings->GetString(stringName);
 }
 
@@ -1129,6 +1131,9 @@ Color CScheme::GetColor(const char *colorName, Color defaultColor)
 //-----------------------------------------------------------------------------
 const char *CScheme::LookupSchemeSetting(const char *pchSetting)
 {
+	if (!pchSetting)
+		return NULL;
+
 	// try parse out the color
 	int r, g, b, a = 0;
 	int res = sscanf(pchSetting, "%d %d %d %d", &r, &g, &b, &a);
@@ -1138,12 +1143,12 @@ const char *CScheme::LookupSchemeSetting(const char *pchSetting)
 	}
 
 	// check the color area first
-	const char *colStr = m_pkvColors->GetString(pchSetting, NULL);
+	const char *colStr = m_pkvColors ? m_pkvColors->GetString(pchSetting, NULL) : NULL;
 	if (colStr)
 		return colStr;
 
 	// check base settings
-	colStr = m_pkvBaseSettings->GetString(pchSetting, NULL);
+	colStr = m_pkvBaseSettings ? m_pkvBaseSettings->GetString(pchSetting, NULL) : NULL;
 	if (colStr)
 	{
 		return LookupSchemeSetting(colStr);

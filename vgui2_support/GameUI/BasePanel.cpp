@@ -608,7 +608,8 @@ void CBasePanel::OnSizeChanged(int newWide, int newTall)
 void CBasePanel::OnLevelLoadingStarted(const char *levelName)
 {
 	m_bLevelLoading = true;
-	m_pGameMenu->ShowFooter(false);
+	if (m_pGameMenu)
+		m_pGameMenu->ShowFooter(false);
 
 	static char imageName[MAX_PATH];
 	sprintf(imageName, "resource/maploading/loadingbg_%s", levelName);
@@ -677,7 +678,7 @@ void CBasePanel::DrawBackgroundImage(void)
 
 	if ((m_bRenderingBackgroundTransition || m_eBackgroundState == BACKGROUND_LOADING))
 	{
-		if (m_pGameMenu->GetAlpha() < 255)
+		if (m_pGameMenu && m_pGameMenu->GetAlpha() < 255)
 		{
 			vgui2::surface()->DrawSetColor(255, 255, 255, alpha);
 			vgui2::surface()->DrawSetTexture(m_iLoadingImageID);
@@ -699,7 +700,8 @@ void CBasePanel::DrawBackgroundImage(void)
 		if (alpha == 255)
 			m_bFadingInMenus = false;
 
-		m_pGameMenu->SetAlpha(alpha);
+		if (m_pGameMenu)
+			m_pGameMenu->SetAlpha(alpha);
 	}
 }
 
@@ -750,15 +752,19 @@ void CBasePanel::UpdateGameMenus(void)
 	// Miao : Fix here
 	if (0)
 	{ 
-		m_pGameMenu->Menu::SetVisible(false);
+		if (m_pGameMenu)
+			m_pGameMenu->Menu::SetVisible(false);
 		for (int i = 0; i < m_pGameMenuButtons.Count(); ++i)
 			m_pGameMenuButtons[i]->SetVisible(false);
 	}
 	else
 	{ 
 		bool isMulti = isInGame && (engine->GetMaxClients() > 1);
-		m_pGameMenu->UpdateMenuItemState(isInGame, isMulti);
-		m_pGameMenu->SetVisible(true);
+		if (m_pGameMenu)
+		{
+			m_pGameMenu->UpdateMenuItemState(isInGame, isMulti);
+			m_pGameMenu->SetVisible(true);
+		}
 	}
 	InvalidateLayout();
 }
@@ -802,8 +808,9 @@ void CBasePanel::PerformLayout(void)
 	int wide, tall;
 	vgui2::surface()->GetScreenSize(wide, tall);
 
-	int menuWide, menuTall;
-	m_pGameMenu->GetSize(menuWide, menuTall);
+	int menuWide = 0, menuTall = 0;
+	if (m_pGameMenu)
+		m_pGameMenu->GetSize(menuWide, menuTall);
 
 	int idealMenuY = tall - menuTall - m_iGameMenuInset;
 	//int idealMenuY = tall / 2 - menuTall/2 - m_iGameMenuInset;
@@ -818,7 +825,8 @@ void CBasePanel::PerformLayout(void)
 	if (m_pGameLogo)
 		m_pGameLogo->SetPos(m_iGameMenuPos.x + m_pGameLogo->GetOffsetX(), idealMenuY - m_pGameLogo->GetTall() + m_pGameLogo->GetOffsetY());
 
-	m_pGameMenu->SetPos(m_iGameMenuPos.x, idealMenuY);
+	if (m_pGameMenu)
+		m_pGameMenu->SetPos(m_iGameMenuPos.x, idealMenuY);
 
 	if (m_bInitialLoading)
 	{
@@ -833,7 +841,7 @@ void CBasePanel::ApplySchemeSettings(vgui2::IScheme *pScheme)
 {
 	BaseClass::ApplySchemeSettings(pScheme);
 
-	m_iGameMenuInset = atoi(pScheme->GetResourceString("MainMenu.Inset"));
+	m_iGameMenuInset = pScheme ? atoi(pScheme->GetResourceString("MainMenu.Inset")) : 0;
 	m_iGameMenuInset *= 2;
 
 	CUtlVector<Color> buttonColor;
@@ -860,8 +868,6 @@ void CBasePanel::ApplySchemeSettings(vgui2::IScheme *pScheme)
 	{
 		for (int i = 0; i < m_pGameMenuButtons.Count(); ++i)
 		{
-			m_pGameMenuButtons[i]->SetFont(pScheme->GetFont("TitleFont"));
-
 			buttonColor.AddToTail(Color(255, 255, 255, 255));
 		}
 	}
@@ -965,7 +971,7 @@ void CBasePanel::OnGameUIActivated(void)
 		m_bEverActivated = true;
 	}
 
-	if (GameUI().IsInLevel())
+	if (GameUI().IsInLevel() && m_pGameMenu)
 	{
 		//OnCommand("OpenPauseMenu");
 		m_pGameMenu->SetVisible(false);
@@ -1185,7 +1191,8 @@ void CBasePanel::OnGameUIHidden(void)
 
 void CBasePanel::SetMenuAlpha(int alpha)
 {
-	m_pGameMenu->SetAlpha(alpha);
+	if (m_pGameMenu)
+		m_pGameMenu->SetAlpha(alpha);
 
 	if (m_pGameLogo)
 		m_pGameLogo->SetAlpha(alpha);

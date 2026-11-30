@@ -389,6 +389,197 @@ void Sys_RestoreCrashHandler( void )
 	sigaction( SIGILL, &oldFilter, NULL );
 }
 
+#elif defined(__ANDROID__) && defined(__aarch64__)
+
+#include <signal.h>
+#include <ucontext.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <dlfcn.h>
+#include <unwind.h>
+#include <android/log.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+static struct sigaction s_oldSigSegv;
+static struct sigaction s_oldSigBus;
+static struct sigaction s_oldSigAbrt;
+static struct sigaction s_oldSigIll;
+static struct sigaction s_oldSigFpe;
+static volatile sig_atomic_t s_inAndroidCrash = 0;
+
+struct AndroidBacktraceState
+{
+	uintptr_t *frames;
+	size_t count;
+	size_t maxCount;
+};
+
+static _Unwind_Reason_Code AndroidUnwindCallback( struct _Unwind_Context *ctx, void *arg )
+{
+	AndroidBacktraceState *state = (AndroidBacktraceState *)arg;
+	uintptr_t pc = _Unwind_GetIP( ctx );
+	if( pc && state->count < state->maxCount )
+	{
+		state->frames[state->count++] = pc;
+	}
+	return ( state->count >= state->maxCount ) ? _URC_END_OF_STACK : _URC_NO_REASON;
+}
+
+static int AndroidFormatAddr( char *buf, size_t bufSize, const char *label, uintptr_t addr )
+{
+	Dl_info info;
+	memset( &info, 0, sizeof( info ) );
+	if( addr && dladdr( (void *)addr, &info ) && info.dli_fbase )
+	{
+		const char *fname = info.dli_fname ? info.dli_fname : "?";
+		const char *slash = strrchr( fname, '/' );
+		if( slash ) fname = slash + 1;
+		uintptr_t modOff = addr - (uintptr_t)info.dli_fbase;
+		if( info.dli_sname && info.dli_saddr )
+		{
+			uintptr_t symOff = addr - (uintptr_t)info.dli_saddr;
+			return snprintf( buf, bufSize, "%s 0x%016lx (%s+0x%lx : %s+0x%lx)\n",
+				label, (unsigned long)addr, fname, (unsigned long)modOff, info.dli_sname, (unsigned long)symOff );
+		}
+		return snprintf( buf, bufSize, "%s 0x%016lx (%s+0x%lx)\n",
+			label, (unsigned long)addr, fname, (unsigned long)modOff );
+	}
+	return snprintf( buf, bufSize, "%s 0x%016lx (unknown)\n", label, (unsigned long)addr );
+}
+
+static void AndroidLogLines( const char *buf )
+{
+	const char *p = buf;
+	while( p && *p )
+	{
+		const char *nl = strchr( p, '\n' );
+		char line[512];
+		size_t n = nl ? (size_t)(nl - p) : strlen( p );
+		if( n >= sizeof( line ) ) n = sizeof( line ) - 1;
+		memcpy( line, p, n );
+		line[n] = '\0';
+		if( n > 0 )
+			__android_log_write( ANDROID_LOG_ERROR, "XashCrash", line );
+		if( !nl ) break;
+		p = nl + 1;
+	}
+}
+
+static void Sys_AndroidCrash( int sig, siginfo_t *si, void *ucontext )
+{
+	if( s_inAndroidCrash )
+	{
+		_exit( 128 + sig );
+	}
+	s_inAndroidCrash = 1;
+
+	static char msg[8192];
+	static uintptr_t frames[32];
+	int len = 0;
+
+	const char *sigName = "UNKNOWN";
+	switch( sig )
+	{
+	case SIGSEGV: sigName = "SIGSEGV"; break;
+	case SIGBUS:  sigName = "SIGBUS";  break;
+	case SIGABRT: sigName = "SIGABRT"; break;
+	case SIGILL:  sigName = "SIGILL";  break;
+	case SIGFPE:  sigName = "SIGFPE";  break;
+	}
+
+	ucontext_t *uc = (ucontext_t *)ucontext;
+	uintptr_t pc = uc ? (uintptr_t)uc->uc_mcontext.pc : 0;
+	uintptr_t lr = uc ? (uintptr_t)uc->uc_mcontext.regs[30] : 0;
+	uintptr_t fp = uc ? (uintptr_t)uc->uc_mcontext.regs[29] : 0;
+	uintptr_t sp = uc ? (uintptr_t)uc->uc_mcontext.sp : 0;
+	uintptr_t faultAddr = si ? (uintptr_t)si->si_addr : 0;
+	int siCode = si ? si->si_code : 0;
+
+	len += snprintf( msg + len, sizeof( msg ) - len,
+		"\n=== XASH NATIVE CRASH ===\n"
+		"signal=%d (%s) code=%d fault_addr=0x%016lx\n",
+		sig, sigName, siCode, (unsigned long)faultAddr );
+
+	if( len < (int)sizeof( msg ) - 1 )
+		len += AndroidFormatAddr( msg + len, sizeof( msg ) - len, "PC:", pc );
+	if( len < (int)sizeof( msg ) - 1 )
+		len += AndroidFormatAddr( msg + len, sizeof( msg ) - len, "LR:", lr );
+	if( uc && len < (int)sizeof( msg ) - 1 )
+	{
+		len += snprintf( msg + len, sizeof( msg ) - len,
+			"SP: 0x%016lx FP: 0x%016lx X0: 0x%016lx X1: 0x%016lx X2: 0x%016lx X3: 0x%016lx\n",
+			(unsigned long)sp, (unsigned long)fp,
+			(unsigned long)uc->uc_mcontext.regs[0],
+			(unsigned long)uc->uc_mcontext.regs[1],
+			(unsigned long)uc->uc_mcontext.regs[2],
+			(unsigned long)uc->uc_mcontext.regs[3] );
+	}
+
+	AndroidBacktraceState btState = { frames, 0, 32 };
+	_Unwind_Backtrace( AndroidUnwindCallback, &btState );
+	for( size_t i = 0; i < btState.count && len < (int)sizeof( msg ) - 128; i++ )
+	{
+		char tag[16];
+		snprintf( tag, sizeof( tag ), "#%02zu:", i );
+		len += AndroidFormatAddr( msg + len, sizeof( msg ) - len, tag, frames[i] );
+	}
+	if( len < (int)sizeof( msg ) - 32 )
+		len += snprintf( msg + len, sizeof( msg ) - len, "=== END NATIVE CRASH ===\n" );
+
+	// 1. Log to Android logcat (captured by crash_report.txt via logcat *:W)
+	AndroidLogLines( msg );
+
+	// 2. Append to engine.log
+	int logfd = Sys_LogFileNo();
+	if( logfd > 0 )
+	{
+		(void)write( logfd, msg, len );
+		fsync( logfd );
+	}
+
+	// 3. Also save standalone native_crash.txt in host.rootdir (or cwd)
+	char crashPath[512];
+	if( host.rootdir[0] )
+		snprintf( crashPath, sizeof( crashPath ), "%s/native_crash.txt", host.rootdir );
+	else
+		snprintf( crashPath, sizeof( crashPath ), "native_crash.txt" );
+	int cfd = open( crashPath, O_WRONLY | O_CREAT | O_TRUNC, 0644 );
+	if( cfd >= 0 )
+	{
+		(void)write( cfd, msg, len );
+		fsync( cfd );
+		close( cfd );
+	}
+
+	// Re-raise with default/previous handler (SA_RESETHAND already restored SIG_DFL)
+	raise( sig );
+}
+
+void Sys_SetupCrashHandler( void )
+{
+	struct sigaction act;
+	memset( &act, 0, sizeof( act ) );
+	act.sa_sigaction = Sys_AndroidCrash;
+	act.sa_flags = SA_SIGINFO | SA_RESETHAND;
+	sigemptyset( &act.sa_mask );
+	sigaction( SIGSEGV, &act, &s_oldSigSegv );
+	sigaction( SIGBUS,  &act, &s_oldSigBus  );
+	sigaction( SIGABRT, &act, &s_oldSigAbrt );
+	sigaction( SIGILL,  &act, &s_oldSigIll  );
+	sigaction( SIGFPE,  &act, &s_oldSigFpe  );
+}
+
+void Sys_RestoreCrashHandler( void )
+{
+	sigaction( SIGSEGV, &s_oldSigSegv, NULL );
+	sigaction( SIGBUS,  &s_oldSigBus,  NULL );
+	sigaction( SIGABRT, &s_oldSigAbrt, NULL );
+	sigaction( SIGILL,  &s_oldSigIll,  NULL );
+	sigaction( SIGFPE,  &s_oldSigFpe,  NULL );
+}
+
 #elif XASH_CRASHHANDLER == CRASHHANDLER_NULL
 
 void Sys_SetupCrashHandler( void )

@@ -255,19 +255,16 @@ static void listdirectory( stringlist_t *list, const char *path, qboolean lowerc
 	if (!strcmp(path, "/android_asset"))
 	{
 		Android_AssetList(list, "", stringlistappend);
+		return;
 	}
 	if (!strncmp(path, "/android_asset/", 15))
 	{
-#if 0
-		AAssetManager* mgr = Android_GetAssetManager();
-		AAssetDir* assetDir = AAssetManager_openDir(mgr, path + 14);
-		const char* d_name = NULL;
-		while ((d_name = AAssetDir_getNextFileName(assetDir)))
-			stringlistappend(list, d_name);
-		AAssetDir_close(assetDir);
-#else
-		Android_AssetList(list, path + 15, stringlistappend);
-#endif
+		char asset_path[MAX_SYSPATH];
+		Q_strncpy(asset_path, path + 15, sizeof(asset_path));
+		size_t len = Q_strlen(asset_path);
+		while (len > 0 && asset_path[len - 1] == '/')
+			asset_path[--len] = '\0';
+		Android_AssetList(list, asset_path, stringlistappend);
 		return;
 	}
 #endif

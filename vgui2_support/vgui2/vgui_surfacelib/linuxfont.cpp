@@ -234,6 +234,10 @@ bool CLinuxFont::CreateFromMemory(const char *windowsFontName, const void *data,
 	}
 
 	Assert( !m_faceValid );
+	if ( !data || datasize <= 0 || !FontManager().GetFontLibraryHandle() )
+	{
+		return false;
+	}
 	FT_Error error = FT_New_Memory_Face( FontManager().GetFontLibraryHandle(), (const FT_Byte *)data, datasize, 0, &m_face );
 	if ( error ) 
 	{
@@ -317,6 +321,13 @@ bool CLinuxFont::CreateFromMemory(const char *windowsFontName, const void *data,
 			}
 		}
 
+		if ( !m_face->size )
+		{
+			FT_Done_Face( m_face );
+			m_face = NULL;
+			return false;
+		}
+
 		FT_Pos ascender, descender;
 
 		if( SetPixelSizesFailed )
@@ -348,7 +359,7 @@ bool CLinuxFont::CreateFromMemory(const char *windowsFontName, const void *data,
 			{
 				int glyph_index = FT_Get_Char_Index( m_face, ch );
 				error = FT_Load_Glyph( m_face, glyph_index, FT_LOAD_RENDER | FT_LOAD_COLOR );
-				if ( !error )
+				if ( !error && m_face->glyph )
 				{
 					FT_GlyphSlot slot = m_face->glyph;
 					FT_Pos ascenderTop = INT_2FIXED6( slot->bitmap_top );
@@ -377,7 +388,7 @@ bool CLinuxFont::CreateFromMemory(const char *windowsFontName, const void *data,
         {
             int glyph_index = FT_Get_Char_Index( m_face, U'😅' );
             error = FT_Load_Glyph( m_face, glyph_index, FT_LOAD_RENDER | FT_LOAD_COLOR );
-            if ( !error )
+            if ( !error && m_face->glyph )
             {
                 m_iHeight = m_face->glyph->bitmap.rows;
             }
@@ -515,8 +526,8 @@ char *CLinuxFont::GetFontFileName( const char *windowsFontName, int flags )
 
 #ifdef ANDROID
 	char *filename = FindFontAndroid( bBold, flags & vgui2::ISurface::FONTFLAG_ITALIC );
-	Msg("Android font: %s\n", filename);
 	if( !filename ) return NULL;
+	Msg("Android font: %s\n", filename);
 	return strdup( filename );
 #elif defined(OSX)
     const char *filename = FindFontApple( bBold, flags & vgui2::ISurface::FONTFLAG_ITALIC );

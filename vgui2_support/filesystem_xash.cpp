@@ -403,6 +403,11 @@ const char *CXashFileSystem::FindFirst(const char *pWildCard, FileFindHandle_t *
     if( !pHandle )
         return NULL;
 
+    *pHandle = FILESYSTEM_INVALID_FIND_HANDLE;
+
+    if( !pWildCard || !pWildCard[0] )
+        return NULL;
+
     findData_t *ptr = new findData_t;
     if( pWildCard[0] == '/' ) pWildCard++;
     ptr->search = gFileSystemAPI.FS_Search( pWildCard, false, IsGameDir( pathID) );
@@ -420,23 +425,34 @@ const char *CXashFileSystem::FindFirst(const char *pWildCard, FileFindHandle_t *
 
 const char *CXashFileSystem::FindNext(FileFindHandle_t handle)
 {
+    if( handle == 0 || handle == FILESYSTEM_INVALID_FIND_HANDLE )
+        return nullptr;
+
     findData_t *ptr = (findData_t *)handle;
-    if(ptr->iter >= ptr->search->numfilenames)
+    if( !ptr->search || ptr->iter >= ptr->search->numfilenames )
         return nullptr;
     return ptr->search->filenames[ptr->iter++];
 }
 
 bool CXashFileSystem::FindIsDirectory(FileFindHandle_t handle)
 {
+    if( handle == 0 || handle == FILESYSTEM_INVALID_FIND_HANDLE )
+        return false;
+
     findData_t *ptr = (findData_t *)handle;
-    return IsDirectory( ptr->search->filenames[ptr->iter] );
+    if( !ptr->search || ptr->iter <= 0 || ptr->iter > ptr->search->numfilenames )
+        return false;
+    return IsDirectory( ptr->search->filenames[ptr->iter - 1] );
 }
 
 void CXashFileSystem::FindClose(FileFindHandle_t handle)
 {
+    if( handle == 0 || handle == FILESYSTEM_INVALID_FIND_HANDLE )
+        return;
+
     findData_t *ptr = (findData_t *)handle;
 
-    if( ptr && ptr->search )
+    if( ptr->search )
         Mem_Free( ptr->search );
     delete ptr;
     return;

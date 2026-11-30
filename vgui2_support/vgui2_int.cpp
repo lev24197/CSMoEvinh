@@ -85,17 +85,40 @@ int VGui2_Shutdown()
     return 0;
 }
 
+#ifdef XASH_STATIC_GAMELIB
+extern void Sys_PrintLog( const char *pMsg );
+static void VGui2_BootLog( const char *msg ) { Sys_PrintLog( msg ); }
+#else
+static void VGui2_BootLog( const char *msg ) { (void)msg; }
+#endif
+
 void VGuiWrap2_Startup()
 {
     if( staticUIFuncs )
         return;
+    {
+        char buf[160];
+        snprintf(buf, sizeof(buf), "[BOOT] VGui2: Startup begin (g_api=%p)\n", (void*)g_api);
+        VGui2_BootLog(buf);
+    }
     RegisterInterface();
+    VGui2_BootLog("[BOOT] VGui2: RegisterInterface ok\n");
     RegisterControls();
+    VGui2_BootLog("[BOOT] VGui2: RegisterControls ok\n");
 
     CreateInterfaceFn pEngineFactory = Sys_GetFactoryThis();
     staticUIFuncs = (IBaseUI *)pEngineFactory(BASEUI_INTERFACE_VERSION, NULL);
+    {
+        char buf[160];
+        snprintf(buf, sizeof(buf), "[BOOT] VGui2: staticUIFuncs=%p\n", (void*)staticUIFuncs);
+        VGui2_BootLog(buf);
+    }
+    if( !staticUIFuncs )
+        return;
     staticUIFuncs->Initialize(&pEngineFactory, 1);
+    VGui2_BootLog("[BOOT] VGui2: BaseUI Initialize ok\n");
     staticUIFuncs->Start(NULL, 0);
+    VGui2_BootLog("[BOOT] VGui2: BaseUI Start ok\n");
 }
 
 void VGuiWrap2_Shutdown()

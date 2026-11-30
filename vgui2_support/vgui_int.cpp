@@ -32,7 +32,8 @@ void VGui_Startup(int width, int height) {
 }
 
 void VGui_Shutdown() {
-    g_api->DrawShutdown();
+    if (g_api)
+        g_api->DrawShutdown();
 }
 
 void *VGui_GetPanel() {
