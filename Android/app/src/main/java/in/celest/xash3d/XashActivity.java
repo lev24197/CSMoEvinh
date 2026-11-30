@@ -10,8 +10,15 @@ import android.os.*;
 import android.util.*;
 import android.net.Uri;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -30,13 +37,107 @@ public class XashActivity extends SDLActivity {
 	public static Vibrator mVibrator;
 	public static SharedPreferences mPref = null;
 	public static AssetManager mAssetManager;
+	private static boolean sNativeLoaded = false;
 
-	// Load the .so
-	static 
-	{
-		System.loadLibrary( "UE4" );
-	}
 	public static native int  nativeGetBuildVersion();
+
+	private void showCopyableDialog(final String title, final String body, final boolean exitOnClose)
+	{
+		runOnUiThread(new Runnable() {
+			@Override
+			public void run() {
+				try {
+					new AlertDialog.Builder(XashActivity.this)
+						.setTitle(title)
+						.setMessage(body)
+						.setPositiveButton("Copy lỗi", new DialogInterface.OnClickListener() {
+							@Override
+							public void onClick(DialogInterface dialog, int which) {
+								try {
+									ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+									if (cm != null) {
+										cm.setPrimaryClip(ClipData.newPlainText("CSMoE Crash", body));
+									}
+								} catch (Throwable ignored) {}
+								if (exitOnClose) finish();
+							}
+						})
+						.setNegativeButton(exitOnClose ? "Thoát" : "Tiếp tục", new DialogInterface.OnClickListener() {
+							@Override
+							public void onClick(DialogInterface dialog, int which) {
+								if (exitOnClose) finish();
+							}
+						})
+						.setCancelable(!exitOnClose)
+						.show();
+				} catch (Throwable t) {
+					Log.e(TAG, "Dialog failed: " + t.getMessage());
+				}
+			}
+		});
+	}
+
+	private void saveCrashText(String text)
+	{
+		try {
+			File dir = new File(getExternalFilesDir());
+			File out = new File(dir, "last_crash.txt");
+			try (FileOutputStream fos = new FileOutputStream(out)) {
+				fos.write(text.getBytes(StandardCharsets.UTF_8));
+			}
+		} catch (Throwable ignored) {}
+	}
+
+	private void checkPreviousCrash()
+	{
+		if (Build.VERSION.SDK_INT < 30 || mPref == null)
+			return;
+		try {
+			ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+			if (am == null) return;
+			List<ApplicationExitInfo> reasons = am.getHistoricalProcessExitReasons(getPackageName(), 0, 1);
+			if (reasons == null || reasons.isEmpty()) return;
+			ApplicationExitInfo info = reasons.get(0);
+			int reason = info.getReason();
+			boolean isCrash = (reason == ApplicationExitInfo.REASON_CRASH
+				|| reason == ApplicationExitInfo.REASON_CRASH_NATIVE
+				|| reason == ApplicationExitInfo.REASON_SIGNALED
+				|| reason == ApplicationExitInfo.REASON_ANR);
+			if (!isCrash) return;
+
+			long ts = info.getTimestamp();
+			long lastShown = mPref.getLong("last_crash_ts", 0L);
+			if (ts <= lastShown) return;
+			mPref.edit().putLong("last_crash_ts", ts).apply();
+
+			StringBuilder sb = new StringBuilder();
+			sb.append("Android ").append(Build.VERSION.RELEASE)
+			  .append(" (API ").append(Build.VERSION.SDK_INT).append(") ")
+			  .append(Build.MANUFACTURER).append(" ").append(Build.MODEL).append("\n");
+			sb.append("Reason: ").append(reason)
+			  .append(" Status: ").append(info.getStatus()).append("\n");
+			if (info.getDescription() != null) {
+				sb.append("Desc: ").append(info.getDescription()).append("\n");
+			}
+			try (InputStream is = info.getTraceInputStream()) {
+				if (is != null) {
+					BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
+					String line;
+					int lines = 0;
+					while ((line = br.readLine()) != null && lines < 45 && sb.length() < 3500) {
+						sb.append(line).append('\n');
+						lines++;
+					}
+				}
+			} catch (Throwable ignored) {}
+
+			String report = sb.toString();
+			saveCrashText(report);
+			showCopyableDialog("Báo cáo lỗi lần chạy trước", report, false);
+		} catch (Throwable t) {
+			Log.w(TAG, "checkPreviousCrash error: " + t.getMessage());
+		}
+	}
 
 	// Setup
 	@Override
@@ -47,7 +148,7 @@ public class XashActivity extends SDLActivity {
 		// So we can call stuff from static callbacks
 		mSingleton = this;
 
-		// fullscreen
+		// fullscreen (requestWindowFeature must run before super.onCreate)
 		requestWindowFeature( Window.FEATURE_NO_TITLE );
 		
 		int flags = WindowManager.LayoutParams.FLAG_FULLSCREEN | 
@@ -60,23 +161,58 @@ public class XashActivity extends SDLActivity {
 			getWindow().setAttributes(lp);
 		}
 
-		final View decorView = getWindow().getDecorView();
-		decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
-
 		mVibrator = ( Vibrator )getSystemService( Context.VIBRATOR_SERVICE );
-			
 		mPref = this.getSharedPreferences( "engine", 0 );
-
 		mAssetManager = this.getAssets();
 
-		nativeSetenv("XASH3D_BASEDIR", resolveBaseDir());
-		//nativeSetenv("XASH3D_ENGLIBDIR", getFilesDir().getParentFile().getPath() + "/lib");
-		//nativeSetenv("XASH3D_GAMELIBDIR", getFilesDir().getParentFile().getPath() + "/lib");
-		//nativeSetenv("XASH3D_RODIR", "/android_asset/");
-		//nativeSetenv("XASH3D_GAMEDIR", "csmoe");
-		//nativeSetenv("XASH3D_EXTRAS_PAK1", getFilesDir().getPath() + "/extras.pak");
-		//nativeSetenv("XASH3D_EXTRAS_PAK1", getFilesDir().getPath() + "/extras_cstrike.pak");
+		Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+			final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+			@Override
+			public void uncaughtException(Thread t, Throwable e) {
+				StringWriter sw = new StringWriter();
+				e.printStackTrace(new PrintWriter(sw));
+				saveCrashText("Uncaught Java Exception on " + t.getName() + ":\n" + sw.toString());
+				if (prev != null) prev.uncaughtException(t, e);
+			}
+		});
+
+		Throwable loadError = null;
+		if (!sNativeLoaded) {
+			try {
+				System.loadLibrary("UE4");
+				sNativeLoaded = true;
+			} catch (Throwable t) {
+				loadError = t;
+				Log.e(TAG, "Failed to load libUE4.so", t);
+			}
+		}
+
+		if (sNativeLoaded) {
+			try {
+				nativeSetenv("XASH3D_BASEDIR", resolveBaseDir());
+			} catch (Throwable t) {
+				loadError = t;
+				Log.e(TAG, "nativeSetenv failed", t);
+			}
+		}
+
 		super.onCreate(savedInstanceState);
+
+		try {
+			final View decorView = getWindow().getDecorView();
+			decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+		} catch (Throwable ignored) {}
+
+		if (loadError != null) {
+			StringWriter sw = new StringWriter();
+			loadError.printStackTrace(new PrintWriter(sw));
+			String msg = "Không nạp được libUE4.so trên Android " + Build.VERSION.RELEASE + ":\n" + sw.toString();
+			saveCrashText(msg);
+			showCopyableDialog("Lỗi nạp thư viện game", msg, true);
+			return;
+		}
+
+		checkPreviousCrash();
 	}
 
 	@Override

@@ -274,8 +274,8 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
 
         //mHIDDeviceManager = HIDDeviceManager.acquire(this);
 
-        // Set up the surface
-        mSurface = new SDLSurface(getApplication());
+        // Set up the surface (use Activity context for Android 15/16 visual Display API compliance)
+        mSurface = new SDLSurface(this);
 
         mLayout = new RelativeLayout(this);
         mLayout.addView(mSurface);
@@ -378,11 +378,23 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         }
     }
 
+    public static Display getDisplayCompat(Context context) {
+        if (Build.VERSION.SDK_INT >= 30 && context instanceof Activity) {
+            Display d = ((Activity) context).getDisplay();
+            if (d != null) return d;
+        }
+        WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+        return wm != null ? wm.getDefaultDisplay() : null;
+    }
+
     public static int getCurrentOrientation() {
         final Context context = SDLActivity.getContext();
-        final Display display = ((WindowManager) context.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay();
+        final Display display = getDisplayCompat(context);
 
         int result = SDL_ORIENTATION_UNKNOWN;
+        if (display == null) {
+            return SDL_ORIENTATION_LANDSCAPE;
+        }
 
         switch (display.getRotation()) {
             case Surface.ROTATION_0:
@@ -1703,7 +1715,7 @@ class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
         setOnKeyListener(this);
         setOnTouchListener(this);
 
-        mDisplay = ((WindowManager)context.getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay();
+        mDisplay = SDLActivity.getDisplayCompat(context);
         mSensorManager = (SensorManager)context.getSystemService(Context.SENSOR_SERVICE);
 
         setOnGenericMotionListener(SDLActivity.getMotionListener());

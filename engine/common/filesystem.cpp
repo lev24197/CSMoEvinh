@@ -3026,7 +3026,18 @@ byte *FS_LoadFile( const char *path, fs_offset_t *filesizeptr, qboolean gamediro
 }
 
 std::map<const void*, off_t> s_AndroidRemap;
-#define XASH_ANDROID_PAGE_SIZE 4096 // 1<<12
+static inline off_t FS_GetAndroidPageSize()
+{
+#if defined(__ANDROID__)
+	static const off_t s_pageSize = []() -> off_t {
+		long ps = sysconf(_SC_PAGESIZE);
+		return (ps > 0 && (ps & (ps - 1)) == 0) ? (off_t)ps : 4096;
+	}();
+	return s_pageSize;
+#else
+	return 4096;
+#endif
+}
 
 template<class ResultType = void *, void *(*pmmap)(xe::fs::fd_t, size_t, off_t, void*) = xe::fs::mmap_file>
 static ResultType FS_MapFileImpl(const char* path, fs_offset_t* filesizeptr, qboolean gamedironly)
@@ -3071,39 +3082,30 @@ static ResultType FS_MapFileImpl(const char* path, fs_offset_t* filesizeptr, qbo
 #if __ANDROID__
     if(auto asset = file->asset)
     {
-#if 1 // mmap doesnt work correctly anyway
-        off_t offset, filesize;
+        off_t offset, asset_filesize;
     #ifdef XASH_64BIT
-        auto fd = AAsset_openFileDescriptor64(asset, &offset, &filesize);
+        auto fd = AAsset_openFileDescriptor64(asset, &offset, &asset_filesize);
     #else
-        auto fd = AAsset_openFileDescriptor(asset, &offset, &filesize);
+        auto fd = AAsset_openFileDescriptor(asset, &offset, &asset_filesize);
     #endif
         if (fd >= 0)
         {
-			auto padding = (offset & (XASH_ANDROID_PAGE_SIZE - 1));
-			auto map_size = filesize + padding;
-			auto map_offset = offset & ~(XASH_ANDROID_PAGE_SIZE - 1);
+			const off_t page_size = FS_GetAndroidPageSize();
+			auto padding = (offset & (page_size - 1));
+			auto map_size = (size_t)asset_filesize + (size_t)padding;
+			auto map_offset = offset & ~(page_size - 1);
             auto buf = (ResultType)(pmmap(fd, map_size, map_offset, nullptr));
-			buf += padding;
-			s_AndroidRemap.emplace((const void*)buf, padding);
-            if (filesizeptr)
-                *filesizeptr = filesize;
             ::close(fd);
-            FS_Close(file);
-            return buf;
+            if (buf)
+            {
+				buf += padding;
+				s_AndroidRemap.emplace((const void*)buf, padding);
+                if (filesizeptr)
+                    *filesizeptr = asset_filesize;
+                FS_Close(file);
+                return buf;
+            }
         }
-#else
-		if (auto buf2 = AAsset_getBuffer(file->asset))
-		{
-			if (void* buf = xe::fs::mmap_anon(filesize))
-			{
-				Mem_VirtualCopy(buf, buf2, filesize);
-				if (filesizeptr)
-					*filesizeptr = filesize;
-				return (ResultType)buf;
-			}
-		}
-#endif
     }
 #endif
     // plain copy
@@ -4122,13 +4124,22 @@ ResultType W_MapLump( wfile_t *wad, dlumpinfo_t *lump, fs_offset_t *lumpsizeptr 
 #else
         auto fd = AAsset_openFileDescriptor(asset, &offset, &filesize);
 #endif
-        if (fd > 0)
+        if (fd >= 0)
         {
-            auto buf = (ResultType)(xe::fs::mmap_file(fd, lump->disksize, offset + lump->filepos));
-
-            if( lumpsizeptr ) *lumpsizeptr = lump->size;
+            const off_t page_size = FS_GetAndroidPageSize();
+            off_t lump_offset = offset + lump->filepos;
+            off_t padding = (lump_offset & (page_size - 1));
+            size_t map_size = (size_t)lump->disksize + (size_t)padding;
+            off_t map_offset = lump_offset & ~(page_size - 1);
+            auto buf = (ResultType)(pmmap(fd, map_size, map_offset, nullptr));
             ::close(fd);
-            return buf;
+            if (buf)
+            {
+                buf += padding;
+                s_AndroidRemap.emplace((const void*)buf, padding);
+                if( lumpsizeptr ) *lumpsizeptr = lump->size;
+                return buf;
+            }
         }
     }
 #endif

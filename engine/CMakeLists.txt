@@ -597,6 +597,7 @@ endif()
 
 if(ANDROID)
 	target_link_libraries(${XASH_ENGINE} PUBLIC -ldl -llog -landroid -lEGL)
+	target_link_options(${XASH_ENGINE} PRIVATE -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384)
 elseif(NOT WIN32)
 	if(NOT HAIKU)
 		target_link_libraries(${XASH_ENGINE} PUBLIC -lm -lpthread)
