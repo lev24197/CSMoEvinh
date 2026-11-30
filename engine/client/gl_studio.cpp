@@ -220,25 +220,41 @@ void R_StudioInit( void )
 
 	for (int i = SSV_NORMAL; i < MAX_STUDIOSHADERVARIANTS; ++i)
 	{
-		fs_offset_t length;
-		const byte* data;
+		fs_offset_t length = 0;
+		byte* data = nullptr;
 
-		data = FS_MapFile("shader/mdlrender.vs", &length, true);
-		const GLcharARB* vertex_shader_list[5] = {
+		g_pstudioshader = &g_studioshadervariant[i];
+		*g_pstudioshader = {};
+
+		data = FS_LoadFile("shader/mdlrender.vs", &length, true);
+		if (!data)
+		{
+			MsgDev(D_ERROR, "R_StudioInit: missing shader/mdlrender.vs (variant %d)\n", i);
+			g_pstudioshader = nullptr;
+			continue;
+		}
+		const GLcharARB* vertex_shader_list[4] = {
 				xe::GetShaderVersionString(),
 				studioshadervariant_define[i],
 				"#define MAX_BONE_REG 128 * 3\n", // hack for cso shader
 				(const GLcharARB*)data
 		};
-		g_pstudioshader = &g_studioshadervariant[i];
 
 		g_pstudioshader->vertex_shader = pglCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
 		pglShaderSourceARB(g_pstudioshader->vertex_shader, 4, vertex_shader_list, NULL);
 		pglCompileShaderARB(g_pstudioshader->vertex_shader);
-		FS_MapFree(data, length);
+		Mem_Free(data);
 		xe::CheckShader(g_pstudioshader->vertex_shader, "vertex shader");
 
-		data = FS_MapFile("shader/mdlrender.fs", &length, true);
+		data = FS_LoadFile("shader/mdlrender.fs", &length, true);
+		if (!data)
+		{
+			MsgDev(D_ERROR, "R_StudioInit: missing shader/mdlrender.fs (variant %d)\n", i);
+			pglDeleteObjectARB(g_pstudioshader->vertex_shader);
+			g_pstudioshader->vertex_shader = 0;
+			g_pstudioshader = nullptr;
+			continue;
+		}
 		const GLcharARB* fragment_shader_list[3] = {
 				xe::GetShaderVersionString(),
 				studioshadervariant_define[i],
@@ -247,7 +263,7 @@ void R_StudioInit( void )
 		g_pstudioshader->fragment_shader = pglCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
 		pglShaderSourceARB(g_pstudioshader->fragment_shader, 3, fragment_shader_list, NULL);
 		pglCompileShaderARB(g_pstudioshader->fragment_shader);
-		FS_MapFree(data, length);
+		Mem_Free(data);
 		xe::CheckShader(g_pstudioshader->fragment_shader, "fragment shader");
 
 		g_pstudioshader->program = pglCreateProgramObjectARB();
@@ -273,7 +289,9 @@ void R_StudioInit( void )
 
 		g_pstudioshader = nullptr;
 	}
+	MsgDev( D_INFO, "[BOOT] R_StudioInit: shaders ok -> CubeMap_Init\n" );
     xe::CubeMap_Init();
+	MsgDev( D_INFO, "[BOOT] R_StudioInit done\n" );
 #endif
 }
 
@@ -288,11 +306,20 @@ void R_StudioShutdown()
 	for (int i = SSV_NORMAL; i < MAX_STUDIOSHADERVARIANTS; ++i)
 	{
 		g_pstudioshader = &g_studioshadervariant[i];
-		pglDetachObjectARB(g_pstudioshader->program, g_pstudioshader->vertex_shader);
-		pglDetachObjectARB(g_pstudioshader->program, g_pstudioshader->fragment_shader);
-		pglDeleteObjectARB(g_pstudioshader->vertex_shader);
-		pglDeleteObjectARB(g_pstudioshader->fragment_shader);
-		pglDeleteObjectARB(g_pstudioshader->program);
+		if (g_pstudioshader->program)
+		{
+			if (g_pstudioshader->vertex_shader)
+				pglDetachObjectARB(g_pstudioshader->program, g_pstudioshader->vertex_shader);
+			if (g_pstudioshader->fragment_shader)
+				pglDetachObjectARB(g_pstudioshader->program, g_pstudioshader->fragment_shader);
+		}
+		if (g_pstudioshader->vertex_shader)
+			pglDeleteObjectARB(g_pstudioshader->vertex_shader);
+		if (g_pstudioshader->fragment_shader)
+			pglDeleteObjectARB(g_pstudioshader->fragment_shader);
+		if (g_pstudioshader->program)
+			pglDeleteObjectARB(g_pstudioshader->program);
+		*g_pstudioshader = {};
 		g_pstudioshader = nullptr;
 	}
 #endif
@@ -1583,6 +1610,8 @@ static void R_StudioDrawMesh( short *ptricmds, float s, float t, float a, float 
 #ifdef XASH_SHADER
 static void R_StudioSetupShader()
 {
+	if (!g_pstudioshader || !g_pstudioshader->program)
+		return;
 	pglUseProgramObjectARB(g_pstudioshader->program);
 	pglUniform1iARB(g_pstudioshader->uniform.texDiffuseMap, 0);
 	pglUniform4fARB(g_pstudioshader->uniform.texOffset, 0, 0, 1, 1);

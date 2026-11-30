@@ -16,7 +16,7 @@ namespace xe {
             std::string buf;
             buf.resize(log_length);
             pglGetInfoLogARB(handle, log_length, NULL, (GLcharARB*)buf.data());
-            MsgDev( D_ERROR, "%s\n", buf.begin());
+            MsgDev( D_ERROR, "%s\n", buf.c_str());
         }
         return (GLboolean)status == GL_TRUE;
     }
@@ -34,7 +34,7 @@ namespace xe {
             std::string buf;
             buf.resize(log_length);
             pglGetInfoLogARB(handle, log_length, NULL, (GLcharARB*)buf.data());
-            MsgDev( D_ERROR, "%s\n", buf.begin());
+            MsgDev( D_ERROR, "%s\n", buf.c_str());
         }
         return (GLboolean)status == GL_TRUE;
     }
