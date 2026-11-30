@@ -180,10 +180,15 @@ public class SDLAudioManager
         } else {
             minBufferSize = AudioTrack.getMinBufferSize(sampleRate, channelConfig, audioFormat);
         }
+        if (minBufferSize <= 0) {
+            Log.e(TAG, "Invalid minBufferSize: " + minBufferSize);
+            return null;
+        }
         desiredFrames = Math.max(desiredFrames, (minBufferSize + frameSize - 1) / frameSize);
 
         int[] results = new int[4];
 
+        try {
         if (isCapture) {
             if (mAudioRecord == null) {
                 mAudioRecord = new AudioRecord(MediaRecorder.AudioSource.DEFAULT, sampleRate,
@@ -226,6 +231,10 @@ public class SDLAudioManager
             results[0] = mAudioTrack.getSampleRate();
             results[1] = mAudioTrack.getAudioFormat();
             results[2] = mAudioTrack.getChannelCount();
+        }
+        } catch (Throwable t) {
+            Log.e(TAG, "Audio open failed safely: " + t.toString());
+            return null;
         }
         results[3] = desiredFrames;
 

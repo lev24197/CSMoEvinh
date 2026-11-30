@@ -77,15 +77,54 @@ public class XashActivity extends SDLActivity {
 		});
 	}
 
-	private void saveCrashText(String text)
+	private void saveFileText(String name, String text)
 	{
 		try {
 			File dir = new File(getExternalFilesDir());
-			File out = new File(dir, "last_crash.txt");
+			File out = new File(dir, name);
 			try (FileOutputStream fos = new FileOutputStream(out)) {
 				fos.write(text.getBytes(StandardCharsets.UTF_8));
 			}
 		} catch (Throwable ignored) {}
+	}
+
+	private String readFileText(String name)
+	{
+		try {
+			File f = new File(getExternalFilesDir(), name);
+			if (!f.isFile()) return "";
+			StringBuilder sb = new StringBuilder();
+			try (BufferedReader br = new BufferedReader(new InputStreamReader(new java.io.FileInputStream(f), StandardCharsets.UTF_8))) {
+				String line;
+				while ((line = br.readLine()) != null && sb.length() < 4000) {
+					sb.append(line).append('\n');
+				}
+			}
+			return sb.toString();
+		} catch (Throwable ignored) {
+			return "";
+		}
+	}
+
+	private String captureLogcatTail()
+	{
+		StringBuilder sb = new StringBuilder();
+		try {
+			java.lang.Process p = Runtime.getRuntime().exec(new String[] { "logcat", "-d", "-t", "60", "*:W" });
+			try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.UTF_8))) {
+				String line;
+				while ((line = br.readLine()) != null && sb.length() < 3000) {
+					sb.append(line).append('\n');
+				}
+			}
+			p.destroy();
+		} catch (Throwable ignored) {}
+		return sb.toString();
+	}
+
+	private void saveCrashText(String text)
+	{
+		saveFileText("last_crash.txt", text);
 	}
 
 	private void checkPreviousCrash()
@@ -119,8 +158,13 @@ public class XashActivity extends SDLActivity {
 			if (info.getDescription() != null) {
 				sb.append("Desc: ").append(info.getDescription()).append("\n");
 			}
+			String javaCrash = readFileText("java_crash.txt");
+			if (!javaCrash.isEmpty()) {
+				sb.append("\n--- java_crash.txt ---\n").append(javaCrash);
+			}
 			try (InputStream is = info.getTraceInputStream()) {
 				if (is != null) {
+					sb.append("\n--- system trace ---\n");
 					BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
 					String line;
 					int lines = 0;
@@ -130,9 +174,13 @@ public class XashActivity extends SDLActivity {
 					}
 				}
 			} catch (Throwable ignored) {}
+			String logcat = captureLogcatTail();
+			if (!logcat.isEmpty()) {
+				sb.append("\n--- logcat (*:W) ---\n").append(logcat);
+			}
 
 			String report = sb.toString();
-			saveCrashText(report);
+			saveFileText("last_crash.txt", report);
 			showCopyableDialog("Báo cáo lỗi lần chạy trước", report, false);
 		} catch (Throwable t) {
 			Log.w(TAG, "checkPreviousCrash error: " + t.getMessage());
@@ -171,7 +219,7 @@ public class XashActivity extends SDLActivity {
 			public void uncaughtException(Thread t, Throwable e) {
 				StringWriter sw = new StringWriter();
 				e.printStackTrace(new PrintWriter(sw));
-				saveCrashText("Uncaught Java Exception on " + t.getName() + ":\n" + sw.toString());
+				saveFileText("java_crash.txt", "Uncaught Java Exception on " + t.getName() + ":\n" + sw.toString());
 				if (prev != null) prev.uncaughtException(t, e);
 			}
 		});

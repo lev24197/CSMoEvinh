@@ -741,7 +741,8 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
 
                 if (data instanceof Integer) {
                     // Let's figure out if we're already laid out fullscreen or not.
-                    Display display = ((WindowManager) getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay();
+                    Display display = getDisplayCompat(this);
+                    if (display != null && mSurface != null) {
                     DisplayMetrics realMetrics = new DisplayMetrics();
                     display.getRealMetrics(realMetrics);
 
@@ -760,6 +761,7 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
                         // or are actively in fullscreen, we're going to change size and should wait for
                         // surfaceChanged before we return, so the size is right back in native code.
                         bShouldWait = bFullscreenLayout;
+                    }
                     }
                 }
 

@@ -2463,14 +2463,18 @@ void CL_Init( void )
 #endif
 
 	R_Init();	// init renderer
+	MsgDev( D_INFO, "[BOOT] CL_Init: S_Init\n" );
 	S_Init();	// init sound
+	MsgDev( D_INFO, "[BOOT] CL_Init: Voice_Init\n" );
     Voice_Init( "opus", 0 ); // init voice
 
 	// unreliable buffer. unsed for unreliable commands and voice stream
 	BF_Init( &cls.datagram, "cls.datagram", cls.datagram_buf, sizeof( cls.datagram_buf ));
 
+	MsgDev( D_INFO, "[BOOT] CL_Init: Touch_Init\n" );
 	Touch_Init();
 
+	MsgDev( D_INFO, "[BOOT] CL_Init: CL_LoadProgs\n" );
 	{
 		char clientlib[256];
 		Com_ResetLibraryError();
@@ -2491,9 +2495,11 @@ void CL_Init( void )
 	}
 
 #ifdef XASH_VGUI2
+	MsgDev( D_INFO, "[BOOT] CL_Init: VGui2_Startup\n" );
 	extern void VGui2_Startup();
 	VGui2_Startup();
 #endif
+	MsgDev( D_INFO, "[BOOT] CL_Init: done (loaded=%d)\n", loaded );
 
 	if( loaded )
 	{

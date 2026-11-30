@@ -414,6 +414,11 @@ qboolean ImGui_ImplGL_CreateDeviceObjects(void)
 #else
     io.Fonts->GetTexDataAsAlpha8(&pixels, &width, &height, &bytes_per_pixel);
 #endif
+	if( !pixels || width <= 0 || height <= 0 )
+	{
+		MsgDev( D_WARN, "ImGui_ImplGL_CreateDeviceObjects: empty font atlas (%dx%d)\n", width, height );
+		return false;
+	}
 
 	// Upload texture to graphics system
 	//GLint last_texture;
@@ -504,12 +509,16 @@ void ImGui_ImplGL_ReloadFonts()
 	search_t		*t;
 	int		i;
 
+#ifdef __ANDROID__
+	g_ImGui_Font_DPI = (glConfig.max_2d_texture_size <= 2048) ? 0.5f : 1.0f;
+#else
 	if(glConfig.max_2d_texture_size <= 2048)
 		g_ImGui_Font_DPI = 0.5f;
 	else if(glConfig.max_2d_texture_size <= 4096)
 		g_ImGui_Font_DPI = 1.0f;
 	else
 		g_ImGui_Font_DPI = 2.0f;
+#endif
 
 	float size_pixels = 14 * g_ImGui_Font_DPI; // 14 * 2
 

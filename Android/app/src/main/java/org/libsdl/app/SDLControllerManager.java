@@ -479,8 +479,9 @@ class SDLHapticHandler {
             SDLHaptic haptic = getHaptic(deviceIds[i]);
             if (haptic == null) {
                 InputDevice device = InputDevice.getDevice(deviceIds[i]);
+                if (device == null) continue;
                 Vibrator vib = device.getVibrator();
-                if (vib.hasVibrator()) {
+                if (vib != null && vib.hasVibrator()) {
                     haptic = new SDLHaptic();
                     haptic.device_id = deviceIds[i];
                     haptic.name = device.getName();

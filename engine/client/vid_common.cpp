@@ -1155,6 +1155,7 @@ qboolean R_Init( void )
 	GL_SetDefaults();
 	R_CheckVBO();
 	R_InitImages();
+	MsgDev( D_INFO, "[BOOT] R_InitImages done -> R_SpriteInit/Studio/Strobe\n" );
 	R_SpriteInit();
 	R_StudioInit();
 
@@ -1164,7 +1165,9 @@ qboolean R_Init( void )
 	R_ClearScene();
 
 	// initialize screen
+	MsgDev( D_INFO, "[BOOT] entering SCR_Init\n" );
 	SCR_Init();
+	MsgDev( D_INFO, "[BOOT] SCR_Init done\n" );
 
 	return true;
 }

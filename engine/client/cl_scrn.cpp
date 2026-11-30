@@ -684,6 +684,7 @@ void SCR_Init( void )
 
 	Com_ResetLibraryError();
 
+	MsgDev( D_INFO, "[BOOT] SCR_Init: UI_LoadProgs\n" );
 	if( host.state != HOST_RESTART && !UI_LoadProgs( ))
 	{
 		Sys_Warn( "can't initialize menu library:\n%s", Com_GetLibraryError() ); // this is not fatal for us
@@ -693,10 +694,12 @@ void SCR_Init( void )
 
 	// restart imgui
 #ifdef XASH_IMGUI
+	MsgDev( D_INFO, "[BOOT] SCR_Init: ImGui_ImplGL_CreateDeviceObjects\n" );
 	ImGui_ImplGL_InvalidateDeviceObjects();
 	ImGui_ImplGL_CreateDeviceObjects();
 #endif
 
+	MsgDev( D_INFO, "[BOOT] SCR_Init: CreditsFont/Textures/VidInit\n" );
 	SCR_LoadCreditsFont ();
 	SCR_InstallParticlePalette ();
 	SCR_RegisterTextures ();
@@ -704,6 +707,7 @@ void SCR_Init( void )
 	CL_InitNetgraph();
 	SCR_VidInit();
 
+	MsgDev( D_INFO, "[BOOT] SCR_Init: UI_SetActiveMenu\n" );
 	if( host.state != HOST_RESTART )
 	{
 		if( host.developer && Sys_CheckParm( "-toconsole" ))
