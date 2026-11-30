@@ -871,50 +871,63 @@ void Touch_Init( void )
 	touch.list_user.clear();
 
 	// fill default buttons list
-	MakeRGBA( color, 255, 255, 255, 150 );
-	Touch_AddDefaultButton("move", "", "_move", 0.000000, 0.389565, 0.460000, 0.952271, color, 0, 0, 0);
-	Touch_AddDefaultButton("look", "", "_look", 0.480000, 0.173140, 0.980000, 0.995556, color, 0, 0, 0);
-	Touch_AddDefaultButton("joy", "touch/gfx/joy.tga", "_joy", 0.360000, 0.173140, 0.480000, 0.432850, color, 2, 1, TOUCH_FL_HIDE);
-	Touch_AddDefaultButton("dpad", "touch/gfx/dpad.tga", "_dpad", 0.240000, 0.173140, 0.360000, 0.432850, color, 2, 1, TOUCH_FL_HIDE);
-	Touch_AddDefaultButton("walk", "touch/gfx/walk.tga", "+speed", 0.560000, 0.778905, 0.660000, 0.973631, color, 2, 1, TOUCH_FL_HIDE);
-	Touch_AddDefaultButton("plus_nvg", "touch/gfx/plus.tga", "+nvgadjust", 0.700000, 0.106667, 0.760000, 0.230000, color, 2, 1, TOUCH_FL_HIDE);
-	Touch_AddDefaultButton("minus_nvg", "touch/gfx/minus.tga", "-nvgadjust", 0.620000, 0.106667, 0.680000, 0.230000, color, 2, 1, TOUCH_FL_HIDE);
-	Touch_AddDefaultButton("cancelselect", "touch/gfx/exit.tga", "cancelselect", 0.940000, 0.000000, 1.000000, 0.116836, color, 2, 1, 0);
-	Touch_AddDefaultButton("touch_edit", "touch/gfx/settings.tga", "touch_enableedit", 0.880000, 0.000000, 0.940000, 0.116836, color, 2, 1, 0);
-	Touch_AddDefaultButton("nightvision", "touch/gfx/nightvision.tga", "nightvision;toggle_plusminus", 0.780000, 0.116836, 0.840000, 0.233671, color, 2, 1, 0);
-	Touch_AddDefaultButton("jump", "touch/gfx/jump.tga", "+jump", 0.780000, 0.739959, 0.860000, 0.895740, color, 2, 1, 0);
+	MakeRGBA( color, 255, 255, 255, 200 );
+	// Background touch zones added first (Touch_AddButton prepends, so later buttons take priority)
+	Touch_AddDefaultButton("move", "", "_move", 0.000000, 0.520000, 0.440000, 0.980000, color, 0, 0, 0);
+	Touch_AddDefaultButton("look", "", "_look", 0.460000, 0.140000, 1.000000, 1.000000, color, 0, 0, 0);
+	// Visible bottom-left virtual joystick pad for movement
+	Touch_AddDefaultButton("joy", "touch/gfx/joy.tga", "_joy", 0.040000, 0.560000, 0.220000, 0.900000, color, 2, 1, 0);
+	Touch_AddDefaultButton("dpad", "touch/gfx/dpad.tga", "_dpad", 0.040000, 0.560000, 0.220000, 0.900000, color, 2, 1, TOUCH_FL_HIDE);
+
+	// Left side above joystick: Buy menu & Left-hand fire
+	Touch_AddDefaultButton("buy", "touch/gfx/buy.tga", "buy", 0.020000, 0.200000, 0.100000, 0.340000, color, 2, 1, 0);
+	Touch_AddDefaultButton("attack3", "touch/gfx/attack.tga", "+attack", 0.040000, 0.360000, 0.130000, 0.520000, color, 2, 1, 0);
+
+	// Bottom-center weapon strip (clear of joystick)
+	Touch_AddDefaultButton("w1", "touch/gfx/w_rifle.tga", "slot1", 0.260000, 0.840000, 0.330000, 0.960000, color, 2, 1, 0);
+	Touch_AddDefaultButton("w2", "touch/gfx/w_pistol.tga", "slot2", 0.340000, 0.840000, 0.410000, 0.960000, color, 2, 1, 0);
+	Touch_AddDefaultButton("w3", "touch/gfx/w_knife.tga", "slot3", 0.420000, 0.840000, 0.490000, 0.960000, color, 2, 1, 0);
+	Touch_AddDefaultButton("w4", "touch/gfx/w_grenade.tga", "slot4", 0.500000, 0.840000, 0.570000, 0.960000, color, 2, 1, 0);
+	Touch_AddDefaultButton("w5", "touch/gfx/w_c4.tga", "slot5", 0.580000, 0.850000, 0.640000, 0.960000, color, 2, 1, 0);
+
+	// Right side combat controls
+	Touch_AddDefaultButton("attack", "touch/gfx/attack.tga", "+attack", 0.770000, 0.520000, 0.870000, 0.700000, color, 2, 1, 0);
+	Touch_AddDefaultButton("attack2", "touch/gfx/attack2.tga", "+attack2", 0.880000, 0.340000, 0.970000, 0.500000, color, 2, 1, 0);
+	Touch_AddDefaultButton("jump", "touch/gfx/jump.tga", "+jump", 0.880000, 0.720000, 0.970000, 0.880000, color, 2, 1, 0);
+	Touch_AddDefaultButton("duck", "touch/gfx/duck.tga", "+duck", 0.770000, 0.760000, 0.850000, 0.900000, color, 2, 1, TOUCH_FL_PRECISION);
+	Touch_AddDefaultButton("reload", "touch/gfx/reload.tga", "+reload", 0.670000, 0.760000, 0.750000, 0.900000, color, 2, 1, 0);
+	Touch_AddDefaultButton("drop", "touch/gfx/drop.tga", "drop", 0.680000, 0.580000, 0.750000, 0.700000, color, 2, 1, 0);
+	Touch_AddDefaultButton("lastinv", "touch/gfx/left.tga", "lastinv", 0.770000, 0.360000, 0.840000, 0.480000, color, 2, 1, 0);
+	Touch_AddDefaultButton("use", "touch/gfx/use.tga", "+use", 0.900000, 0.170000, 0.970000, 0.300000, color, 2, 1, 0);
+
+	// Top utility bar
+	Touch_AddDefaultButton("console", "touch/gfx/cmdmenu.tga", "toggleconsole", 0.260000, 0.010000, 0.320000, 0.120000, color, 2, 1, 0);
+	Touch_AddDefaultButton("say", "touch/gfx/chat_all.tga", "touch_show say;touch_show say2;messagemode", 0.330000, 0.010000, 0.390000, 0.120000, color, 2, 1, 0);
+	Touch_AddDefaultButton("radio", "touch/gfx/radio.tga", "showvguimenu 38", 0.400000, 0.010000, 0.460000, 0.120000, color, 2, 1, 0);
+	Touch_AddDefaultButton("spraypaint", "touch/gfx/spraypaint.tga", "impulse 201", 0.620000, 0.010000, 0.680000, 0.120000, color, 2, 1, 0);
+	Touch_AddDefaultButton("flight", "touch/gfx/flaghtlight.tga", "impulse 100", 0.690000, 0.010000, 0.750000, 0.120000, color, 2, 1, 0);
+	Touch_AddDefaultButton("main_menu", "touch_default/menu.tga", "escape", 0.760000, 0.010000, 0.820000, 0.120000, color, 2, 1, 0);
+	Touch_AddDefaultButton("touch_edit", "touch/gfx/settings.tga", "touch_enableedit", 0.830000, 0.010000, 0.890000, 0.120000, color, 2, 1, 0);
+	Touch_AddDefaultButton("score", "touch/gfx/score.tga", "+showscores", 0.900000, 0.010000, 0.960000, 0.120000, color, 2, 1, 0);
+
+	// CSO / Zombie skill slots & NVG
+	Touch_AddDefaultButton("slot6", "touch_default/key_6.tga", "slot6", 0.620000, 0.140000, 0.680000, 0.250000, color, 2, 1, 0);
+	Touch_AddDefaultButton("slot7", "touch_default/key_7.tga", "slot7", 0.690000, 0.140000, 0.750000, 0.250000, color, 2, 1, 0);
+	Touch_AddDefaultButton("nightvision", "touch/gfx/nightvision.tga", "nightvision;toggle_plusminus", 0.760000, 0.140000, 0.820000, 0.250000, color, 2, 1, 0);
+
+	// Extra optional buttons (hidden by default, toggleable in Touch Editor)
+	Touch_AddDefaultButton("walk", "touch/gfx/walk.tga", "+speed", 0.560000, 0.760000, 0.640000, 0.900000, color, 2, 1, TOUCH_FL_HIDE);
+	Touch_AddDefaultButton("plus_nvg", "touch/gfx/plus.tga", "+nvgadjust", 0.700000, 0.260000, 0.760000, 0.360000, color, 2, 1, TOUCH_FL_HIDE);
+	Touch_AddDefaultButton("minus_nvg", "touch/gfx/minus.tga", "-nvgadjust", 0.620000, 0.260000, 0.680000, 0.360000, color, 2, 1, TOUCH_FL_HIDE);
+	Touch_AddDefaultButton("cancelselect", "touch/gfx/exit.tga", "cancelselect", 0.900000, 0.010000, 0.960000, 0.120000, color, 2, 1, TOUCH_FL_HIDE);
 	Touch_AddDefaultButton("numbers", "touch_default/show_weapons.tga", "exec,touch_default/numbers.cfg", 0.460000, 0.711111, 0.540000, 0.875556, color, 2, 1, TOUCH_FL_HIDE);
-	Touch_AddDefaultButton("score", "touch/gfx/score.tga", "+showscores", 0.940000, 0.116836, 1.000000, 0.233671, color, 2, 1, 0);
-	Touch_AddDefaultButton("w2", "touch/gfx/w_pistol.tga", "slot2", 0.300000, 0.778905, 0.360000, 0.895740, color, 2, 1, 0);
-	Touch_AddDefaultButton("w1", "touch/gfx/w_rifle.tga", "slot1", 0.200000, 0.778905, 0.260000, 0.895740, color, 2, 1, 0);
-	Touch_AddDefaultButton("w4", "touch/gfx/w_grenade.tga", "slot4", 0.500000, 0.778905, 0.560000, 0.895740, color, 2, 1, 0);
-	Touch_AddDefaultButton("w5", "touch/gfx/w_c4.tga", "slot5", 0.560000, 0.155781, 0.620000, 0.272617, color, 2, 1, 0);
-	Touch_AddDefaultButton("w3", "touch/gfx/w_knife.tga", "slot3", 0.400000, 0.778905, 0.460000, 0.895740, color, 2, 1, 0);
-	Touch_AddDefaultButton("duck_sw", "touch/gfx/duck.tga", "crouchtoggle", 0.800000, 0.740000, 0.900000, 0.945556, color, 2, 1, TOUCH_FL_HIDE);
-	Touch_AddDefaultButton("use", "touch/gfx/use.tga", "+use", 0.920000, 0.311562, 1.000000, 0.467343, color, 2, 1, 0);
-	Touch_AddDefaultButton("reload", "touch/gfx/reload.tga", "+reload", 0.660000, 0.778905, 0.740000, 0.934686, color, 2, 1, 0);
-	Touch_AddDefaultButton("buy", "touch/gfx/buy.tga", "buy", 0.100000, 0.817850, 0.180000, 0.973631, color, 2, 1, 0);
-	Touch_AddDefaultButton("change_team", "touch/gfx/change_team.tga", "chooseteam", 0.000000, 0.822222, 0.060000, 0.945556, color, 2, 1, TOUCH_FL_HIDE);
-	Touch_AddDefaultButton("spraypaint", "touch/gfx/spraypaint.tga", "impulse 201", 0.680000, 0.000000, 0.740000, 0.116836, color, 2, 1, 0);
-	Touch_AddDefaultButton("invnext", "touch/gfx/right.tga", "invnext", 0.060000, 0.711111, 0.120000, 0.834444, color, 2, 1, TOUCH_FL_HIDE);
-	Touch_AddDefaultButton("invprev", "touch/gfx/left.tga", "invprev", 0.000000, 0.711111, 0.060000, 0.834444, color, 2, 1, TOUCH_FL_HIDE);
-	//Touch_AddDefaultButton("cmd", "touch_default/menu.tga", "exec touch/cmd/cmd", 0.800000, 0.000000, 0.860000, 0.116836, color, 2, 1, 0);
-	Touch_AddDefaultButton("main_menu", "touch_default/menu.tga", "menu_main", 0.800000, 0.000000, 0.860000, 0.116836, color, 2, 1, 0);
-	Touch_AddDefaultButton("duck", "touch/gfx/duck.tga", "+duck", 0.880000, 0.701014, 0.960000, 0.895740, color, 2, 1, TOUCH_FL_PRECISION);
-	Touch_AddDefaultButton("attack2", "touch/gfx/attack2.tga", "+attack2", 0.800000, 0.350507, 0.880000, 0.506288, color, 2, 1, 0);
-	Touch_AddDefaultButton("attack", "touch/gfx/attack.tga", "+attack", 0.680000, 0.545233, 0.760000, 0.701014, color, 2, 1, 0);
-	Touch_AddDefaultButton("flight", "touch/gfx/flaghtlight.tga", "impulse 100", 0.740000, 0.000000, 0.800000, 0.116836, color, 2, 1, 0);
-	Touch_AddDefaultButton("light", "touch/gfx/light.tga", "toggle_light", 0.520000, 0.000000, 0.580000, 0.116836, color, 2, 1, TOUCH_FL_HIDE);
-	Touch_AddDefaultButton("radio", "touch/gfx/radio.tga", "showvguimenu 38", 0.420000, 0.000000, 0.480000, 0.116836, color, 2, 1, 0);
-	Touch_AddDefaultButton("drop", "touch/gfx/drop.tga", "drop", 0.920000, 0.506288, 0.980000, 0.623124, color, 2, 1, 0);
-	Touch_AddDefaultButton("say", "touch/gfx/chat_all.tga", "touch_show say;touch_show say2;messagemode", 0.340000, 0.000000, 0.400000, 0.116836, color, 2, 1, 0);
-	Touch_AddDefaultButton("say2", "touch/gfx/chat_team.tga", "touch_show say;touch_show say2;messagemode2", 0.340000, 0.155781, 0.400000, 0.272617, color, 2, 1, TOUCH_FL_HIDE);
-	Touch_AddDefaultButton("attack3", "touch/gfx/attack.tga", "+attack", 0.100000, 0.272617, 0.200000, 0.506288, color, 2, 1, 0);
-	Touch_AddDefaultButton("slot6", "touch_default/key_6.tga", "slot6", 0.620000, 0.155781, 0.680000, 0.272617, color, 2, 1, 0);
-	Touch_AddDefaultButton("slot7", "touch_default/key_7.tga", "slot7", 0.620000, 0.272617, 0.680000, 0.389452, color, 2, 1, 0);
-	Touch_AddDefaultButton("lastinv", "touch/gfx/left.tga", "lastinv", 0.740000, 0.233671, 0.800000, 0.350507, color, 2, 1, 0);
-	Touch_AddDefaultButton("console", "touch/gfx/cmdmenu.tga", "toggleconsole", 0.240000, 0.000000, 0.320000, 0.116836, color, 2, 1, 0);
-	Touch_AddDefaultButton("qzradio", "touch/gfx/qzradio.tga", "wdnmd", 0.100000, 0.600000, 0.20000, 0.70000, color, 2, 1, 0);
+	Touch_AddDefaultButton("duck_sw", "touch/gfx/duck.tga", "crouchtoggle", 0.770000, 0.760000, 0.850000, 0.900000, color, 2, 1, TOUCH_FL_HIDE);
+	Touch_AddDefaultButton("change_team", "touch/gfx/change_team.tga", "chooseteam", 0.020000, 0.010000, 0.080000, 0.120000, color, 2, 1, TOUCH_FL_HIDE);
+	Touch_AddDefaultButton("invnext", "touch/gfx/right.tga", "invnext", 0.060000, 0.480000, 0.120000, 0.580000, color, 2, 1, TOUCH_FL_HIDE);
+	Touch_AddDefaultButton("invprev", "touch/gfx/left.tga", "invprev", 0.000000, 0.480000, 0.060000, 0.580000, color, 2, 1, TOUCH_FL_HIDE);
+	Touch_AddDefaultButton("light", "touch/gfx/light.tga", "toggle_light", 0.520000, 0.010000, 0.580000, 0.120000, color, 2, 1, TOUCH_FL_HIDE);
+	Touch_AddDefaultButton("say2", "touch/gfx/chat_team.tga", "touch_show say;touch_show say2;messagemode2", 0.330000, 0.140000, 0.390000, 0.250000, color, 2, 1, TOUCH_FL_HIDE);
+	Touch_AddDefaultButton("qzradio", "touch/gfx/qzradio.tga", "wdnmd", 0.470000, 0.010000, 0.530000, 0.120000, color, 2, 1, TOUCH_FL_HIDE);
 	
 	Cmd_AddCommand( "touch_addbutton", Touch_AddButton_f, "add native touch button" );
 	Cmd_AddCommand( "touch_removebutton", IN_TouchRemoveButton_f, "remove native touch button" );
@@ -964,7 +977,7 @@ void Touch_Init( void )
 	touch_highlight_a = Cvar_Get( "touch_highlight_a", "1.0", 0, "highlight alpha" );
 	touch_dpad_radius = Cvar_Get( "touch_dpad_radius", "1.0", 0, "dpad radius multiplier" );
 	touch_joy_radius = Cvar_Get( "touch_joy_radius", "1.0", 0, "joy radius multiplier" );
-	touch_move_indicator = Cvar_Get( "touch_move_indicator", "0.0", 0, "indicate move events (0 to disable)" );
+	touch_move_indicator = Cvar_Get( "touch_move_indicator", "1.5", 0, "indicate move events (0 to disable)" );
 	touch_joy_texture = Cvar_Get( "touch_joy_texture", "touch_default/joy.tga", 0, "texture for move indicator");
 	touch_follow_attack_enable = Cvar_Get( "touch_follow_attack_enable", "0", 0, "enable attack button follows finger");
 	touch_3dtouch_attack_pressure = Cvar_Get( "touch_3dtouch_attack_pressure", "0.0", 0, "enable attack button follows finger");
@@ -989,12 +1002,26 @@ void Touch_InitConfig( void )
 
 	pfnGetScreenInfo( NULL ); //HACK: update hud screen parameters like iHeight
 	if( FS_FileExists( touch_config_file->string, true ) )
+	{
 		Cbuf_AddText( va( "exec \"%s\"\n", touch_config_file->string ) );
-	else Touch_LoadDefaults_f( );
+		Cbuf_Execute();
+		if( touch.list_user.empty() )
+			Touch_LoadDefaults_f();
+	}
+	else
+	{
+#ifdef __ANDROID__
+		// If no Android touch profile exists yet, ensure touch controls are enabled even if a PC config.cfg set touch_enable 0
+		Cvar_SetFloat( "touch_enable", 1.0f );
+#endif
+		Touch_LoadDefaults_f( );
+	}
 
 	Touch_InitEditor();
 	touch.joytexture = GL_LoadTexture( touch_joy_texture->string, NULL, 0, TF_NOPICMIP, NULL );
 	touch.configchanged = false;
+	MsgDev( D_INFO, "[BOOT] Touch_InitConfig: enable=%d buttons=%zu joytex=%d\n",
+		touch_enable ? touch_enable->integer : -1, touch.list_user.size(), touch.joytexture );
 }
 qboolean Touch_IsVisible( const std::shared_ptr<touch_button_t> &button )
 {
@@ -1479,7 +1506,7 @@ static void Touch_Motion( touchEventType type, int fingerID, float x, float y, f
 		touch.yaw -= dx * touch_yaw->value, touch.pitch += dy * touch_pitch->value;
 
 		// 3d touch to shoot
-		if (touch_3dtouch_attack_pressure->value >= 0.0f)
+		if (touch_3dtouch_attack_pressure->value > 0.0f)
 		{
 			static int attack_down = 0;
 			if( !attack_down && pressure > touch_3dtouch_attack_pressure->value )
@@ -1516,10 +1543,9 @@ static qboolean Touch_ButtonPress( touchbuttonlist_t *list, touchEventType type,
 				( y < button->y2 &&
 				  y > button->y1 ) )
 			{
-				button->finger = fingerID;
-
 				if( button->type == touch_command )
 				{
+					button->finger = fingerID;
 					char command[256];
 
 					// command down: just execute command
@@ -1539,11 +1565,10 @@ static qboolean Touch_ButtonPress( touchbuttonlist_t *list, touchEventType type,
 					if( touch.move_finger !=-1 )
 					{
 						// prevent initializing move while already moving
-						// revert finger switch, leave first finger
-						button->finger = touch.move_finger;
 						continue;
 					}
 
+					button->finger = fingerID;
 					result = true;
 
 					if( touch.look_finger == fingerID )
@@ -1598,11 +1623,10 @@ static qboolean Touch_ButtonPress( touchbuttonlist_t *list, touchEventType type,
 					if( touch.look_finger !=-1 )
 					{
 						// prevent initializing look while already looking
-						// revert finger switch, leave first finger
-						button->finger = touch.look_finger;
 						continue;
 					}
 
+					button->finger = fingerID;
 					result = true;
 
 					if( touch.move_finger == fingerID )
@@ -1789,8 +1813,8 @@ int IN_TouchEvent( touchEventType type, int fingerID, float x, float y, float dx
 		if( type != event_motion )
 			VGui_KeyEvent( K_MOUSE1, type == event_down ? 1 : 0 );
 
-		// allow scoreboard scroll
-		if( host.mouse_visible && type == event_motion )
+		// When an in-game VGUI2 menu (BuyMenu, TeamMenu, ClassMenu) is open, consume down/motion so touch controls underneath don't trigger
+		if( host.mouse_visible && cls.key_dest == key_game && type != event_up )
 			return 0;
 	}
 #endif
@@ -1834,7 +1858,7 @@ int IN_TouchEvent( touchEventType type, int fingerID, float x, float y, float dx
 		return 0;
 	}
 
-
+#ifndef XASH_VGUI2
 	if( VGui_IsActive() )
 	{
 		VGui_MouseMove( TO_SCRN_X(x), TO_SCRN_Y(y) );
@@ -1846,6 +1870,7 @@ int IN_TouchEvent( touchEventType type, int fingerID, float x, float y, float dx
 		if( host.mouse_visible && type == event_motion )
 			return 0;
 	}
+#endif
 
 	if( !touch.initialized || (!touch_enable->integer && !touch.clientonly) )
 	{
