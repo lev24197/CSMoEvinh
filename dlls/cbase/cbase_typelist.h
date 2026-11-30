@@ -449,6 +449,8 @@ TL_ADD(CAscalon5)
 TL_ADD(CDemonicViper)
 TL_ADD(CFreezeburn)
 TL_ADD(CRecoilBlitz)
+TL_ADD(CKnifeSummonKnife)
+TL_ADD(CM3Dragon)
 #ifndef CLIENT_DLL
 TL_ADD(CBalrog7Explosion)
 TL_ADD(CVoidpistolBlackhole)

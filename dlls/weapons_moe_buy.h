@@ -122,6 +122,8 @@ inline std::vector<MoEWeaponBuyInfo_s> g_MoEWeaponBuyInfo = {
     { WEAPON_HEAVENSPLITTER, "weapon_heavensplitter", "[2020] Heaven Splitter",       6600, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_SHOTGUN, 1 },
 
     // === Existing CSO Classics Already Compiled in Repo ===
+    { KNIFE_SUMMONKNIFE,     "knife_summonknife",     "[Epic] Dread Nova",            0,    KNIFE_SLOT,          UNASSIGNED, BUY_KNIFE, 1 },
+    { WEAPON_M3DRAGON,       "weapon_m3dragon",       "[Epic] M3 Black Dragon",       5500, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_SHOTGUN, 1 },
     { WEAPON_GUNGNIR,        "weapon_gungnir",        "Gungnir",                      6000, PRIMARY_WEAPON_SLOT, UNASSIGNED, BUY_EQUIP, 1 },
     { WEAPON_VOIDPISTOL,     "weapon_voidpistol",     "Void Avenger",                 1600, PISTOL_SLOT,         UNASSIGNED, BUY_PISTOL, 1 },
     { KNIFE_DUALSWORD,       "knife_dualsword",       "Dual Sword Phantom Slayer",    0,    KNIFE_SLOT,          UNASSIGNED, BUY_KNIFE, 1 },

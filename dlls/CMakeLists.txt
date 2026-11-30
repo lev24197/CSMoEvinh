@@ -693,6 +693,8 @@ set (HLWPN_SRCS
 	../dlls/wpn_shared/wpn_demonicviper.cpp
 	../dlls/wpn_shared/wpn_freezeburn.cpp
 	../dlls/wpn_shared/wpn_recoilblitz.cpp
+	../dlls/wpn_shared/knife_summonknife.cpp
+	../dlls/wpn_shared/wpn_m3dragon.cpp
 	)
 
 set(PM_SRCS
