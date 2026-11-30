@@ -52,12 +52,13 @@ public class XashActivity extends SDLActivity {
 		
 		int flags = WindowManager.LayoutParams.FLAG_FULLSCREEN | 
 			WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+		getWindow().setFlags( flags, flags );
 
 		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-			flags |= WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+			WindowManager.LayoutParams lp = getWindow().getAttributes();
+			lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+			getWindow().setAttributes(lp);
 		}
-
-		getWindow().setFlags( flags, flags );
 
 		final View decorView = getWindow().getDecorView();
 		decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
@@ -68,7 +69,7 @@ public class XashActivity extends SDLActivity {
 
 		mAssetManager = this.getAssets();
 
-		nativeSetenv("XASH3D_BASEDIR", getExternalFilesDir());
+		nativeSetenv("XASH3D_BASEDIR", resolveBaseDir());
 		//nativeSetenv("XASH3D_ENGLIBDIR", getFilesDir().getParentFile().getPath() + "/lib");
 		//nativeSetenv("XASH3D_GAMELIBDIR", getFilesDir().getParentFile().getPath() + "/lib");
 		//nativeSetenv("XASH3D_RODIR", "/android_asset/");
@@ -90,10 +91,47 @@ public class XashActivity extends SDLActivity {
 		return new String[]{ "-dev", "3", "-log", "-game", "csmoe" };
 	}
 
+	private static boolean hasGameData(File dir)
+	{
+		if (dir == null || !dir.isDirectory() || !dir.canRead() || !dir.canWrite())
+			return false;
+		File csmoeModels = new File(dir, "csmoe/models");
+		File cstrikeMaps = new File(dir, "cstrike/maps");
+		File cstrikeDir = new File(dir, "cstrike");
+		File valveDir = new File(dir, "valve");
+		return (csmoeModels.isDirectory() && csmoeModels.list() != null && csmoeModels.list().length > 0)
+			|| (cstrikeMaps.isDirectory() && cstrikeMaps.list() != null && cstrikeMaps.list().length > 0)
+			|| (cstrikeDir.isDirectory() && valveDir.isDirectory());
+	}
+
+	public static String resolveBaseDir()
+	{
+		File appExt = new File(getExternalFilesDir());
+		if (hasGameData(appExt))
+			return appExt.getAbsolutePath();
+
+		// Also support common external xash/csmoe folders if readable & writable
+		File extStorage = Environment.getExternalStorageDirectory();
+		if (extStorage != null) {
+			String[] candidates = new String[] { "xash", "csmoe", "CSMoE" };
+			for (String sub : candidates) {
+				File cand = new File(extStorage, sub);
+				if (hasGameData(cand)) {
+					Log.i(TAG, "Using external game directory: " + cand.getAbsolutePath());
+					return cand.getAbsolutePath();
+				}
+			}
+		}
+
+		return appExt.getAbsolutePath();
+	}
+
 	public static String getExternalFilesDir()
 	{
 		Context ctx = XashActivity.mSingleton;
 		File f = ctx.getExternalFilesDir( null );
+		if (f == null)
+			f = ctx.getFilesDir();
 
 		f.mkdirs();
 
@@ -102,7 +140,7 @@ public class XashActivity extends SDLActivity {
 
 	public static void vibrate( int time ) 
 	{
-		if( mVibrator.hasVibrator() )
+		if( mVibrator != null && mVibrator.hasVibrator() )
 		{
 			mVibrator.vibrate( time );
 		}
@@ -116,29 +154,40 @@ public class XashActivity extends SDLActivity {
 	protected final String[] messageboxData = new String[2];
 	public static void messageBox( String title, String text )
 	{
+		if (mSingleton == null || mSingleton.isFinishing()) {
+			Log.e(TAG, title + ": " + text);
+			return;
+		}
 		mSingleton.messageboxData[0] = title;
 		mSingleton.messageboxData[1] = text;
-		//mSingleton.runOnUiThread( new Runnable()
 		mSingleton.runOnUiThread( new Runnable()
 		{
 			@Override
 			public void run()
 			{
-				new AlertDialog.Builder( mSingleton )
-					.setTitle( mSingleton.messageboxData[0] )
-					.setMessage( mSingleton.messageboxData[1] )
-					.setPositiveButton( "Ok", new DialogInterface.OnClickListener()
-						{
-							public void onClick( DialogInterface dialog, int whichButton )
+				try {
+					new AlertDialog.Builder( mSingleton )
+						.setTitle( mSingleton.messageboxData[0] )
+						.setMessage( mSingleton.messageboxData[1] )
+						.setPositiveButton( "Ok", new DialogInterface.OnClickListener()
 							{
-								synchronized( mSingleton.messageboxData )
+								public void onClick( DialogInterface dialog, int whichButton )
 								{
-									mSingleton.messageboxData.notify();
+									synchronized( mSingleton.messageboxData )
+									{
+										mSingleton.messageboxData.notify();
+									}
 								}
-							}
-						})
-					.setCancelable( false )
-					.show();
+							})
+						.setCancelable( false )
+						.show();
+				} catch (Throwable t) {
+					Log.e(TAG, "messageBox failed: " + t.getMessage());
+					synchronized( mSingleton.messageboxData )
+					{
+						mSingleton.messageboxData.notify();
+					}
+				}
 			}
 		});
 		synchronized( mSingleton.messageboxData ) 

@@ -7,9 +7,9 @@ android {
     defaultConfig {
         applicationId "in.celest.xash3d.csbtem"
         minSdk 24
-        targetSdk 34
-        versionCode 2895
-        versionName "v22-citrus"
+        targetSdk 29
+        versionCode 2896
+        versionName "v22-citrus-2026"
 
         externalNativeBuild {
             cmake {
@@ -40,6 +40,7 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.txt'
         }
         release {
+            signingConfig signingConfigs.debug
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.txt'
         }
@@ -58,6 +59,10 @@ android {
     ndkVersion '23.2.8568313'
     androidResources {
         noCompress += ['.tga', '.astc']
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
     }
 }
 

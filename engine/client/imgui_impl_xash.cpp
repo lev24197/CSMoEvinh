@@ -526,6 +526,8 @@ void ImGui_ImplGL_ReloadFonts()
 			const char* filename = t->filenames[i];
 			fs_offset_t length = 0;
 			auto file = FS_MapFile(filename, &length, false);
+			if (!file || length <= 0)
+				continue;
             ImFontConfig cfg = {};
             cfg.FontDataOwnedByAtlas = false;
 			auto font = io.Fonts->AddFontFromMemoryTTF((void *)file, length, size_pixels, &cfg, io.Fonts->GetGlyphRangesChineseFull());

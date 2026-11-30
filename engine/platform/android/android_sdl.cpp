@@ -71,12 +71,30 @@ DECLARE_JNI_INTERFACE_VOID( void, nativeOnLowMemory )
     return Sys_LowMemory();
 }
 
+static JNIEnv *Android_GetJNIEnv()
+{
+	JNIEnv *env = (JNIEnv *)SDL_AndroidGetJNIEnv();
+	return env ? env : jni.env;
+}
+
 void Android_SetupJNI()
 {
 	/* Init callbacks. */
 	auto env = (JNIEnv *)SDL_AndroidGetJNIEnv();
 	jni.env = env;
-	jni.actcls = env->FindClass("in/celest/xash3d/XashActivity");
+	if( jni.actcls )
+	{
+		env->DeleteGlobalRef( jni.actcls );
+		jni.actcls = nullptr;
+	}
+	jclass localCls = env->FindClass("in/celest/xash3d/XashActivity");
+	if( localCls )
+	{
+		jni.actcls = (jclass)env->NewGlobalRef( localCls );
+		env->DeleteLocalRef( localCls );
+	}
+	if( !jni.actcls )
+		return;
 	jni.vibrate = env->GetStaticMethodID(jni.actcls, "vibrate", "(I)V" );
 	jni.messageBox = env->GetStaticMethodID(jni.actcls, "messageBox", "(Ljava/lang/String;Ljava/lang/String;)V");
 	jni.getAndroidId = env->GetStaticMethodID(jni.actcls, "getAndroidID", "()Ljava/lang/String;");
@@ -99,7 +117,7 @@ void *Android_GetNativeObject( const char *objName )
 	}
 	else if( !strcasecmp( objName, "JNIEnv" ) )
 	{
-		object = (void*)jni.env;
+		object = (void*)Android_GetJNIEnv();
 	}
 	else if( !strcasecmp( objName, "ActivityClass" ) )
 	{
@@ -111,7 +129,17 @@ void *Android_GetNativeObject( const char *objName )
 
 void Android_MessageBox(const char *title, const char *text)
 {
-	jni.env->CallStaticVoidMethod( jni.actcls, jni.messageBox, jni.env->NewStringUTF( title ), jni.env->NewStringUTF( text ) );
+	JNIEnv *env = Android_GetJNIEnv();
+	if( !env || !jni.actcls || !jni.messageBox )
+	{
+		__android_log_print( ANDROID_LOG_ERROR, "Xash", "%s: %s", title ? title : "Error", text ? text : "" );
+		return;
+	}
+	jstring jTitle = env->NewStringUTF( title ? title : "CSMoE Error" );
+	jstring jText = env->NewStringUTF( text ? text : "" );
+	env->CallStaticVoidMethod( jni.actcls, jni.messageBox, jTitle, jText );
+	if( jTitle ) env->DeleteLocalRef( jTitle );
+	if( jText ) env->DeleteLocalRef( jText );
 }
 
 const char *Android_GetAndroidID( void )
@@ -121,10 +149,20 @@ const char *Android_GetAndroidID( void )
 	if( id[0] )
 		return id;
 
-	jstring resultJNIStr = (jstring)jni.env->CallStaticObjectMethod( jni.actcls, jni.getAndroidId );
-	const char *resultCStr = jni.env->GetStringUTFChars( resultJNIStr, NULL );
-	Q_strncpy( id, resultCStr, 64 );
-	jni.env->ReleaseStringUTFChars( resultJNIStr, resultCStr );
+	JNIEnv *env = Android_GetJNIEnv();
+	if( !env || !jni.actcls || !jni.getAndroidId )
+		return NULL;
+
+	jstring resultJNIStr = (jstring)env->CallStaticObjectMethod( jni.actcls, jni.getAndroidId );
+	if( !resultJNIStr )
+		return NULL;
+	const char *resultCStr = env->GetStringUTFChars( resultJNIStr, NULL );
+	if( resultCStr )
+	{
+		Q_strncpy( id, resultCStr, 64 );
+		env->ReleaseStringUTFChars( resultJNIStr, resultCStr );
+	}
+	env->DeleteLocalRef( resultJNIStr );
 
 	if( !id[0] )
 		return NULL;
@@ -135,86 +173,139 @@ const char *Android_GetAndroidID( void )
 const char *Android_LoadID( void )
 {
 	static char id[65];
-	jstring resultJNIStr = (jstring)jni.env->CallStaticObjectMethod( jni.actcls, jni.loadID );
-	const char *resultCStr = jni.env->GetStringUTFChars( resultJNIStr, NULL );
-	Q_strncpy( id, resultCStr, 64 );
-	jni.env->ReleaseStringUTFChars( resultJNIStr, resultCStr );
+	JNIEnv *env = Android_GetJNIEnv();
+	if( !env || !jni.actcls || !jni.loadID )
+		return id;
+
+	jstring resultJNIStr = (jstring)env->CallStaticObjectMethod( jni.actcls, jni.loadID );
+	if( !resultJNIStr )
+		return id;
+	const char *resultCStr = env->GetStringUTFChars( resultJNIStr, NULL );
+	if( resultCStr )
+	{
+		Q_strncpy( id, resultCStr, 64 );
+		env->ReleaseStringUTFChars( resultJNIStr, resultCStr );
+	}
+	env->DeleteLocalRef( resultJNIStr );
 	return id;
 }
 
 void Android_SaveID( const char *id )
 {
-	jni.env->CallStaticVoidMethod( jni.actcls, jni.saveID, jni.env->NewStringUTF( id ) );
+	JNIEnv *env = Android_GetJNIEnv();
+	if( !env || !jni.actcls || !jni.saveID || !id )
+		return;
+	jstring jId = env->NewStringUTF( id );
+	env->CallStaticVoidMethod( jni.actcls, jni.saveID, jId );
+	if( jId ) env->DeleteLocalRef( jId );
 }
 
 void Android_Vibrate( float life, char flags )
 {
-	if( life )
-		jni.env->CallStaticVoidMethod( jni.actcls, jni.vibrate, (int)life );
+	JNIEnv *env = Android_GetJNIEnv();
+	if( life && env && jni.actcls && jni.vibrate )
+		env->CallStaticVoidMethod( jni.actcls, jni.vibrate, (int)life );
 }
 
 void Android_ShellExecute( const char *path, const char *parms )
 {
-	jstring jstr;
-
 	if( !path )
 		return; // useless
 
+	JNIEnv *env = Android_GetJNIEnv();
+	if( !env || !jni.actcls || !jni.shellExecute )
+		return;
+
 	// get java.lang.String
-	jstr = jni.env->NewStringUTF( path );
+	jstring jstr = env->NewStringUTF( path );
 
 	// open browser
-	jni.env->CallStaticVoidMethod(jni.actcls, jni.shellExecute, jstr);
+	env->CallStaticVoidMethod(jni.actcls, jni.shellExecute, jstr);
 
-	// no need to free jstr
+	if( jstr ) env->DeleteLocalRef( jstr );
 }
 
 AAssetManager *Android_GetAssetManager()
 {
-	jobject am = jni.env->CallStaticObjectMethod(jni.actcls, jni.getAssetManager);
-	return AAssetManager_fromJava(jni.env, am);
+	static AAssetManager *s_cachedMgr = nullptr;
+	static jobject s_cachedAmGlobal = nullptr;
+	if( s_cachedMgr )
+		return s_cachedMgr;
+
+	JNIEnv *env = Android_GetJNIEnv();
+	if( !env || !jni.actcls || !jni.getAssetManager )
+		return nullptr;
+
+	jobject am = env->CallStaticObjectMethod(jni.actcls, jni.getAssetManager);
+	if( !am )
+		return nullptr;
+
+	s_cachedAmGlobal = env->NewGlobalRef(am);
+	env->DeleteLocalRef(am);
+	s_cachedMgr = AAssetManager_fromJava(env, s_cachedAmGlobal);
+	return s_cachedMgr;
 }
 
 void Android_AssetList(stringlist_t *list, const char *path, void (*stringlistappend)( stringlist_t *list, const char *text ))
 {
-	jobject assetManager_object = jni.env->CallStaticObjectMethod(jni.actcls, jni.getAssetManager);
-	jmethodID list_method = jni.env->GetMethodID(jni.env->GetObjectClass(assetManager_object), "list", "(Ljava/lang/String;)[Ljava/lang/String;");
-	jstring path_object = jni.env->NewStringUTF(path);
-	jobjectArray files_object = (jobjectArray)jni.env->CallObjectMethod( assetManager_object, list_method, path_object);
-	jni.env->DeleteLocalRef(path_object);
+	JNIEnv *env = Android_GetJNIEnv();
+	if( !env || !jni.actcls || !jni.getAssetManager )
+		return;
 
-	int length = jni.env->GetArrayLength(files_object);
+	jobject assetManager_object = env->CallStaticObjectMethod(jni.actcls, jni.getAssetManager);
+	if( !assetManager_object )
+		return;
+
+	jclass amClass = env->GetObjectClass(assetManager_object);
+	jmethodID list_method = env->GetMethodID(amClass, "list", "(Ljava/lang/String;)[Ljava/lang/String;");
+	jstring path_object = env->NewStringUTF(path ? path : "");
+	jobjectArray files_object = (jobjectArray)env->CallObjectMethod( assetManager_object, list_method, path_object);
+	env->DeleteLocalRef(path_object);
+	env->DeleteLocalRef(amClass);
+	env->DeleteLocalRef(assetManager_object);
+
+	if( env->ExceptionCheck() )
+	{
+		env->ExceptionClear();
+		if( files_object ) env->DeleteLocalRef(files_object);
+		return;
+	}
+	if( !files_object )
+		return;
+
+	int length = env->GetArrayLength(files_object);
 
 	for (int i = 0; i < length; i++)
 	{
-		jstring jstr = (jstring)jni.env->GetObjectArrayElement(files_object, i);
+		jstring jstr = (jstring)env->GetObjectArrayElement(files_object, i);
+		if( !jstr )
+			continue;
 
-		const char * filename = jni.env->GetStringUTFChars(jstr, NULL);
+		const char * filename = env->GetStringUTFChars(jstr, NULL);
 
 		if (filename != NULL)
 		{
 			stringlistappend(list, filename);
-			jni.env->ReleaseStringUTFChars(jstr, filename);
+			env->ReleaseStringUTFChars(jstr, filename);
 		}
 
-		jni.env->DeleteLocalRef(jstr);
+		env->DeleteLocalRef(jstr);
 	}
+	env->DeleteLocalRef(files_object);
 }
 
 float Android_GetDisplayDPI()
 {
-	return jni.env->CallStaticFloatMethod(jni.actcls, jni.getDisplayDPI);
+	JNIEnv *env = Android_GetJNIEnv();
+	if( !env || !jni.actcls || !jni.getDisplayDPI )
+		return 1.0f;
+	return env->CallStaticFloatMethod(jni.actcls, jni.getDisplayDPI);
 }
 
 
 void Android_Log(const char *str)
 {
+	if( !str )
+		return;
 	__android_log_print( ANDROID_LOG_DEBUG, "Xash", "%s", str );
-
-	jchar jbuffer[256];
-	int size = Q_UTF8ToUTF16(str, jbuffer, sizeof(jbuffer));
-
-	jstring jstr = jni.env->NewString( jbuffer, size );
-	jni.env->CallStaticVoidMethod(jni.actcls, jni.logToBugly, jstr);
-	jni.env->DeleteLocalRef(jstr);
 }
