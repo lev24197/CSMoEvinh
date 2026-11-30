@@ -8,8 +8,8 @@ android {
         applicationId "in.celest.xash3d.csbtem"
         minSdk 24
         targetSdk 29
-        versionCode 2900
-        versionName "v22-citrus-2026-a16d"
+        versionCode 2901
+        versionName "v22-citrus-2026-a16e"
 
         externalNativeBuild {
             cmake {

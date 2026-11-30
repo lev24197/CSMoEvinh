@@ -182,6 +182,7 @@ private:
 //-----------------------------------------------------------------------------
 HTML::HTML(Panel *parent, const char *name, bool allowJavaScript, bool bPopupWindow) : Panel(parent, name)
 {
+	m_Serializer = NULL;
 	m_iHTMLTextureID = 0;
 	m_iComboBoxTextureID = 0;
 	m_bCanGoBack = false;
@@ -200,7 +201,10 @@ HTML::HTML(Panel *parent, const char *name, bool allowJavaScript, bool bPopupWin
 
 		m_Serializer = pController->CreateSerializer( this );
 
-		pController->CreateBrowser( m_Serializer->GetResponseTarget(), bPopupWindow, "Valve Half-Life" );
+		if ( m_Serializer )
+		{
+			pController->CreateBrowser( m_Serializer->GetResponseTarget(), bPopupWindow, "Valve Half-Life" );
+		}
 	}
 	else
 	{
@@ -253,7 +257,7 @@ HTML::~HTML()
 {
 	m_pContextMenu->MarkForDeletion();
 
-	if (surface()->AccessChromeHTMLController())
+	if (m_Serializer && surface() && surface()->AccessChromeHTMLController())
 	{
 		surface()->AccessChromeHTMLController()->RemoveBrowser( m_Serializer->GetResponseTarget() );
 		m_Serializer = NULL;
@@ -376,25 +380,28 @@ void HTML::PerformLayout()
 	int iSearchInsetX = 5;
 	int iSearchTall = 24;
 	int iSearchWide = 150;
-	const char *resourceString = pClientScheme->GetResourceString( "HTML.SearchInsetY");
-	if ( resourceString )
+	if ( pClientScheme )
 	{
-		iSearchInsetY = atoi(resourceString);
-	}
-	resourceString = pClientScheme->GetResourceString( "HTML.SearchInsetX");
-	if ( resourceString )
-	{
-		iSearchInsetX = atoi(resourceString);
-	}
-	resourceString = pClientScheme->GetResourceString( "HTML.SearchTall");
-	if ( resourceString )
-	{
-		iSearchTall = atoi(resourceString);
-	}
-	resourceString = pClientScheme->GetResourceString( "HTML.SearchWide");
-	if ( resourceString )
-	{
-		iSearchWide = atoi(resourceString);
+		const char *resourceString = pClientScheme->GetResourceString( "HTML.SearchInsetY");
+		if ( resourceString )
+		{
+			iSearchInsetY = atoi(resourceString);
+		}
+		resourceString = pClientScheme->GetResourceString( "HTML.SearchInsetX");
+		if ( resourceString )
+		{
+			iSearchInsetX = atoi(resourceString);
+		}
+		resourceString = pClientScheme->GetResourceString( "HTML.SearchTall");
+		if ( resourceString )
+		{
+			iSearchTall = atoi(resourceString);
+		}
+		resourceString = pClientScheme->GetResourceString( "HTML.SearchWide");
+		if ( resourceString )
+		{
+			iSearchWide = atoi(resourceString);
+		}
 	}
 
 	m_pFindBar->SetBounds( GetWide() - iSearchWide - iSearchInsetX - vbarInset, m_pFindBar->BIsHidden() ? -1*iSearchTall-5: iSearchInsetY, iSearchWide, iSearchTall );
@@ -411,7 +418,8 @@ void HTML::OnMove()
 	// tell cef where we are on the screen so plugins can correctly render
 	int nPanelAbsX, nPanelAbsY;
 	ipanel()->GetAbsPos( GetVPanel(), nPanelAbsX, nPanelAbsY );
-	m_Serializer->BrowserPosition( nPanelAbsX, nPanelAbsY );
+	if ( m_Serializer )
+		m_Serializer->BrowserPosition( nPanelAbsX, nPanelAbsY );
 
 	if ( m_pComboBoxHost && m_pComboBoxHost->IsVisible() )
 	{
@@ -556,6 +564,9 @@ void HTML::OpenURL(const char *URL, const char *postData, bool force)
 //-----------------------------------------------------------------------------
 void HTML::PostURL(const char *URL, const char *pchPostData/*, bool force*/)
 {
+	if ( !m_Serializer )
+		return;
+
 	if ( m_Serializer->BrowserGetIndex() < 0 )
 	{
 		m_sPendingURLLoad = URL;
@@ -618,7 +629,8 @@ void HTML::PostURL(const char *URL, const char *pchPostData/*, bool force*/)
 //-----------------------------------------------------------------------------
 bool HTML::StopLoading()
 {
-	m_Serializer->StopLoad();
+	if ( m_Serializer )
+		m_Serializer->StopLoad();
 	return true;
 }
 
@@ -628,7 +640,8 @@ bool HTML::StopLoading()
 //-----------------------------------------------------------------------------
 bool HTML::Refresh()
 {
-	m_Serializer->Reload();
+	if ( m_Serializer )
+		m_Serializer->Reload();
 	return true;
 }
 
@@ -638,7 +651,8 @@ bool HTML::Refresh()
 //-----------------------------------------------------------------------------
 void HTML::GoBack()
 {
-	m_Serializer->GoBack();
+	if ( m_Serializer )
+		m_Serializer->GoBack();
 }
 
 
@@ -647,7 +661,8 @@ void HTML::GoBack()
 //-----------------------------------------------------------------------------
 void HTML::GoForward()
 {
-	m_Serializer->GoForward();
+	if ( m_Serializer )
+		m_Serializer->GoForward();
 }
 
 
@@ -695,7 +710,8 @@ void HTML::OnSizeChanged(int wide,int tall)
 
 	InvalidateLayout();
 
-	m_Serializer->RequestBrowserSizes();
+	if ( m_Serializer )
+		m_Serializer->RequestBrowserSizes();
 }
 
 
@@ -704,7 +720,8 @@ void HTML::OnSizeChanged(int wide,int tall)
 //-----------------------------------------------------------------------------
 void HTML::RunJavascript( const char *pchScript )
 {
-	m_Serializer->RunJavaScript( pchScript );
+	if ( m_Serializer )
+		m_Serializer->RunJavaScript( pchScript );
 }
 
 
@@ -763,7 +780,7 @@ void HTML::OnMousePressed(MouseCode code)
 
 	// now tell the browser about the click
 	// ignore right clicks if context menu has been disabled
-	if ( code != MOUSE_RIGHT )
+	if ( code != MOUSE_RIGHT && m_Serializer )
 	{
 		m_Serializer->MouseDown( ConvertMouseCodeToCEFCode( code ) );
 	}
@@ -812,7 +829,8 @@ void HTML::OnMouseReleased(MouseCode code)
 		m_sDragURL = NULL;
 	}
 
-	m_Serializer->MouseUp( ConvertMouseCodeToCEFCode( code ) );
+	if ( m_Serializer )
+		m_Serializer->MouseUp( ConvertMouseCodeToCEFCode( code ) );
 }
 
 
@@ -827,7 +845,8 @@ void HTML::OnCursorMoved(int x,int y)
 		m_iMouseX = x;
 		m_iMouseY = y;
 
-		m_Serializer->MouseMove( m_iMouseX, m_iMouseY );
+		if ( m_Serializer )
+			m_Serializer->MouseMove( m_iMouseX, m_iMouseY );
 	}
 	else if ( !m_sDragURL.IsEmpty() )
 	{
@@ -858,7 +877,8 @@ void HTML::OnCursorMoved(int x,int y)
 //-----------------------------------------------------------------------------
 void HTML::OnMouseDoublePressed(MouseCode code)
 {
-	m_Serializer->MouseDoubleClick( ConvertMouseCodeToCEFCode( code ) );
+	if ( m_Serializer )
+		m_Serializer->MouseDoubleClick( ConvertMouseCodeToCEFCode( code ) );
 }
 
 
@@ -867,7 +887,8 @@ void HTML::OnMouseDoublePressed(MouseCode code)
 //-----------------------------------------------------------------------------
 void HTML::OnKeyTyped(uchar32 unichar)
 {
-	m_Serializer->KeyChar( unichar );
+	if ( m_Serializer )
+		m_Serializer->KeyChar( unichar );
 }
 
 
@@ -1028,7 +1049,8 @@ void HTML::OnKeyCodeTyped(KeyCode code)
 	default: break;
 	}
 
-	m_Serializer->KeyDown( KeyCode_VGUIToVirtualKey( code ), GetKeyModifiers() );
+	if ( m_Serializer )
+		m_Serializer->KeyDown( KeyCode_VGUIToVirtualKey( code ), GetKeyModifiers() );
 }
 
 
@@ -1037,7 +1059,8 @@ void HTML::OnKeyCodeTyped(KeyCode code)
 //-----------------------------------------------------------------------------
 void HTML::OnKeyCodeReleased(KeyCode code)
 {
-	m_Serializer->KeyUp( KeyCode_VGUIToVirtualKey( code ), GetKeyModifiers() );
+	if ( m_Serializer )
+		m_Serializer->KeyUp( KeyCode_VGUIToVirtualKey( code ), GetKeyModifiers() );
 }
 
 
@@ -1053,7 +1076,8 @@ void HTML::OnMouseWheeled(int delta)
 		_vbar->SetValue(val);
 	}
 
-	m_Serializer->MouseWheel( delta );
+	if ( m_Serializer )
+		m_Serializer->MouseWheel( delta );
 }
 
 
@@ -1096,15 +1120,18 @@ void HTML::BrowserResize()
 			m_iTalLastHTMLSize = 64 - bottom;
 		}
 
-		m_Serializer->BrowserSize( m_iWideLastHTMLSize, m_iTalLastHTMLSize );
-	
-		// webkit forgets the scroll offset when you resize (it saves the scroll in a DC and a resize throws away the DC)
-		// so just tell it after the resize
-		int scrollV = _vbar->GetValue();
-		int scrollH = _hbar->GetValue();
+		if ( m_Serializer )
+		{
+			m_Serializer->BrowserSize( m_iWideLastHTMLSize, m_iTalLastHTMLSize );
+		
+			// webkit forgets the scroll offset when you resize (it saves the scroll in a DC and a resize throws away the DC)
+			// so just tell it after the resize
+			int scrollV = _vbar->GetValue();
+			int scrollH = _hbar->GetValue();
 
-		m_Serializer->SetHorizontalScroll( scrollH );
-		m_Serializer->SetVerticalScroll( scrollV );
+			m_Serializer->SetHorizontalScroll( scrollH );
+			m_Serializer->SetVerticalScroll( scrollV );
+		}
 	}
 }
 
@@ -1117,13 +1144,15 @@ void HTML::OnSliderMoved()
 	if(_hbar->IsVisible())
 	{
 		int scrollX =_hbar->GetValue();
-		m_Serializer->SetHorizontalScroll( scrollX );
+		if ( m_Serializer )
+			m_Serializer->SetHorizontalScroll( scrollX );
 	}
 
 	if(_vbar->IsVisible())
 	{
 		int scrollY=_vbar->GetValue();
-		m_Serializer->SetVerticalScroll( scrollY );
+		if ( m_Serializer )
+			m_Serializer->SetVerticalScroll( scrollY );
 	}
 	
 	// post a message that the slider has moved
@@ -1204,7 +1233,8 @@ void HTML::PostChildPaint()
 //-----------------------------------------------------------------------------
 void HTML::AddHeader( const char *pchHeader, const char *pchValue )
 {
-	m_Serializer->AddHeader( pchHeader, pchValue );
+	if ( m_Serializer )
+		m_Serializer->AddHeader( pchHeader, pchValue );
 }
 
 
@@ -1214,7 +1244,8 @@ void HTML::AddHeader( const char *pchHeader, const char *pchValue )
 void HTML::OnSetFocus()
 {
 	BaseClass::OnSetFocus();
-	m_Serializer->SetFocus( true );
+	if ( m_Serializer )
+		m_Serializer->SetFocus( true );
 }
 
 
@@ -1233,7 +1264,8 @@ void HTML::OnKillFocus()
 	if ( m_pComboBoxHost->HasFocus() )
 		return;
 
-	m_Serializer->SetFocus( false );
+	if ( m_Serializer )
+		m_Serializer->SetFocus( false );
 }
 
 
@@ -1410,7 +1442,7 @@ void HTMLComboBoxHost::OnMouseReleased(MouseCode code)
 void HTMLComboBoxHost::OnCursorMoved(int x,int y)
 {
 	// Only do this when we are over the current panel
-	if ( vgui2::input()->GetMouseOver() == GetVPanel() )
+	if ( vgui2::input()->GetMouseOver() == GetVPanel() && m_pParent && m_pParent->m_Serializer )
 	{
 		m_pParent->m_Serializer->MouseMove( x, y );
 	}
@@ -1625,7 +1657,8 @@ void HTML::BrowserNeedsPaint( int textureid,
 	// need a paint next time
 	Repaint();
 
-	m_Serializer->NeedsPaintResponse( textureid );
+	if ( m_Serializer )
+		m_Serializer->NeedsPaintResponse( textureid );
 }
 
 
@@ -1691,7 +1724,8 @@ void HTML::BrowserStartRequest( const char *url, const char *target, const char 
 {
 	bool bRes = OnStartRequest( url, target, postdata, isredirect );
 
-	m_Serializer->StartRequestResponse( bRes );
+	if ( m_Serializer )
+		m_Serializer->StartRequestResponse( bRes );
 
 	UpdateCachedHTMLValues();
 }
@@ -2080,7 +2114,8 @@ void HTML::BrowserLinkAtPositionResponse( const char *url, int x, int y )
 //-----------------------------------------------------------------------------
 void HTML::DismissJSDialog( int bResult )
 {
-	m_Serializer->JSDialogResponse( bResult == 1 );
+	if ( m_Serializer )
+		m_Serializer->JSDialogResponse( bResult == 1 );
 }
 
 
@@ -2090,7 +2125,8 @@ void HTML::DismissJSDialog( int bResult )
 void HTML::UpdateCachedHTMLValues()
 {
 	// request scroll bar sizes
-	m_Serializer->RequestBrowserSizes();
+	if ( m_Serializer )
+		m_Serializer->RequestBrowserSizes();
 }
 
 
@@ -2099,7 +2135,8 @@ void HTML::UpdateCachedHTMLValues()
 //-----------------------------------------------------------------------------
 void HTML::GetLinkAtPosition( int x, int y )
 {
-	m_Serializer->GetLinkAtPosition( x, y );
+	if ( m_Serializer )
+		m_Serializer->GetLinkAtPosition( x, y );
 }
 
 //-----------------------------------------------------------------------------
