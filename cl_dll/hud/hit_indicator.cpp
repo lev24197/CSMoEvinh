@@ -144,15 +144,14 @@ int CHudHitIndicator:: Draw( float flTime )
 			fProgress = (flTime + DAMAGENUM_DISPLAY_TIME - pList[i].flDisplayTime) / DAMAGENUM_DISPLAY_TIME;
 
 			cl_entity_t* ent = gEngfuncs.GetEntityByIndex(pList[i].iVictim);
-			vec3_t origin = ent->origin;
+			vec3_t origin = (ent && ent->model) ? ent->origin : pList[i].fOrigin;
 			fOffset = fProgress;
 			if (fOffset >= 1.0f) fOffset = 1.0f;
-			fOffset *= pList[i].fRange / 10.0f;
+			fOffset *= max(pList[i].fRange / 10.0f, 12.0f);
 			origin.z += fOffset;
 
-			model_t* model = ent->model;
-			if (model)
-				origin.z += max(model->maxs.z, 35.0);
+			if (ent && ent->model)
+				origin.z += max(ent->model->maxs.z, 35.0f);
 
 			float screen[2]{ -1,-1 };
 			if (!CalcScreen(origin, screen))
@@ -160,12 +159,17 @@ int CHudHitIndicator:: Draw( float flTime )
 
 			int textlen = DrawUtils::HudStringLen(pList[i].damage_num);
 			if (byFlag & HIT_FLAGS_HEAD) {
-				r = 150; g = 0; b = 0; fScale = 3.0f;
+				r = 255; g = 55; b = 55; fScale = 3.0f;
+			}
+			else if (byFlag & HIT_FLAGS_CRITICAL) {
+				r = 255; g = 185; b = 30; fScale = 2.5f;
 			}
 			else {
-				r = 150; g = 150; b = 150; fScale = 2.0f; //scale not working
+				r = 255; g = 255; b = 120; fScale = 2.0f;
 			}
-			DrawUtils::DrawHudString(screen[0] - textlen * 0.5f, screen[1], ScreenWidth, pList[i].damage_num, r, g, b, fScale);
+			float drawX = screen[0] - textlen * 0.5f;
+			DrawUtils::DrawHudString(drawX + 1, screen[1] + 1, ScreenWidth, pList[i].damage_num, 0, 0, 0, fScale);
+			DrawUtils::DrawHudString(drawX, screen[1], ScreenWidth, pList[i].damage_num, r, g, b, fScale);
 		}
 	}
 	else if ((int)hud_hitindicator_style->value >= 2 && (int)hud_hitindicator_style->value <= 8) {
@@ -196,7 +200,7 @@ int CHudHitIndicator:: Draw( float flTime )
 			if (!bIsNewest) fProgress += 0.2f;
 			if (fProgress < 0.0f || fProgress >= 1.0f) continue;
 
-			fOffset = 0.1f * gHUD.m_flScale * ScreenHeight * fProgress;
+			fOffset = 0.08f * ScreenHeight * fProgress;
 			fScale = 1.25f - fProgress;
 
 			iAlpha = 3 * (255 - 255 * fProgress);
@@ -216,6 +220,33 @@ int CHudHitIndicator:: Draw( float flTime )
 			screen[0] += pList[i].random_offset;
 
 			int iDamage = pList[i].iDamage;
+			int isheadshot = (byFlag & HIT_FLAGS_HEAD) ? 1 : 0;
+			bool hasSprite = (m_iTex[isheadshot] && m_iTex[isheadshot]->valid() && m_iTex[isheadshot]->w() >= 20 && m_iTex[isheadshot]->h() >= 8);
+
+			if (!hasSprite)
+			{
+				// Fallback to crisp floating HUD text when resource/floatingdamage/*.tga assets are missing
+				int r = 255, g = 245, b = 110;
+				if (byFlag & HIT_FLAGS_HEAD)
+				{
+					r = 255; g = 50; b = 50;
+				}
+				else if (byFlag & HIT_FLAGS_CRITICAL)
+				{
+					r = 255; g = 170; b = 20;
+				}
+				else if (byFlag & HIT_FLAGS_BURN)
+				{
+					r = 255; g = 110; b = 40;
+				}
+				float alphaScale = iAlpha / 255.0f;
+				int textlen = DrawUtils::HudStringLen(pList[i].damage_num);
+				float drawX = screen[0] - textlen * 0.5f;
+				DrawUtils::DrawHudString(drawX + 1, screen[1] + 1, ScreenWidth, pList[i].damage_num, 0, 0, 0, fScale);
+				DrawUtils::DrawHudString(drawX, screen[1], ScreenWidth, pList[i].damage_num,
+					(int)(r * alphaScale), (int)(g * alphaScale), (int)(b * alphaScale), fScale);
+				continue;
+			}
 
 			int count = 1;
 			while (iDamage >= 10) {
@@ -223,29 +254,23 @@ int CHudHitIndicator:: Draw( float flTime )
 				count++;
 			}
 
-			int gap = 0;
-			int isheadshot;
-			if (byFlag & HIT_FLAGS_HEAD) isheadshot = 1;
-			else isheadshot = 0;
-			if (m_iTex[isheadshot]->valid()) gap = fScale * m_iTex[isheadshot]->w() / 10.0f;
+			int gap = fScale * m_iTex[isheadshot]->w() / 10.0f;
 
 			iDamage = pList[i].iDamage;
 
-			char str[128];
 			for (int j = 1; j <= count; j++) {
 				Draw2DQuad_Custom(screen[0] + gap * ((count + 1) / 2.0f - j), screen[1], fScale, iDamage % 10, isheadshot, iAlpha);
 				iDamage /= 10;
 			}
 
 			float x, y;
-			if (byFlag & HIT_FLAGS_CRITICAL) {   //Critical
-
+			if ((byFlag & HIT_FLAGS_CRITICAL) && m_iTex[0] && m_iTex[0]->valid() && m_iTex[3] && m_iTex[3]->valid()) {   //Critical
 				x = screen[0] - (gap * (count / 2.0f));
 				y = screen[1] - fScale * m_iTex[0]->h() / 2.0f;
 				Draw2DQuad_Custom(x, y, fScale, 0, 3, iAlpha);
 			}
 
-			if (byFlag & HIT_FLAGS_BACKATK) {   //BackAttack
+			if ((byFlag & HIT_FLAGS_BACKATK) && m_iTex[0] && m_iTex[0]->valid() && m_iTex[3] && m_iTex[3]->valid() && m_iTex[4] && m_iTex[4]->valid()) {   //BackAttack
 				x = screen[0] + fScale * m_iTex[3]->w() / 2.0f;
 				y = screen[1] - fScale * (m_iTex[4]->h() / 2.0f + m_iTex[0]->h() / 2.0f);
 				Draw2DQuad_Custom(x, y, fScale, 0, 4, iAlpha);
@@ -275,49 +300,57 @@ int CHudHitIndicator::MsgFunc_HitMsg( const char *pszName, int iSize, void *pbuf
 
 	BufferReader reader(pszName, pbuf, iSize);
 
-	pList[i].iDamage = reader.ReadLong();
-
+	int dmg = reader.ReadLong();
 	int iVictim = reader.ReadShort();
 	byte byFlag = reader.ReadByte();
 	byte byIsRemove = reader.ReadByte();
 
-	if (byIsRemove)
+	if (byIsRemove || dmg <= 0)
 	{
 		return 0;
 	}
 
+	cl_entity_t* localPlayer = gEngfuncs.GetLocalPlayer();
+	cl_entity_t* ent = gEngfuncs.GetEntityByIndex(iVictim);
+	if (!localPlayer || !ent)
+	{
+		return 0;
+	}
+
+	pList[i].iDamage = dmg;
 	pList[i].iId = 1;
-	sprintf(pList[i].damage_num, "%d", pList[i].iDamage);
+	snprintf(pList[i].damage_num, sizeof(pList[i].damage_num), "%d", pList[i].iDamage);
 	pList[i].iVictim = iVictim;
 	pList[i].byFlag = byFlag;
 	pList[i].flDisplayTime = gHUD.m_flTime + DAMAGENUM_DISPLAY_TIME;
-	pList[i].random_offset = gHUD.m_flScale * 0.1f * (rand() % (ScreenWidth / 2) - (ScreenWidth / 4));
+	pList[i].random_offset = (float)((rand() % 41) - 20);
+	pList[i].fRange = (localPlayer->origin - ent->origin).Length();
 
-	cl_entity_t* ent = gEngfuncs.GetEntityByIndex(iVictim);
-	pList[i].fRange = (gEngfuncs.GetLocalPlayer()->origin - ent->origin).Length();
-
-	
-	g_iDamage[gEngfuncs.GetLocalPlayer()->index] = pList[i].iDamage;
-	g_iDamageTotal[gEngfuncs.GetLocalPlayer()->index] += pList[i].iDamage;
-
-	for (int i = 1; i <= gEngfuncs.GetMaxClients(); ++i)
+	int localIdx = localPlayer->index;
+	if (localIdx >= 0 && localIdx <= MAX_PLAYERS)
 	{
-		if (g_iDamageTotal[i] >= 0)
-			g_flDamageInAll += g_iDamageTotal[i];
+		g_iDamage[localIdx] = pList[i].iDamage;
+		g_iDamageTotal[localIdx] += pList[i].iDamage;
+		if (iVictim >= 0 && iVictim <= MAX_PLAYERS)
+		{
+			g_PlayerExtraInfoEx[localIdx].assisttime[0][iVictim] = gHUD.m_flTime + 5.0f;
+			g_PlayerExtraInfoEx[localIdx].totaldmg[iVictim] += pList[i].iDamage;
+		}
 	}
 
-	g_PlayerExtraInfoEx[gEngfuncs.GetLocalPlayer()->index].assisttime[0][iVictim] = gHUD.m_flTime + 5.0f;
-	g_PlayerExtraInfoEx[gEngfuncs.GetLocalPlayer()->index].totaldmg[iVictim] += pList[i].iDamage;
-
-
-	//if (!CheckForPlayer(ent))
-		//continue;
+	for (int k = 1; k <= gEngfuncs.GetMaxClients(); ++k)
+	{
+		if (g_iDamageTotal[k] >= 0)
+			g_flDamageInAll += g_iDamageTotal[k];
+	}
 
 	pList[i].fOrigin = ent->origin;
 
 	model_t* model = ent->model;
 	if (model)
-		pList[i].fOrigin.z += max(model->maxs.z, 35.0);
+		pList[i].fOrigin.z += max(model->maxs.z, 35.0f);
+	else
+		pList[i].fOrigin.z += 35.0f;
 
 	return 1;
 }
@@ -325,7 +358,7 @@ int CHudHitIndicator::MsgFunc_HitMsg( const char *pszName, int iSize, void *pbuf
 
 void CHudHitIndicator::Draw2DQuad_Custom(float x, float y, float scale, int num, int iTexID, int alpha) //m_flScale;
 {
-	if (!m_iTex[iTexID]->valid()) return;
+	if (iTexID < 0 || iTexID >= 5 || !m_iTex[iTexID] || !m_iTex[iTexID]->valid()) return;
 	x *= gHUD.m_flScale;    //Xash3D feature
 	y *= gHUD.m_flScale;
 
@@ -339,7 +372,7 @@ void CHudHitIndicator::Draw2DQuad_Custom(float x, float y, float scale, int num,
 	h *= gHUD.m_flScale;
 
 	float a1, a2, a3, a4;
-	if (iTexID < 2) { a1 = 0.1 * num; a2 = 0; a3 = 0.1 * (num + 1); a4 = 1; }
+	if (iTexID < 2) { a1 = 0.1f * num; a2 = 0; a3 = 0.1f * (num + 1); a4 = 1; }
 	else { a1 = 0; a2 = 0; a3 = 1; a4 = 1; }
 
 	m_iTex[iTexID]->Draw2DQuad(x - w, y - h, x + w, y + h, a1 , 0, a3, 1, 255, 255, 255, alpha);

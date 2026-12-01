@@ -983,6 +983,20 @@ int CBasePlayer::TakeDamage(entvars_t *pevInflictor, entvars_t *pevAttacker, flo
 
 		
 
+		if (pevAttacker && CBaseEntity::Instance(pevAttacker) && CBaseEntity::Instance(pevAttacker)->IsPlayer() && (int)flDamage > 0) {
+			int hitBits = 0;
+			if (m_LastHitGroup == HITGROUP_HEAD) hitBits |= (1 << 0);
+			if (bitsDamageType & DMG_CRITICAL) hitBits |= (1 << 1);
+			if (bitsDamageType & DMG_BACKATK) hitBits |= (1 << 2);
+			if (bitsDamageType & DMG_BURN) hitBits |= (1 << 3);
+			MESSAGE_BEGIN(MSG_ONE, gmsgHitMsg, NULL, pevAttacker);
+			WRITE_LONG((long)flDamage);
+			WRITE_SHORT(ENTINDEX(edict()));
+			WRITE_BYTE(hitBits);
+			WRITE_BYTE(0);
+			MESSAGE_END();
+		}
+
 		if (pev->health > flDamage)
 		{
 			SetAnimation(PLAYER_FLINCH);
@@ -1017,15 +1031,6 @@ int CBasePlayer::TakeDamage(entvars_t *pevInflictor, entvars_t *pevAttacker, flo
 
 			else if (bitsDamageType & DMG_EXPLOSION)
 				m_bKilledByGrenade = true;
-		}
-
-		if (CBaseEntity::Instance(pevAttacker)->IsPlayer() && (int)flDamage > 0) {
-			MESSAGE_BEGIN(MSG_ONE, gmsgHitMsg, NULL, pevAttacker);
-			WRITE_LONG((long)flDamage);
-			WRITE_SHORT(ENTINDEX(edict()));
-			WRITE_BYTE(0);
-			WRITE_BYTE(0);
-			MESSAGE_END();
 		}
 
 		if (m_pActiveItem && (pev->health - flDamage <= 0.0f))

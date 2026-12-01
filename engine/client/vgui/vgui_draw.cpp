@@ -644,9 +644,14 @@ void GAME_EXPORT VGUI_CreateTexture( int id, int width, int height )
 	r_image->type = PF_RGBA_32;
 	r_image->size = r_image->width * r_image->height * 4;
 	r_image->flags = IMAGE_HAS_ALPHA;
-	r_image->buffer = nullptr;
+	byte *zeroBuf = (byte *)Mem_Alloc( r_temppool, r_image->size );
+	if( zeroBuf )
+		Q_memset( zeroBuf, 0, r_image->size );
+	r_image->buffer = zeroBuf;
 
 	g_textures[id] = GL_LoadTextureInternal(texName, r_image, (texFlags_t)(TF_IMAGE | TF_NEAREST), false);
+	if( zeroBuf )
+		Mem_Free( zeroBuf );
 	GL_SetTextureType( g_textures[id], TEX_VGUI );
 	g_iBoundTexture = id;
 }

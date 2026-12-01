@@ -735,18 +735,14 @@ int CBaseEntity::TakeDamage(entvars_t *pevInflictor, entvars_t *pevAttacker, flo
 
 	pev->health -= flDamage;
 
-#ifdef XASH_DEDICATED
-	//gr
-	//ClientPrint(pevAttacker, HUD_PRINTTALK, "Hit CBase Msg Sending \n");
-	if (CBaseEntity::Instance(pevAttacker)->IsPlayer() && flDamage > 0.0f) {   //not necessary?
+	if (pevAttacker && CBaseEntity::Instance(pevAttacker) && CBaseEntity::Instance(pevAttacker)->IsPlayer() && flDamage > 0.0f) {
 		MESSAGE_BEGIN(MSG_ONE, gmsgHitMsg, NULL, pevAttacker);
 		WRITE_LONG((long)flDamage);
 		WRITE_SHORT(ENTINDEX(edict()));
 		WRITE_BYTE(0);
+		WRITE_BYTE(0);
 		MESSAGE_END();
-		//ClientPrint(pevAttacker, HUD_PRINTTALK, "Hit CBase Msg Sent \n");
 	}
-#endif
 	if (pev->health <= 0)
 	{
 		Killed(pevAttacker, GIB_NORMAL);

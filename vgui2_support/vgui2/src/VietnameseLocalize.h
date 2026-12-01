@@ -314,4 +314,5 @@ static const VietnameseTokenEntry g_BuiltinVietnameseTokens[] = {
 	{ "Hint_rescue_the_hostages",          "Giải cứu con tin và dẫn về khu an toàn." },
 	{ "Hint_try_not_to_injure_teammates",  "Cẩn thận! Đừng bắn trúng đồng đội." },
 	{ "Game_unknown_command",              "Lệnh không tồn tại: %s1" },
+	{ "LOGIN_TITLE",                       "Đăng nhập" },
 };

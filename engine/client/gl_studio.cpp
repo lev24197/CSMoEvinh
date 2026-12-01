@@ -1775,27 +1775,26 @@ static void R_StudioDrawMeshFixed( short *ptricmds, float s, float t, float a, f
 		}
 	}
 
-	if (numArrayElems == 0)
+	if (numArrayElems == 0 || numArrayVerts == 0)
 		return;
 
-	pglEnableClientState( GL_VERTEX_ARRAY );
-	pglVertexPointer( 3, GL_FLOAT, 0, g_xarrayverts );
+	pglUseProgramObjectARB( 0 );
+	pglBindBufferARB( GL_ARRAY_BUFFER_ARB, 0 );
+	pglBindBufferARB( GL_ELEMENT_ARRAY_BUFFER_ARB, 0 );
 
-	pglEnableClientState( GL_TEXTURE_COORD_ARRAY );
-	pglTexCoordPointer( 2, GL_FLOAT, 0, g_xarraycoord );
-
-	if( !( g_nForceFaceFlags & STUDIO_NF_CHROME ) )
+	const bool useVertexColor = !( g_nForceFaceFlags & STUDIO_NF_CHROME );
+	pglBegin( GL_TRIANGLES );
+	for( uint k = 0; k < numArrayElems; k++ )
 	{
-		pglEnableClientState( GL_COLOR_ARRAY );
-		pglColorPointer( 4, GL_UNSIGNED_BYTE, 0, g_xarraycolor );
+		unsigned short idx = g_xarrayelems[k];
+		if( idx >= numArrayVerts )
+			continue;
+		if( useVertexColor )
+			pglColor4ubv( g_xarraycolor[idx] );
+		pglTexCoord2fv( g_xarraycoord[idx] );
+		pglVertex3fv( g_xarrayverts[idx] );
 	}
-
-	pglDrawElements( GL_TRIANGLES, numArrayElems, GL_UNSIGNED_SHORT, g_xarrayelems );
-
-	pglDisableClientState( GL_VERTEX_ARRAY );
-	pglDisableClientState( GL_TEXTURE_COORD_ARRAY );
-	if( !( g_nForceFaceFlags & STUDIO_NF_CHROME ) )
-		pglDisableClientState( GL_COLOR_ARRAY );
+	pglEnd();
 }
 
 static void R_StudioSetupShader()
@@ -2127,6 +2126,8 @@ static void R_StudioDrawMeshes( mstudiotexture_t *ptexture, short *pskinref, flo
 		}
 
 	}
+	pglTexEnvi( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE );
+	pglDepthMask( GL_TRUE );
 #ifdef XASH_SHADER
 	g_pstudioshader = nullptr;
 	R_StudioRestoreShader();

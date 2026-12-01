@@ -485,8 +485,16 @@ static void R_Clear( int bitMask )
 
     bits = GL_DEPTH_BUFFER_BIT;
 
+#ifdef __ANDROID__
+    if( RI.drawWorld )
+    {
+        pglClearColor( 0.0f, 0.0f, 0.0f, 1.0f );
+        bits |= GL_COLOR_BUFFER_BIT;
+    }
+#else
     if( RI.drawWorld && r_fastsky->integer )
         bits |= GL_COLOR_BUFFER_BIT;
+#endif
     if( glState.stencilEnabled )
         bits |= GL_STENCIL_BUFFER_BIT;
 
@@ -1288,10 +1296,18 @@ void R_BeginFrame( qboolean clearScene )
 {
     glConfig.softwareGammaUpdate = false;	// in case of possible fails
 
+#ifdef __ANDROID__
+    if( clearScene && cls.state != ca_cinematic )
+    {
+        pglClearColor( 0.0f, 0.0f, 0.0f, 1.0f );
+        pglClear( GL_COLOR_BUFFER_BIT );
+    }
+#else
     if(( gl_clear->integer || gl_overview->integer ) && clearScene && cls.state != ca_cinematic )
     {
         pglClear( GL_COLOR_BUFFER_BIT );
     }
+#endif
 
     // update gamma
     if( vid_gamma->modified )

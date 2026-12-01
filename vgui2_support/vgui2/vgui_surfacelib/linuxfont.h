@@ -112,12 +112,12 @@ protected:
 
 private:
 	static void CreateFontList();
-	// abc widths
+	// abc widths (must be signed; plain char is unsigned on ARM64 Android!)
 	struct abc_t
 	{
 		short b;
-		char a;
-		char c;
+		short a;
+		short c;
 	};
 
 	// cache for storing asian abc widths (since it's too big too just store them all)
