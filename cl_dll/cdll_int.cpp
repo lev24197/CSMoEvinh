@@ -38,6 +38,9 @@
 #ifdef XASH_LUASH
 #include "luash_cl/lua_cl.h"
 #endif
+#ifdef XASH_IMGUI
+#include "imgui_cl/imgui_cl_buy.h"
+#endif
 
 extern "C"
 {
@@ -295,6 +298,9 @@ void DLLEXPORT HUD_Init( void )
 	InitInput();
 	gHUD.Init();
 	//Scheme_Init();
+#ifdef XASH_IMGUI
+	CImGuiBuyMenu::RegisterCommands();
+#endif
 
     Game_HookEvents();
 }

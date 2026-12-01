@@ -159,6 +159,9 @@ elseif(APPLE)
 elseif(CMAKE_SYSTEM_NAME MATCHES "Linux")
 	add_executable(${XASH_LAUNCHER} xash.c)
 	target_link_libraries(${XASH_LAUNCHER} ${CMAKE_DL_LIBS})
+	if(XASH_SDL)
+		target_link_libraries(${XASH_LAUNCHER} 3rdparty-sdl2)
+	endif()
 	set_target_properties(${XASH_LAUNCHER} PROPERTIES
 		OUTPUT_NAME csmoe_linux) # Change name to your gamedir, if you building a standalone game
 	install( TARGETS ${XASH_LAUNCHER} DESTINATION ${CMAKE_INSTALL_PREFIX} )

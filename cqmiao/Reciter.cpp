@@ -45,12 +45,12 @@ Reciter GetRandomReciter() noexcept(false)
 
         std::ostringstream oss1;
         std::copy(vec.begin(), vec.end(), std::ostream_iterator<std::string>(oss1, " "));
-        oss1 << "（";
+        oss1 << " (";
         if(auto iter = poem.find("author"); iter != poem.end())
             oss1 << iter->get<std::string>();
         if(auto iter = poem.find("title"); iter != poem.end())
-            oss1 << "《" << iter->get<std::string>() << "》";
-        oss1 << "）";
+            oss1 << "\"" << iter->get<std::string>() << "\"";
+        oss1 << ")";
         Reciter ret = {oss1.str(), ans};
         return ret;
     }
@@ -72,9 +72,9 @@ Reciter GetRandomReciter() noexcept(false)
         if(auto iter = poem.find("author"); iter != poem.end())
             oss1 << iter->get<std::string>();
         if(auto iter = poem.find("title"); iter != poem.end())
-            oss1 << "《" << iter->get<std::string>() << "》中";
+            oss1 << "\"" << iter->get<std::string>() << "\" - ";
         oss1 << cont;
-        oss1 << "（多句请用空格分隔）";
+        oss1 << " (Cách nhau bằng dấu cách nếu nhiều câu)";
 
         std::ostringstream oss2;
         std::copy(ans.begin(), ans.end(), std::ostream_iterator<std::string>(oss2, " "));

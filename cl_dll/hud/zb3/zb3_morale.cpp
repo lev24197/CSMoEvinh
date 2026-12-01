@@ -138,7 +138,7 @@ int CHudZB3Morale::Draw(float time)
 
 	// text
 	char szBuffer[64];
-	sprintf(szBuffer, "攻击力 : %d %%", 100 + iMorale * 10);
+	sprintf(szBuffer, "Sức tấn công : %d %%", 100 + iMorale * 10);
 	DrawUtils::DrawHudString(ScreenWidth / 2 - 77, ScreenHeight - 113, ScreenWidth, szBuffer, r, g, b);
 
 	return 1;

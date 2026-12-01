@@ -169,7 +169,7 @@ void COptionsSubButtonSettings::OnCommand(const char* command)
 	{
 		if (!m_pButtonName->GetTextLength() || !m_pCommend->GetTextLength() || !m_pTexture->GetTextLength())
 		{
-			auto msgbox = new vgui2::MessageBox("提示", "请完善按钮信息（名称、贴图、指令）", this);
+			auto msgbox = new vgui2::MessageBox("Thông báo", "Vui lòng điền đủ thông tin nút (Tên, Biểu tượng, Lệnh)", this);
 			msgbox->SetOKButtonText("#CSO_OKl_Btn");
 			msgbox->SetBounds(GetWide() / 2 - 150, GetTall() / 2 - 100, 300, 200);
 			msgbox->DoModal();
@@ -255,8 +255,8 @@ void COptionsSubButtonSettings::OnCommand(const char* command)
 		if (!stricmp(command, "ProfileActivate"))
 		{
 			char szTips[512];
-			snprintf(szTips, 512, "是否使用 %s 按键配置", m_vecProfiles[m_pButtonProfileList->GetActiveItem()].c_str());
-			auto msgbox = new vgui2::MessageBox("提示", szTips, this);
+			snprintf(szTips, 512, "Bạn có muốn dùng cấu hình nút %s không?", m_vecProfiles[m_pButtonProfileList->GetActiveItem()].c_str());
+			auto msgbox = new vgui2::MessageBox("Thông báo", szTips, this);
 			msgbox->SetOKButtonText("#CSO_OKl_Btn");
 			msgbox->SetCancelButtonText("#CSO_Cancel_Btn");
 			msgbox->SetCancelButtonVisible(true);
@@ -268,8 +268,8 @@ void COptionsSubButtonSettings::OnCommand(const char* command)
 		else if (!stricmp(command, "ProfileDelete"))
 		{
 			char szTips[512];
-			snprintf(szTips, 512, "是否删除 %s 按键配置", m_vecProfiles[m_pButtonProfileList->GetActiveItem()].c_str());
-			auto msgbox = new vgui2::MessageBox("提示", szTips, this);
+			snprintf(szTips, 512, "Bạn có muốn xóa cấu hình nút %s không?", m_vecProfiles[m_pButtonProfileList->GetActiveItem()].c_str());
+			auto msgbox = new vgui2::MessageBox("Thông báo", szTips, this);
 			msgbox->SetOKButtonText("#CSO_OKl_Btn");
 			msgbox->SetCancelButtonText("#CSO_Cancel_Btn");
 			msgbox->SetCancelButtonVisible(true);

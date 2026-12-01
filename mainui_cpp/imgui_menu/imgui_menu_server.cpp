@@ -99,7 +99,7 @@ namespace ui {
             }
 		} catch(const std::exception &e)
 		{
-			MsgBox_Open(std::string("肥肠抱歉，获取服务器列表时发生了错误：\n") + e.what());
+			MsgBox_Open(std::string("Rất tiếc, đã xảy ra lỗi khi tải danh sách máy chủ:\n") + e.what());
 		}
 	}
 
@@ -146,46 +146,46 @@ namespace ui {
 		}
 		ImGuiUtils::CenterNextWindow(ImGuiCond_Appearing);
 		bool open = true;
-		if (ImGui::Begin(("服务器信息 - " + ep.address().to_string()).c_str(), &open))
+		if (ImGui::Begin(("Thông tin máy chủ - " + ep.address().to_string()).c_str(), &open))
 		{
 			auto info = s_serverinfos[ep];
 			ImGui::Columns(2, nullptr, false);
-			ImGui::SetColumnWidth(0, ImGuiUtils::GetScaledValue(70));
+			ImGui::SetColumnWidth(0, ImGuiUtils::GetScaledValue(90));
 
 
-			ImGui::TextUnformatted("名称：");
+			ImGui::TextUnformatted("Tên:");
 			ImGui::NextColumn();
 			ImGui::TextUnformatted(info.ServerName.c_str());
 
 			ImGui::NextColumn();
-			ImGui::TextUnformatted("IP地址：");
+			ImGui::TextUnformatted("Địa chỉ IP:");
 			ImGui::NextColumn();
 			ImGui::TextUnformatted(ep.address().to_string().c_str());
 
 			ImGui::NextColumn();
-			ImGui::TextUnformatted("游戏：");
+			ImGui::TextUnformatted("Trò chơi:");
 			ImGui::NextColumn();
 			ImGui::TextUnformatted(info.Game.c_str());
 
 			ImGui::NextColumn();
-			ImGui::TextUnformatted("地图：");
+			ImGui::TextUnformatted("Bản đồ:");
 			ImGui::NextColumn();
 			ImGui::TextUnformatted(info.Map.c_str());
 
 			ImGui::NextColumn();
-			ImGui::TextUnformatted("玩家：");
+			ImGui::TextUnformatted("Người chơi:");
 			ImGui::NextColumn();
 			ImGui::Text("%d/%d", info.PlayerCount, info.MaxPlayers);
 
 			ImGui::NextColumn();
-			ImGui::TextUnformatted("VAC：");
+			ImGui::TextUnformatted("VAC:");
 			ImGui::NextColumn();
-			ImGui::TextUnformatted(info.VAC ? "有" : "无");
+			ImGui::TextUnformatted(info.VAC ? "Có" : "Không");
 
 			ImGui::NextColumn();
-			ImGui::TextUnformatted("延迟");
+			ImGui::TextUnformatted("Độ trễ:");
 			ImGui::NextColumn();
-			ImGui::Text("%d", static_cast<int>(s_ping[ep] / 1ms));
+			ImGui::Text("%d ms", static_cast<int>(s_ping[ep] / 1ms));
 
 			ImGui::Columns();
 
@@ -233,21 +233,21 @@ namespace ui {
 			ImGui::Separator();
 			ImGui::Columns(3, nullptr, false);
 
-			if(ImGui::Button("进入"))
+			if(ImGui::Button("Vào phòng"))
 			{
 				ServerModel_Connect(selected_ep.value());
 			}
 
 			ImGui::NextColumn();
 
-			if(ImGui::Button("刷新"))
+			if(ImGui::Button("Làm mới"))
 			{
 				ServerDetailInfoModel_Refresh(ep);
 			}
 
 			ImGui::NextColumn();
 
-			if(ImGui::Button("关闭"))
+			if(ImGui::Button("Đóng"))
 			{
 				open = false;
 			}
@@ -274,7 +274,7 @@ namespace ui {
 	void Server_OnGui()
 	{
 		std::vector<boost::asio::ip::udp::endpoint> serverinfo_open2(s_serverinfo_open.begin(), s_serverinfo_open.end());
-		// 不能在遍历出来再遍历
+		// Copy keys before iterating
 		for(auto ep : serverinfo_open2)
 			ServerDetailInfo_OnGui(ep);
 
@@ -282,7 +282,7 @@ namespace ui {
 			return;
 		ImGui::SetNextWindowSizeConstraints(ImGuiUtils::GetScaledSize({480, 320}), ImGui::GetIO().DisplaySize);
 		ImGuiUtils::CenterNextWindow(ImGuiCond_Appearing);
-		if (ImGui::Begin("柑橘 CSMoE 服务器列表", &s_server_open))
+		if (ImGui::Begin("Danh Sách Máy Chủ CSMoE", &s_server_open))
 		{
 			s_server_ioc.poll();
 
@@ -315,19 +315,19 @@ namespace ui {
 			ImGui::SameLine();
 			if(s_server_ioc.stopped())
 			{
-				if(ImGui::Button("全部刷新"))
+				if(ImGui::Button("Làm mới tất cả"))
 				{
 					ServerModel_Refresh();
 				}
 			}
 			else
 			{
-				ImGui::Text("加载中，请稍等。");
+				ImGui::Text("Đang tải, vui lòng đợi...");
 			}
 			ImGui::SameLine();
 			if(selected_ep.has_value())
 			{
-				if(ImGui::Button("服务器信息"))
+				if(ImGui::Button("Thông tin máy chủ"))
 				{
 					s_serverinfo_open.emplace(selected_ep.value());
 				}
@@ -335,7 +335,7 @@ namespace ui {
 			ImGui::SameLine();
 			if(selected_ep.has_value())
 			{
-				if(ImGui::Button("连接"))
+				if(ImGui::Button("Kết nối"))
 				{
 					ServerModel_Connect(selected_ep.value());
 				}

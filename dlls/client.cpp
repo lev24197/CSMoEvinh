@@ -1377,7 +1377,7 @@ void ZbsUpgrade(CBasePlayer *pPlayer, int iSlot)
 //		return;
 //
 //	char szText[128];
-//	Q_sprintf(szText, "%s 选择了^1%s^7 (^2%d票^7)", STRING(pPlayer->pev->netname), g_pGameRules->m_vecVoteMaps[iSlot - 1].first.c_str(), ++g_pGameRules->m_vecVoteMaps[iSlot - 1].second);
+//	Q_sprintf(szText, "%s đã chọn ^1%s^7 (^2%d phiếu^7)", STRING(pPlayer->pev->netname), g_pGameRules->m_vecVoteMaps[iSlot - 1].first.c_str(), ++g_pGameRules->m_vecVoteMaps[iSlot - 1].second);
 //	int iClientIndex = pPlayer->entindex();
 //	MESSAGE_BEGIN(MSG_BROADCAST, gmsgSayText);
 //	WRITE_BYTE(iClientIndex);
@@ -1858,18 +1858,15 @@ void HandleMenu_ChooseAppearance(CBasePlayer *player, int slot)
 
 #if PLAYER_CLASS_SYSTEM
 	player->m_bIsFemale = PlayerClassManager().PlayerClass_IsFemale(slot);
+	const char *pszSafeModel = PlayerModel_ResolveSafe(PlayerClassManager().PlayerClass_GetModelName(slot), player->m_iModelTeam, player->m_bIsFemale);
 #else
 	player->m_bIsFemale = PlayerModel_IsFemale(slot, player->m_iModelTeam);
+	const char *pszSafeModel = PlayerModel_ResolveSafe(appearance.model_name, player->m_iModelTeam, player->m_bIsFemale);
 #endif
 	
-	SET_CLIENT_KEY_VALUE(player->entindex(), GET_INFO_BUFFER(player->edict()), "model", appearance.model_name);
+	SET_CLIENT_KEY_VALUE(player->entindex(), GET_INFO_BUFFER(player->edict()), "model", pszSafeModel);
 	char path[128];
-	
-#if PLAYER_CLASS_SYSTEM
-	PlayerClassManager().Client_ApperanceToModel(path, slot);
-#else
-	Client_ApperanceToModel(path, slot, player->m_iModelTeam);
-#endif
+	Q_snprintf(path, sizeof(path), "models/player/%s/%s.mdl", pszSafeModel, pszSafeModel);
 	
 	player->SetNewPlayerModel(path);
 
@@ -3785,7 +3782,25 @@ void EXT_FUNC ClientCommand(edict_t *pEntity)
 			}
 			else if (FStrEq(pcmd, "moe_buy"))
 			{
-				MoE_HandleBuyCommands(player, CMD_ARGV_(1));
+				if (CMD_ARGC_() < 2 || !CMD_ARGV_(1)[0])
+				{
+					ClientPrint(player->pev, HUD_PRINTCENTER, "Cú pháp: moe_buy <tên_vũ_khí> (hoặc dùng lệnh moe_buymenu)");
+				}
+				else
+				{
+					MoE_HandleBuyCommands(player, CMD_ARGV_(1));
+				}
+			}
+			else if (FStrEq(pcmd, "toggle_afk_automove"))
+			{
+				float newVal = (afk_automove.value > 0.0f) ? 0.0f : 1.0f;
+				CVAR_SET_FLOAT("mp_afk_automove", newVal);
+				if (auto pMoe = dynamic_cast<CMoePlayer*>(player))
+					pMoe->PauseAutoMove();
+				ClientPrint(player->pev, HUD_PRINTCENTER,
+					newVal > 0.0f
+						? "Bot tự di chuyển khi đứng im: BẬT"
+						: "Bot tự di chuyển khi đứng im: TẮT");
 			}
 #ifdef XASH_DEDICATED
 			else if (FStrEq(pcmd, "moe_admin"))

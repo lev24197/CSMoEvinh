@@ -17,30 +17,30 @@ namespace sv {
     int g_iSoundTimes[33];
 
     constexpr const char* g_szSoundsName[] = {
-            "A1高闪来一个好吗,秋梨膏",
-            "Nice,我艹",
-            "哈哈哈哈哈",
-            "牛逼牛逼,我艹",
-            "手感来了",
-            "套路是死的,人是活的",
-            "完了",
-            "我艹你,哈哈哈哈哈哈哈",
-            "我们家来啦",
-            "我起了,一枪秒了有什么好说的",
-            "真输不了,真的输不了",
-            "又是他!姚志鹏",
-            "我艹你妈",
-            "我艹了都",
-            "我不打了,我退了,我崩溃了",
-            "尴尬",
-            "唉,我艹,尼玛",
-            "白给少年又来了",
-            "今天是上分的好日子",
-            "你们这群菜逼",
-            "杀不到人就吊他",
-            "今天是上坟的好日子",
-            "稳得很,来嘛来嘛",
-            "WGNMD",
+            "Cho quả flash cao A1 đi anh em!",
+            "Đỉnh quá, trời ơi!",
+            "Hahahahaha!",
+            "Quá đỉnh, quá khét!",
+            "Vào tay rồi đấy!",
+            "Chiến thuật là chết, người mới là sống!",
+            "Xong phim rồi!",
+            "Hahaha chịu luôn rồi!",
+            "Địch tràn vào nhà rồi kìa!",
+            "Lên súng rồi, một viên bay màu!",
+            "Không thể thua được, chắc thắng rồi!",
+            "Lại là hắn ta nữa!",
+            "Cay thế nhỉ!",
+            "Toang thật sự rồi!",
+            "Không chơi nữa, tức quá đi mất!",
+            "Quê quá đi mất!",
+            "Trời ơi là trời!",
+            "Thánh hiến mạng lại tới rồi!",
+            "Hôm nay là ngày đẹp để leo rank!",
+            "Mấy ông bắn gà quá đấy!",
+            "Không giết được là ăn đòn đấy!",
+            "Hôm nay đúng ngày đi gặp tổ tiên!",
+            "Cứ bình tĩnh, vào đây nào!",
+            "Chơi tới bến luôn!",
     };
 
     void PrintToChat(CBasePlayer* target, const std::string& what)
@@ -94,7 +94,7 @@ namespace sv {
         ImMenu(playerid, [round = g_pGameRules->m_iTotalRoundsPlayed, page](auto context, CBasePlayer * playerid){         
             if (round != g_pGameRules->m_iTotalRoundsPlayed)
                 return;
-            context.begin("wdnmd语音菜单");
+            context.begin("Menu Giọng Nói Vui");
             if (page == -1)
             {
                 for (int i = 0; i < 24; i++)
@@ -104,13 +104,13 @@ namespace sv {
                         int id = playerid->entindex();
                         if (g_flSoundCD[id] > gpGlobals->time)
                         {
-                            PrintToChat(playerid, "就算是茄子本人也要喘口气啊wdnmd!");
+                            PrintToChat(playerid, "Vui lòng đợi hồi chiêu rồi mới phát giọng nói tiếp!");
                             return;
                         }
 
                         if (10 <= g_iSoundTimes[id])
                         {
-                            PrintToChat(playerid, "wdnmd本局语音已达上限!");
+                            PrintToChat(playerid, "Đã đạt giới hạn phát giọng nói trong vòng này!");
                             return;
                         }
 
@@ -147,13 +147,13 @@ namespace sv {
                         int id = playerid->entindex();
                         if (g_flSoundCD[id] > gpGlobals->time)
                         {
-                            PrintToChat(playerid, "就算是茄子本人也要喘口气啊wdnmd!");
+                            PrintToChat(playerid, "Vui lòng đợi hồi chiêu rồi mới phát giọng nói tiếp!");
                             return;
                         }
 
                         if (10 <= g_iSoundTimes[id])
                         {
-                            PrintToChat(playerid, "wdnmd本局语音已达上限!");
+                            PrintToChat(playerid, "Đã đạt giới hạn phát giọng nói trong vòng này!");
                             return;
                         }
 

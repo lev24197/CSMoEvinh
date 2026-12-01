@@ -8,6 +8,7 @@
 #include <vgui_controls/Controls.h>
 
 #include "LocalizedStringTable.h"
+#include "VietnameseLocalize.h"
 
 using vgui2::ILocalize;
 using vgui2::CLocalizedStringtable_VGUI_Localize002;
@@ -51,6 +52,20 @@ CLocalizedStringTable::~CLocalizedStringTable()
 }
 
 static const char LANGUAGE_TOKEN[] = "%language%";
+
+static void ApplyBuiltinVietnameseTokens( CLocalizedStringTable *pTable )
+{
+	if ( !pTable )
+		return;
+	wchar_t wideBuf[ 1024 ];
+	for ( size_t i = 0; i < ARRAYSIZE( g_BuiltinVietnameseTokens ); ++i )
+	{
+		const auto &entry = g_BuiltinVietnameseTokens[ i ];
+		wideBuf[ 0 ] = 0;
+		pTable->ConvertANSIToUnicode( entry.text, wideBuf, sizeof( wideBuf ) );
+		pTable->AddString( entry.token, wideBuf, "builtin_vietnamese" );
+	}
+}
 
 bool CLocalizedStringTable::AddFile( IFileSystem *fileSystem, const char *fileName )
 {
@@ -102,7 +117,13 @@ bool CLocalizedStringTable::AddFile( IFileSystem *fileSystem, const char *fileNa
 			Q_strncat( szFileName, language, ARRAYSIZE( szFileName ) );
 			Q_strncat( szFileName, &fileName[ uiLangStart + strlen( LANGUAGE_TOKEN ) ], ARRAYSIZE( szFileName ) );
 
-			data = AddFile( fileSystem, szFileName ) && data;
+			bool langData = AddFile( fileSystem, szFileName );
+			data = langData || data;
+		}
+		if ( !(*language) || !stricmp( language, "vietnamese" ) )
+		{
+			ApplyBuiltinVietnameseTokens( this );
+			data = true;
 		}
 		return data;
 	}
@@ -266,12 +287,14 @@ bool CLocalizedStringTable::AddFile( IFileSystem *fileSystem, const char *fileNa
 									 !V_stricmp( pszKey, "TCHINESE" ) ||
 									 !V_stricmp( pszKey, "PORTUGUESE" ) ||
 									 !V_stricmp( pszKey, "SCHINESE" ) ||
+									 !V_stricmp( pszKey, "VIETNAMESE" ) ||
 									 !V_stricmp( pszKey, "POLISH" ) ||
 									 !V_stricmp( pszKey, "RUSSIAN" ) )
 								{
 									// the language symbols are true if we are in that language
-									// english is assumed when no language is present
-									const char *pLanguageString = "schinese";
+									const char *pLanguageString = vgui2::surface()->GetLanguage();
+									if ( !pLanguageString || !pLanguageString[0] )
+										pLanguageString = "vietnamese";
 									bool bMatched = ( !V_stricmp( pszKey, pLanguageString ) );
 									bAccepted = (bMatched && !bNot) || (!bMatched && bNot);
 								}

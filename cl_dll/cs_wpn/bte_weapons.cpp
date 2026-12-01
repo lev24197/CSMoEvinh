@@ -75,19 +75,36 @@ void CBTEClientWeapons::ActiveWeapon(const char *name)
 {
 	m_pActiveWeapon = nullptr;
 
-	if (auto ent = LuaGetPredictionWeaponEntity(name))
-	{
-		m_pActiveWeapon = ent;
+	if (!name || !name[0])
+		return;
 
-		ItemInfo info;
-		memset(&info, 0, sizeof(ItemInfo));
-		m_pActiveWeapon->GetItemInfo(&info);
-		g_pWpns[info.iId] = m_pActiveWeapon;
-	}
-	else if (auto iter = WeaponEntityFindList().find({ name }); iter != WeaponEntityFindList().end())
+	const auto &wpnList = WeaponEntityFindList();
+	if (auto iter = wpnList.find({ name }); iter != wpnList.end())
 	{
 		m_pActiveWeapon = iter->second.PlaceHolderEntity;
+	}
+	else
+	{
+		for (const auto &kv : wpnList)
+		{
+			if (!Q_stricmp(kv.first.c_str(), name))
+			{
+				m_pActiveWeapon = kv.second.PlaceHolderEntity;
+				break;
+			}
+		}
+	}
 
+	if (!m_pActiveWeapon)
+	{
+		if (auto ent = LuaGetPredictionWeaponEntity(name))
+		{
+			m_pActiveWeapon = ent;
+		}
+	}
+
+	if (m_pActiveWeapon)
+	{
 		ItemInfo info;
 		memset(&info, 0, sizeof(ItemInfo));
 		m_pActiveWeapon->GetItemInfo(&info);

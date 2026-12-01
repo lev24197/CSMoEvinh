@@ -50,6 +50,7 @@ private:
 	CCvarSlider* m_pGammaSlider;
 	CCvarToggleCheckButton* m_pQZSound;
 	CCvarToggleCheckButton* m_pAutoAim;
+	CCvarToggleCheckButton* m_pAfkAutoMove;
 
 	//CMenuSpinControl gridsize;
 

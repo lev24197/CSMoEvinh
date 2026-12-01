@@ -101,7 +101,7 @@ const ClassInfo Class_Zb[] = {
 CCSClassMenu::CCSClassMenu(IViewport* pViewPort) : CClassMenu(pViewPort)
 {
 
-	m_pTitleLabel = new vgui2::Label(this, "CaptionLabel", CheckShowType() ? "选择默认僵尸" : "选择角色");
+	m_pTitleLabel = new vgui2::Label(this, "CaptionLabel", CheckShowType() ? "Chọn Zombie mặc định" : "Chọn nhân vật");
 	m_pShowCT = new NewTabButton(this, "ShowCTWeapon", "#CSO_ClsCT");
 	m_pShowTER = new NewTabButton(this, "ShowTERWeapon", "#CSO_ClsTER");
 
@@ -237,6 +237,9 @@ void CCSClassMenu::SetTeam(TeamName team)
 		col = COL_TR;
 	}
 
+	if (!info)
+		return;
+
 	for (int i = 0; i < 7; ++i)
 	{
 		m_pSlotButtons[i]->SetFgColor(col);
@@ -259,7 +262,7 @@ void CCSClassMenu::SetTeam(TeamName team)
 	}
 
 	// TODO : pages
-	m_pTitleLabel->SetText(CheckShowType() ? "选择默认僵尸" : "选择角色");
+	m_pTitleLabel->SetText(CheckShowType() ? "Chọn Zombie mặc định" : "Chọn nhân vật");
 
 	m_pPrevBtn->SetVisible(false);
 	m_pNextBtn->SetVisible(false);
@@ -300,6 +303,8 @@ void CCSClassMenu::SetupTeamPage(TeamName team, size_t iPage)
 		num = sizeof(Class_TE) / sizeof(Class_TE[0]);
 		col = COL_TR;
 	}
+	if (!info || num <= 0)
+		return;
 
 	int totalpages = ((num + 1) - 1) / 9 ;
 	if ((num / 9) % 9 != 0)
@@ -309,7 +314,7 @@ void CCSClassMenu::SetupTeamPage(TeamName team, size_t iPage)
 	else if (iPage >= totalpages)
 		iPage = totalpages - 1;
 
-	m_pTitleLabel->SetText( "选择角色");
+	m_pTitleLabel->SetText("Chọn nhân vật");
 	m_pTitleLabel->SizeToContents();
 
 	if (team == CT)
@@ -372,7 +377,7 @@ void CCSClassMenu::SetupTeamPage(TeamName team, size_t iPage)
 		}
 	}
 	extern char* va(const char* format, ...);
-	m_pSlotButtons[9]->SetText("自动选择");
+	m_pSlotButtons[9]->SetText("Chọn tự động");
 	m_pSlotButtons[9]->SetVisible(true);
 	m_pSlotButtons[9]->SetEnabled(true);
 	m_pSlotButtons[9]->SetCommand(va("VGUI_ClassMenu_Select %d", RandomInt(1, num)));
@@ -390,7 +395,7 @@ void CCSClassMenu::SetupPage(size_t iPage)
 	else if (iPage >= totalpages)
 		iPage = totalpages - 1;
 
-	m_pTitleLabel->SetText(CheckShowType() ? "选择默认僵尸" : "选择角色");
+	m_pTitleLabel->SetText(CheckShowType() ? "Chọn Zombie mặc định" : "Chọn nhân vật");
 	m_pTitleLabel->SizeToContents();
 
 	m_pShowCT->SetActive(false);
@@ -441,7 +446,7 @@ void CCSClassMenu::SetupPage(size_t iPage)
 		}
 	}
 
-	m_pSlotButtons[9]->SetText("取消（默认）选择");
+	m_pSlotButtons[9]->SetText("Hủy (chọn mặc định)");
 	m_pSlotButtons[9]->SetVisible(true);
 	m_pSlotButtons[9]->SetEnabled(true);
 	m_pSlotButtons[9]->SetCommand("VGUI_ZombieKeeper_Select 66");
@@ -746,22 +751,10 @@ void CCSClassMenu::UpdateClass(int i)
 		szClassDesc[0] = std::toupper(info[iElement].model[0]);
 		sprintf(szBuffer, "#Cstrike_%s_Label", szClassDesc.c_str());
 
-		auto SzCheckValidVguiString = vgui2::localize()->Find((char*)szBuffer);
-		char* szBuffer2;
-
-		if (SzCheckValidVguiString != nullptr)
-		{
-			szBuffer2 = new char[std::char_traits<wchar_t>::length(vgui2::localize()->Find((char*)szBuffer)) + 1];
-			sprintf(szBuffer2, "%s", szBuffer);
-		}
-
 		m_pClassDesc->SetVisible(true);
 		m_pClassDesc->SetTextColorState(Label::CS_BRIGHT);
-		m_pClassDesc->SetText((i == 9) ? "随机选择人物" : (SzCheckValidVguiString != nullptr ? szBuffer2 : szBuffer));
+		m_pClassDesc->SetText((i == 9) ? "Chọn nhân vật ngẫu nhiên" : szBuffer);
 		m_pClassDesc->SizeToContents();
-
-		if (SzCheckValidVguiString != nullptr && szBuffer2)
-			delete[] szBuffer2;
 	}
 	else
 	{
@@ -821,7 +814,8 @@ void CCSClassMenu::UpdateClass(int i)
 bool IsValidEntity(cl_entity_s* pEntity)
 {
 	if (pEntity && pEntity->model && pEntity->model->name[0]
-		&& (cl::g_PlayerExtraInfo[pEntity->index].teamnumber == TEAM_CT) || (cl::g_PlayerExtraInfo[pEntity->index].teamnumber == TEAM_TERRORIST))
+		&& pEntity->index >= 0 && pEntity->index <= cl::MAX_PLAYERS
+		&& (cl::g_PlayerExtraInfo[pEntity->index].teamnumber == TEAM_CT || cl::g_PlayerExtraInfo[pEntity->index].teamnumber == TEAM_TERRORIST))
 		return true;
 
 	return false;

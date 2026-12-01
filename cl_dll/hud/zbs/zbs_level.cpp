@@ -36,23 +36,23 @@ int CHudZBSLevel::Draw(float time)
 
 	const int r = 255, g = 255, b = 255;
 
-	DrawUtils::DrawHudString(x + 20, y + 5, ScreenWidth, "生命力", r, g, b, flScale);
-	DrawUtils::DrawHudString(x + 20, y + 50, ScreenWidth, "攻击力", r, g, b, flScale);
+	DrawUtils::DrawHudString(x + 20, y + 5, ScreenWidth, "Sinh lực", r, g, b, flScale);
+	DrawUtils::DrawHudString(x + 20, y + 50, ScreenWidth, "Tấn công", r, g, b, flScale);
 
 	char szBuffer[64];
 
 	// HP Level
 	if (m_iLevel_HP >= 40)
-		sprintf(szBuffer, "满级");
+		sprintf(szBuffer, "Tối đa");
 	else
-		sprintf(szBuffer, "等级 %d", m_iLevel_HP);
+		sprintf(szBuffer, "Cấp %d", m_iLevel_HP);
 	DrawUtils::DrawHudString(x + 100, y + 5, ScreenWidth, szBuffer, r, g, b, flScale);
 
 	// ATK Level
 	if (m_iLevel_ATK >= 40)
-		sprintf(szBuffer, "满级");
+		sprintf(szBuffer, "Tối đa");
 	else
-		sprintf(szBuffer, "等级 %d", m_iLevel_ATK);
+		sprintf(szBuffer, "Cấp %d", m_iLevel_ATK);
 	DrawUtils::DrawHudString(x + 100, y + 40, ScreenWidth, szBuffer, r, g, b, flScale);
 
 	// ATK Value
@@ -68,11 +68,11 @@ int CHudZBSLevel::Draw(float time)
 		y -= 32;
 		m_pTexture_ZBSBoard_BG_Wall->Draw2DQuadScaled(x, y, x + 204, y + 28);
 
-		DrawUtils::DrawHudString(x + 20, y + 5, ScreenWidth, "Durability", r, g, b, flScale);
+		DrawUtils::DrawHudString(x + 20, y + 5, ScreenWidth, "Độ bền", r, g, b, flScale);
 		if (m_iLevel_Wall >= 40)
-			sprintf(szBuffer, "满级");
+			sprintf(szBuffer, "Tối đa");
 		else
-			sprintf(szBuffer, "等级 %d", m_iLevel_Wall);
+			sprintf(szBuffer, "Cấp %d", m_iLevel_Wall);
 		DrawUtils::DrawHudString(x + 100, y + 5, ScreenWidth, szBuffer, r, g, b, flScale);
 	}
 

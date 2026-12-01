@@ -53,6 +53,8 @@ int PlayerModel_GetNumSkins();
 ModelName PlayerModel_GetRandomSkin();
 const char* PlayerModel_GetApperance(int iApperance, TeamName iTeam);
 bool PlayerModel_IsFemale(int iApperance, TeamName iTeam);
+const char* PlayerModel_ResolveSafe(const char* requestedModel, TeamName iTeam, bool& outIsFemale);
+const char* PlayerModel_ResolvePathSafe(const char* requestedPath, TeamName iTeam);
 
 class CPlayerClassManager
 {
@@ -80,7 +82,7 @@ public:
 
 	inline ClassData& GetPlayerClass(int idx)
 	{
-		if (idx > 33 || idx < 0)
+		if (idx >= 33 || idx < 0)
 			return m_NullClass;
 
 		if (!m_PlayerClass[idx])

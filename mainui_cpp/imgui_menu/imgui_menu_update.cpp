@@ -87,14 +87,14 @@ namespace ui {
 					{
 						co_await boost::asio::post(boost::asio::use_awaitable);
 					}
-					MsgBox_Open(std::string("发现新版本") + std::to_string(info.ver) + std::string("，更新内容：\n") + info.desc + std::string("\n是否立即更新？"), [info](){
+					MsgBox_Open(std::string("Phát hiện phiên bản mới ") + std::to_string(info.ver) + std::string(", nội dung cập nhật:\n") + info.desc + std::string("\nBạn có muốn cập nhật ngay không?"), [info](){
 						EngFuncs::ShellExecute( info.url.c_str(), NULL, true );
 					});
 				}
 			}
 		} catch(const std::exception &e)
 		{
-			MsgBox_Open(std::string("肥肠抱歉，获取更新时发生了错误：\n") + e.what());
+			MsgBox_Open(std::string("Rất tiếc, đã xảy ra lỗi khi kiểm tra cập nhật:\n") + e.what());
 		}
 	}
 

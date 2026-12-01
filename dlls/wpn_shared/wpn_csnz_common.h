@@ -25,6 +25,8 @@ super-weapon projectile/vortex entities.
 #include <cmath>
 #include <algorithm>
 #include <vector>
+#include <string>
+#include <unordered_map>
 
 #ifdef CLIENT_DLL
 namespace cl {
@@ -43,27 +45,39 @@ inline bool CSNZ_FileExists(const char* szPath)
 {
 	if (!szPath || !szPath[0])
 		return false;
+
+	static std::unordered_map<std::string, bool> s_cache;
+	auto it = s_cache.find(szPath);
+	if (it != s_cache.end())
+		return it->second;
+
+	bool bExists = false;
 #ifndef CLIENT_DLL
-	return GET_FILE_SIZE(szPath) > 0;
+	bExists = GET_FILE_SIZE(szPath) > 0;
 #else
-	return false;
+	int iLen = 0;
+	auto* pBuf = gEngfuncs.COM_LoadFile(const_cast<char*>(szPath), 5, &iLen);
+	if (pBuf)
+	{
+		bExists = (iLen > 0);
+		gEngfuncs.COM_FreeFile(pBuf);
+	}
 #endif
+	s_cache.emplace(szPath, bExists);
+	return bExists;
 }
 
 inline const char* CSNZ_ResolveModel(const char* szPreferred, const char* szFallback, const char* szAlt = nullptr)
 {
-#ifndef CLIENT_DLL
 	if (szPreferred && szPreferred[0] && CSNZ_FileExists(szPreferred))
 		return szPreferred;
 	if (szAlt && szAlt[0] && CSNZ_FileExists(szAlt))
 		return szAlt;
-#endif
 	return szFallback;
 }
 
 inline const char* CSNZ_ResolveSound(const char* szPreferred, const char* szFallback)
 {
-#ifndef CLIENT_DLL
 	if (szPreferred && szPreferred[0])
 	{
 		char szFull[128];
@@ -71,7 +85,6 @@ inline const char* CSNZ_ResolveSound(const char* szPreferred, const char* szFall
 		if (CSNZ_FileExists(szFull))
 			return szPreferred;
 	}
-#endif
 	return szFallback;
 }
 

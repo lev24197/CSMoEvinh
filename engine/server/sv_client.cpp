@@ -271,7 +271,7 @@ gotnewcl:
 		if(sv_minclver->integer > 0 && cl_build < sv_minclver->integer)
 		{
 			Netchan_OutOfBandPrint( NS_SERVER, from, "print\nServer requires build version >= %i.\n", sv_minclver->integer );
-			Netchan_OutOfBandPrint( NS_SERVER, from, "errormsg\n本服务器要求 build %i 以上版本，请加入QQ群 706711420 下载最新客户端。\n", sv_minclver->integer );
+			Netchan_OutOfBandPrint( NS_SERVER, from, "errormsg\nMáy chủ yêu cầu phiên bản build %i trở lên, vui lòng cập nhật bản mới nhất.\n", sv_minclver->integer );
 			Netchan_OutOfBandPrint( NS_SERVER, from, "disconnect\n" );
 			return;
 		}
@@ -308,7 +308,7 @@ gotnewcl:
                }
 
                Netchan_OutOfBandPrint( NS_SERVER, from, "print\nPlatform %s is not allowed.\n", cl_os );
-               Netchan_OutOfBandPrint( NS_SERVER, from, "errormsg\n本服务器禁止 %s 设备进入，请更换设备。\n", cl_os );
+               Netchan_OutOfBandPrint( NS_SERVER, from, "errormsg\nMáy chủ không cho phép thiết bị %s tham gia, vui lòng đổi thiết bị khác.\n", cl_os );
                Netchan_OutOfBandPrint( NS_SERVER, from, "disconnect\n" );
                return;
            } while(0);

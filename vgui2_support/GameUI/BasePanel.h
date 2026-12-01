@@ -5,6 +5,7 @@
 #pragma once
 #endif
 
+#include <typeinfo>
 #include "vgui_controls/Panel.h"
 #include "vgui_controls/PHandle.h"
 #include "vgui_controls/MenuItem.h"

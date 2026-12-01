@@ -80,47 +80,32 @@ void ImGui_LCSM_OnGUI(void)
 		return;
 
 	ImGuiUtils::CenterNextWindow(ImGuiCond_Always);
-	ImGui::OpenPopup(xorstr("柑橘 CSMoE LCSM 公告").crypt_get());
-	if (ImGui::BeginPopupModal(xorstr("柑橘 CSMoE LCSM 公告").crypt_get(), &lcsm_enabled, ImGuiWindowFlags_AlwaysAutoResize)) {
-		ImGui::Text(xorstr("柑橘 CSMoE v22 Counter-Strike Mobile-oriented Edition (原名 CSBTE-Mobile)").crypt_get());
-		ImGui::Text(xorstr("版权所有：BTE Team|CSMoE Team|百度csoldjb吧|死神CS社区|Faith Zone|幻夜CS社区|柑橘CitruS").crypt_get());
-		ImColor warning_color(1.0f, 0.2f, 0.2f, 1.0f);
-		ImGui::TextColored(warning_color, xorstr("1.EC精英社所谓“CS破茧”“CS神器时代”“CS创新纪元”均为盗版游戏，我们强烈谴责盗版游戏的行为").crypt_get());
-		ImGui::TextColored(warning_color, xorstr("2.进口柚柚子（刘澄）恶意申请原CS:BTE游戏著作权并加密游戏后利用著作权在淘宝盈利并举报B站视频").crypt_get());
-		ImGui::TextColored(warning_color, xorstr("3.CS01服务器 利用CSMoE支持中文、小地图作为客户端，用网上偷来的插件收费开服，望各位玩家周知。").crypt_get());
-		ImGui::TextColored(warning_color, xorstr("详情见B站Monster-egg 2021-6-19动态，CSMoE未在应用市场发布，如橘子CSMoE、饕餮、恶煞、王炸均为").crypt_get());
-		ImGui::TextColored(warning_color, xorstr("第三方改版，我们不提供这些版本的支持，CSMoE将坚决抵制换膜、开服、倒卖的行为。").crypt_get());
+	ImGui::OpenPopup(xorstr("Thông Báo CSMoE Tiếng Việt").crypt_get());
+	if (ImGui::BeginPopupModal(xorstr("Thông Báo CSMoE Tiếng Việt").crypt_get(), &lcsm_enabled, ImGuiWindowFlags_AlwaysAutoResize)) {
+		ImGui::Text(xorstr("CSMoE v23 Tiếng Việt - Counter-Strike Mobile-oriented Edition (181 Vũ Khí CSN:Z)").crypt_get());
+		ImGui::Text(xorstr("Bản quyền gốc: BTE Team | CSMoE Team | Faith Zone | CitruS").crypt_get());
+		ImColor warning_color(1.0f, 0.45f, 0.35f, 1.0f);
+		ImGui::TextColored(warning_color, xorstr("1. Trò chơi hoàn toàn miễn phí cho cộng đồng, nghiêm cấm mọi hành vi mua bán thương mại.").crypt_get());
+		ImGui::TextColored(warning_color, xorstr("2. Bao gồm đầy đủ 181 vũ khí CS 1.6 & CSN:Z/CSO đã sửa lỗi hoạt động hoàn chỉnh.").crypt_get());
+		ImGui::TextColored(warning_color, xorstr("3. Nhấn nút [CSN:Z] trên màn hình hoặc gõ moe_buymenu để mở kho vũ khí đầy đủ.").crypt_get());
+		ImGui::TextColored(warning_color, xorstr("4. Chế độ bot tự đi hộ khi đứng im mặc định đã TẮT (bật/tắt tại nút AFK hoặc Cài đặt).").crypt_get());
 
 		ImGui::BeginGroup();
 		ImGui::NewLine();
-		ImGui::SameLine(0, ImGuiUtils::GetScaledValue(80));
+		ImGui::SameLine(0, ImGuiUtils::GetScaledValue(40));
 		ImGui::BeginGroup();
-		ImColor tipssss_color(0.3f, 0.6f, 0.2f, 1.0f);
+		ImColor tipssss_color(0.3f, 0.8f, 0.4f, 1.0f);
 		ImGui::TextColored(tipssss_color, xorstr("-----------------------------------------------").crypt_get());
-		ImGui::TextColored(tipssss_color, xorstr("柑橘 CSMoE 现已开设免费公益的官方联机服供大家体验").crypt_get());
-		ImGui::TextColored(tipssss_color, xorstr("您可以加群706711420和爱好者们交流（右边扫码进群）").crypt_get());
-		ImGui::TextColored(tipssss_color, xorstr("或者直接点击下方按钮进服击剑~~~").crypt_get());
+		ImGui::TextColored(tipssss_color, xorstr("Chào mừng bạn đến với CSMoE Phiên Bản Tiếng Việt!").crypt_get());
+		ImGui::TextColored(tipssss_color, xorstr("Bạn có thể đổi tên người chơi bên dưới rồi vào trận ngay.").crypt_get());
 		ImGui::TextColored(tipssss_color, xorstr("-----------------------------------------------").crypt_get());
 		ImGui::EndGroup();
-
-		/*
-		ImGui::Text("请在下方输入：「我同意」代表您已经明确以上声明。");
-		ImGui::Text("否则请按下“退出”按钮退出游戏");
-
-		static char buf[256];
-		static bool enabled = 0;
-		ImGui::InputTextWithHint("    ", "我同意", buf, sizeof(buf), 0, [](ImGuiInputTextCallbackData *data){
-			return 0;
-		});
-
-		if(ImGui::Selectable("进入游戏", false, !!strcmp(buf, "我同意") ? ImGuiSelectableFlags_Disabled : 0, ImGuiUtils::GetScaledSize({0, 36})))
-		 */
 
 		ImGui::NewLine();
 		ImGui::SameLine(ImGuiUtils::GetScaledValue(40));
 		char buf[32] = {};
-		strncpy(buf, Cvar_VariableString("name"), 32);
-		if (ImGui::InputText(xorstr("<- 请修改名字后再进服联机").crypt_get(), buf, 32, ImGuiInputTextFlags_CharsNoBlank | ImGuiInputTextFlags_CallbackCharFilter, [](ImGuiInputTextCallbackData* data)
+		strncpy(buf, Cvar_VariableString("name"), sizeof(buf) - 1);
+		if (ImGui::InputText(xorstr("<- Tên người chơi").crypt_get(), buf, sizeof(buf), ImGuiInputTextFlags_CharsNoBlank | ImGuiInputTextFlags_CallbackCharFilter, [](ImGuiInputTextCallbackData* data)
 		{
 			return (int)CheckIsNameValid(data->Buf);
 		}))
@@ -129,8 +114,12 @@ void ImGui_LCSM_OnGUI(void)
 		}
 
 		ImGui::NewLine();
-		ImGui::SameLine(ImGuiUtils::GetScaledValue(80));
-		if (ImGui::Button(xorstr("进入柑橘联机服").crypt_get(), ImGuiUtils::GetScaledSize({ 320, 36 }))) {
+		ImGui::SameLine(ImGuiUtils::GetScaledValue(40));
+		if (ImGui::Button(xorstr("Đồng Ý & Vào Game").crypt_get(), ImGuiUtils::GetScaledSize({ 190, 36 }))) {
+			lcsm_enabled = false;
+		}
+		ImGui::SameLine(0, ImGuiUtils::GetScaledValue(12));
+		if (ImGui::Button(xorstr("Danh Sách Máy Chủ").crypt_get(), ImGuiUtils::GetScaledSize({ 190, 36 }))) {
 			lcsm_enabled = false;
 			Cbuf_AddText(xorstr("citrus_servers\n").crypt_get());
 		}

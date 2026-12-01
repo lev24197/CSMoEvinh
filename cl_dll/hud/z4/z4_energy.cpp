@@ -255,7 +255,7 @@ int CHudZ4Energy::Draw(float time)
 		m_iKey[0]->Draw2DQuadScaled(iX, iY, iX + m_iKey[0]->w(), iY + m_iKey[0]->h(), 0.0f, 0.0f, 1.0f, 1.0f, 255, 255, 255, iAlpha);
 		iX += m_iKey[0]->w() + 5;
 
-		DrawUtils::DrawHudString(iX, iY + 15, ScreenWidth, "可使用[精准打击]", 251, 201, 96);
+		DrawUtils::DrawHudString(iX, iY + 15, ScreenWidth, "Có thể dùng [Đánh Chính Xác]", 251, 201, 96);
 	}
 	else if (g_PlayerExtraInfo[idx].zombie && m_iPowerServer >= m_iSkillUsage)
 	{
@@ -266,24 +266,15 @@ int CHudZ4Energy::Draw(float time)
 		{
 			m_iUseTimesOld = m_iPowerServer / m_iSkillUsage;
 
-			/*switch (m_iText)
-			{
-			case 0: sprintf(szBuf[1], "残暴镰魔"); break;
-			case 1: sprintf(szBuf[1], "暗夜魅影"); break;
-			case 2: sprintf(szBuf[1], "重锤血手"); break;
-			case 3: sprintf(szBuf[1], "幽暗领主"); break;
-			case 4: sprintf(szBuf[1], "厄运之轮"); break;
-			}*/
-
 			const char *szSkillBuf[] = {
-					"可使用[攀爬]",
-					"可使用[飞跃]",
-					"可使用[撼地]",
-					"可使用[制空]",
-					"可使用[飞跃]"
+					"Có thể dùng [Leo tường]",
+					"Có thể dùng [Nhảy vọt]",
+					"Có thể dùng [Đập đất]",
+					"Có thể dùng [Khống chế không trung]",
+					"Có thể dùng [Nhảy vọt]"
 			};
 			if(m_iZClass >= 0 && m_iZClass < std::extent_v<decltype(szSkillBuf)>)
-				snprintf(m_szDrawText, 64, "%s(%d次)", szSkillBuf[m_iZClass], m_iUseTimesOld);
+				snprintf(m_szDrawText, 64, "%s (%d lần)", szSkillBuf[m_iZClass], m_iUseTimesOld);
 			else
 				m_szDrawText[0] = '\0';
 		}

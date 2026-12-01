@@ -957,9 +957,15 @@ int CBasePlayerItem::AddToPlayer(CBasePlayer *pPlayer)
 {
 	m_pPlayer = pPlayer;
 
-	// added for WeaponList update
+	// Ensure ItemInfoArray and AmmoInfoArray are populated even for lazily spawned custom weapons
 	ItemInfo II;
+	Q_memset(&II, 0, sizeof(II));
 	GetItemInfo(&II);
+	CBasePlayerItem::ItemInfoArray[II.iId] = II;
+	if (II.pszAmmo1 && II.pszAmmo1[0])
+		AddAmmoNameToAmmoRegistry(II.pszAmmo1);
+	if (II.pszAmmo2 && II.pszAmmo2[0])
+		AddAmmoNameToAmmoRegistry(II.pszAmmo2);
 	WriteWeaponInfo(pPlayer, II);
 
 	MESSAGE_BEGIN(MSG_ONE, gmsgWeapPickup, NULL, pPlayer->pev);
@@ -1102,10 +1108,17 @@ int CBasePlayerWeapon::AddToPlayer(CBasePlayer *pPlayer)
 	m_pPlayer = pPlayer;
 	pPlayer->AddWeapon(m_iId);
 
-	if (!m_iPrimaryAmmoType)
+	if (m_iPrimaryAmmoType <= 0)
 	{
-		m_iPrimaryAmmoType = pPlayer->GetAmmoIndex(pszAmmo1());
-		m_iSecondaryAmmoType = pPlayer->GetAmmoIndex(pszAmmo2());
+		const char *szAmmo1 = pszAmmo1();
+		if (szAmmo1 && szAmmo1[0])
+			AddAmmoNameToAmmoRegistry(szAmmo1);
+		const char *szAmmo2 = pszAmmo2();
+		if (szAmmo2 && szAmmo2[0])
+			AddAmmoNameToAmmoRegistry(szAmmo2);
+
+		m_iPrimaryAmmoType = pPlayer->GetAmmoIndex(szAmmo1);
+		m_iSecondaryAmmoType = pPlayer->GetAmmoIndex(szAmmo2);
 	}
 
 	if (AddWeapon())
@@ -1249,7 +1262,8 @@ BOOL CBasePlayerWeapon::IsUseable()
 {
 	if (m_iClip <= 0)
 	{
-		if (m_pPlayer->m_rgAmmo[ PrimaryAmmoIndex() ] <= 0 && iMaxAmmo1() != -1)
+		const int idx = PrimaryAmmoIndex();
+		if (iMaxAmmo1() != -1 && idx >= 0 && idx < MAX_AMMO_SLOTS && m_pPlayer->m_rgAmmo[idx] <= 0)
 		{
 			// clip is empty (or nonexistant) and the player has no more ammo of this type.
 			return FALSE;
@@ -1264,14 +1278,87 @@ BOOL CBasePlayerWeapon::CanDeploy()
 	return TRUE;
 }
 
+static bool Wpn_ModelFileExists(const char *szPath)
+{
+	if (!szPath || !szPath[0])
+		return false;
+	return GET_FILE_SIZE(szPath) > 0;
+}
+
+static void Wpn_ResolveFallbackModels(int iSlot, const char *szAnimExt, const char *&outV, const char *&outP, int &outAnim)
+{
+	const char *ext = szAnimExt ? szAnimExt : "";
+	if (iSlot == KNIFE_SLOT)
+	{
+		outV = "models/v_knife.mdl";
+		outP = "models/p_knife.mdl";
+		outAnim = 3;
+	}
+	else if (iSlot == GRENADE_SLOT)
+	{
+		outV = "models/v_hegrenade.mdl";
+		outP = "models/p_hegrenade.mdl";
+		outAnim = 3;
+	}
+	else if (iSlot == PISTOL_SLOT)
+	{
+		outV = "models/v_deagle.mdl";
+		outP = "models/p_deagle.mdl";
+		outAnim = 5;
+	}
+	else if (V_stristr(ext, "shotgun"))
+	{
+		outV = "models/v_m3.mdl";
+		outP = "models/p_m3.mdl";
+		outAnim = 6;
+	}
+	else if (V_stristr(ext, "m249") || V_stristr(ext, "mg") || V_stristr(ext, "m134") || V_stristr(ext, "minigun"))
+	{
+		outV = "models/v_m249.mdl";
+		outP = "models/p_m249.mdl";
+		outAnim = 4;
+	}
+	else if (V_stristr(ext, "mp5") || V_stristr(ext, "smg") || V_stristr(ext, "p90"))
+	{
+		outV = "models/v_mp5.mdl";
+		outP = "models/p_mp5.mdl";
+		outAnim = 2;
+	}
+	else
+	{
+		outV = "models/v_ak47.mdl";
+		outP = "models/p_ak47.mdl";
+		outAnim = 2;
+	}
+}
+
 BOOL CBasePlayerWeapon::DefaultDeploy(const char *szViewModel, const char *szWeaponModel, int iAnim, const char *szAnimExt, int skiplocal, duration_t fDelay, duration_t flTimeWeaponIdle)
 {
 	if (!CanDeploy())
 		return FALSE;
 
+	bool bUsedFallbackV = false;
+	const char *szFallbackV = "models/v_ak47.mdl";
+	const char *szFallbackP = "models/p_ak47.mdl";
+	int iFallbackAnim = 2;
+	Wpn_ResolveFallbackModels(iItemSlot(), szAnimExt, szFallbackV, szFallbackP, iFallbackAnim);
+
+	if (!Wpn_ModelFileExists(szViewModel))
+	{
+		szViewModel = szFallbackV;
+		iAnim = iFallbackAnim;
+		bUsedFallbackV = true;
+		PRECACHE_MODEL(szViewModel);
+	}
+	if (szWeaponModel && szWeaponModel[0] && !Wpn_ModelFileExists(szWeaponModel))
+	{
+		szWeaponModel = szFallbackP;
+		PRECACHE_MODEL(szWeaponModel);
+	}
+
 	if (!m_pPlayer->m_bIsZombie)
 	{
-		pev->body = m_pPlayer->m_bIsFemale ? 1 : 0;
+		pev->body = (!bUsedFallbackV && m_pPlayer->m_bIsFemale) ? 1 : 0;
 	}
 
 	m_pPlayer->TabulateAmmo();

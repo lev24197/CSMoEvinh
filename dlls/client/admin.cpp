@@ -14,57 +14,57 @@ namespace sv {
     void SV_Start_VoteMaps();
     namespace admin {
         constexpr const char * g_szReasonForPunishPlayer[] = {
-                "根据玩家投票要求",
-                "发生BUG需要处理",
-                "模式或活动的需要",
-                "恶意堵路",
-                "基建恶意拆迁/堵门",
-                "越狱/匪镇乱杀",
-                "越狱/逃跑不听指挥",
-                "越狱/逃跑乱用道具",
-                "恶意抢狱长/指挥",
-                "浪费游戏资源",
-                "长时间不在位置(挂机)",
-                "恶意坑队友(闪光弹/震荡弹)",
-                "恶意卡屏(烟雾弹/手电筒)",
-                "使用禁用道具/途径",
-                "卡神(PING非常高)",
-                "未知来源的玩家(假人)",
-                "使用透视外挂",
-                "使用自瞄外挂",
-                "使用加速/瞬移外挂",
-                "使用连跳类辅助脚本",
-                "使用刷分挂机脚本",
-                "地图BUG干扰游戏(卡天卡门)",
-                "利用BUG刷任务/道具",
-                "利用BUG炸服/卡服",
-                "发送无关广告/拉人",
-                "辱骂服务器及管理员",
-                "祖安玩家",
-                "聊天灌水/麦克风噪音",
-                "搞黄色",
-                "恶意发起投票换图/踢人",
-                "对于管理员有过分要求",
-                "白嫖道具/活动",
-                "恶意刷分",
-                "装萌新",
-                "这人傻逼到无法形容",
-                "不喜欢小白白",
-                "长得太丑",
-                "不符合社会主义核心价值观",
-                "有男/女朋友"
+                "Theo yêu cầu bỏ phiếu của người chơi",
+                "Xảy ra lỗi BUG cần xử lý",
+                "Yêu cầu của chế độ hoặc sự kiện",
+                "Cố tình chặn đường đồng đội",
+                "Phá hoại / chặn cửa chế độ Xây dựng",
+                "Bắn loạn xạ trong chế độ Vượt ngục",
+                "Không nghe chỉ huy trong Vượt ngục / Thoát hiểm",
+                "Dùng bừa bãi vật phẩm trong Vượt ngục",
+                "Cố tình tranh giành vị trí chỉ huy",
+                "Lãng phí tài nguyên trò chơi",
+                "Treo máy (AFK) quá lâu",
+                "Cố tình phá đồng đội (ném flash / choáng)",
+                "Cố tình gây lag (bom khói / đèn pin)",
+                "Sử dụng vật phẩm / cách thức bị cấm",
+                "Mạng quá lag (PING quá cao)",
+                "Người chơi không rõ nguồn gốc",
+                "Sử dụng hack nhìn xuyên tường (Wallhack)",
+                "Sử dụng hack tự ngắm (Aimbot)",
+                "Sử dụng hack tốc độ / dịch chuyển",
+                "Sử dụng script hỗ trợ nhảy liên tiếp",
+                "Sử dụng script treo máy cày điểm",
+                "Lợi dụng lỗi bản đồ phá game",
+                "Lợi dụng BUG cày nhiệm vụ / vật phẩm",
+                "Lợi dụng BUG làm sập / lag máy chủ",
+                "Quảng cáo / lôi kéo không liên quan",
+                "Xúc phạm máy chủ và quản trị viên",
+                "Hành vi toxic / chửi bới",
+                "Spam chat / gây ồn micro",
+                "Nội dung không phù hợp",
+                "Cố tình mở bỏ phiếu đổi map / kick bừa bãi",
+                "Đòi hỏi quá đáng với quản trị viên",
+                "Gian lận sự kiện / vật phẩm",
+                "Cố tình cày điểm gian lận",
+                "Giả vờ người mới phá game",
+                "Hành vi gây rối nghiêm trọng",
+                "Vi phạm nội quy cộng đồng",
+                "Lý do vui vẻ của quản trị viên",
+                "Không tuân thủ quy tắc ứng xử",
+                "Lý do đặc biệt khác"
         };
 
         constexpr const char * g_szReasonForMap[] = {
-                "根据玩家投票要求",
-                "发生BUG需要处理",
-                "模式或活动的需要",
-                "这个地图不适合这个模式",
-                "这个地图非常不平衡",
-                "这个地图BUG非常多",
-                "这个地图刚才玩过了",
-                "这个地图大家玩腻了",
-                "需要更新服务器模式"
+                "Theo yêu cầu bỏ phiếu của người chơi",
+                "Xảy ra lỗi BUG cần xử lý",
+                "Yêu cầu của chế độ hoặc sự kiện",
+                "Bản đồ này không phù hợp với chế độ hiện tại",
+                "Bản đồ này quá mất cân bằng",
+                "Bản đồ này có quá nhiều lỗi BUG",
+                "Bản đồ này vừa mới chơi xong",
+                "Mọi người đã chán bản đồ này",
+                "Cần cập nhật chế độ máy chủ"
         };
 
         void PrintToChat(CBasePlayer *target, const std::string &what)
@@ -90,7 +90,7 @@ namespace sv {
 
         void KickAndBan(CBasePlayer *target, int time = 30)
         {
-            SERVER_COMMAND(UTIL_VarArgs("kick #%d ^\"%s^\";wait;banid ^\"0^\" ^\"%s^\";wait;writeid\n", GETPLAYERUSERID(target->edict()), "你被管理员封禁",GETPLAYERAUTHID(target->edict())));
+            SERVER_COMMAND(UTIL_VarArgs("kick #%d ^\"%s^\";wait;banid ^\"0^\" ^\"%s^\";wait;writeid\n", GETPLAYERUSERID(target->edict()), "Bạn đã bị quản trị viên cấm vào phòng",GETPLAYERAUTHID(target->edict())));
         }
 
         void LogAndPrintAdmin(CBasePlayer *adminid, const std::string &action, const std::string &reason, const std::string &targetname = "")
@@ -98,13 +98,13 @@ namespace sv {
             std::string adminname = GetPlayerName(adminid);
             if (targetname.empty())
             {
-                PrintToChatAll(" ^3[柑橘CitruS] ^7 管理员 ^2" + adminname + " ^7因为" + reason + "使用权限 ^2" + action + " ^7");
-                UTIL_LogPrintf("%s 因为 %s 使用权限 %s", adminname.c_str(), reason.c_str(), action.c_str());
+                PrintToChatAll(" ^3[CSMoE VN] ^7 Quản trị viên ^2" + adminname + " ^7đã thực hiện ^2" + action + " ^7(Lý do: " + reason + ")");
+                UTIL_LogPrintf("%s performed %s (reason: %s)", adminname.c_str(), action.c_str(), reason.c_str());
             }
             else
             {
-                PrintToChatAll(" ^3[柑橘CitruS] ^7 管理员 ^2" + adminname + " ^7因为" + reason + "把 ^2" + targetname + " ^7进行 ^2" + action + " ^7");
-                UTIL_LogPrintf("%s 因为 %s 把 %s 进行", adminname.c_str(), reason.c_str(), targetname.c_str(), action.c_str());
+                PrintToChatAll(" ^3[CSMoE VN] ^7 Quản trị viên ^2" + adminname + " ^7đã ^2" + action + " ^7người chơi ^2" + targetname + " ^7(Lý do: " + reason + ")");
+                UTIL_LogPrintf("%s performed %s on %s (reason: %s)", adminname.c_str(), action.c_str(), targetname.c_str(), reason.c_str());
             }
 
         }
@@ -119,8 +119,8 @@ namespace sv {
         {
             static_assert(std::is_invocable<CallbackFn>::value);
             ImMenu(adminid, [szAction, fnAction, reasonsfirst, reasonslast, szTarget](auto context, CBasePlayer *adminid) {
-                context.begin("管理员装逼菜单 / Admin\n"
-                              "选择进行" + szAction + "的原因");
+                context.begin("Menu Quản Trị / Admin\n"
+                              "Chọn lý do cho: " + szAction);
 
                 std::for_each(reasonsfirst, reasonslast, [&](auto &&reason){
                     if (context.item(reason, reason))
@@ -139,8 +139,8 @@ namespace sv {
         {
             static_assert(std::is_invocable<CallbackFn, CBasePlayer *>::value);
             ImMenu(adminid, [szAction, fnAction, fnFilter](auto &&context, CBasePlayer *adminid){
-                context.begin("管理员装逼菜单 / Admin\n"
-                              "选择进行" + szAction + "的目标玩家");
+                context.begin("Menu Quản Trị / Admin\n"
+                              "Chọn người chơi để: " + szAction);
                 for(auto target : moe::range::PlayersList())
                 {
                     std::string targetname = GetPlayerName(target);
@@ -165,8 +165,8 @@ namespace sv {
         {
             static_assert(std::is_invocable<CallbackFn, std::string>::value);
             ImMenu(adminid, [szAction, fnAction](auto context, CBasePlayer *adminid) {
-                context.begin("管理员装逼菜单 / Admin\n"
-                              "选择进行" + szAction + "的原因");
+                context.begin("Menu Quản Trị / Admin\n"
+                              "Chọn bản đồ cho: " + szAction);
 
                 for(const auto &[map, i] : g_pGameRules->m_vecVoteMaps)
                 {
@@ -190,11 +190,11 @@ namespace sv {
         }
 
         template<class CallbackFn = void(*)(int amount)>
-        void ShowSelectAmountMenu(CBasePlayer *adminid, const std::string& szAction, CallbackFn&& fnAction, const std::string& szQuantifier = "个")
+        void ShowSelectAmountMenu(CBasePlayer *adminid, const std::string& szAction, CallbackFn&& fnAction, const std::string& szQuantifier = "cái")
         {
             ImMenu(adminid, [szAction, fnAction, szQuantifier](auto context, CBasePlayer *adminid) {
-                context.begin("管理员装逼菜单 / Admin\n"
-                              "选择要" + szAction + "的数量（单位：" + szQuantifier + "）");
+                context.begin("Menu Quản Trị / Admin\n"
+                              "Chọn số lượng cho " + szAction + " (đơn vị: " + szQuantifier + ")");
 
                 for (int amount : { 1, 5, 10, 20, 50, 100})
                 {
@@ -209,13 +209,13 @@ namespace sv {
         void ShowGiveWeaponMenu(CBasePlayer *adminid)
         {
             ImMenu(adminid, [](auto context, CBasePlayer *adminid) {
-                context.begin("管理员装逼菜单 / Admin\n"
-                              "选择要发的武器");
+                context.begin("Menu Quản Trị / Admin\n"
+                              "Chọn vũ khí muốn phát");
                 for (const MoEWeaponBuyInfo_s &ii : g_MoEWeaponBuyInfo)
                 {
                     if (context.item(ii.pszClassName, ii.pszDisplayName))
                     {
-                        ShowSelectTargetPlayerMenu(adminid, std::string() + "发武器(" + ii.pszDisplayName + ")", [ii](CBasePlayer *player) {
+                        ShowSelectTargetPlayerMenu(adminid, std::string() + "Phát vũ khí (" + ii.pszDisplayName + ")", [ii](CBasePlayer *player) {
                             if(player && player->IsAlive())
                             {
                                 switch (ii.iSlot) {
@@ -253,37 +253,37 @@ namespace sv {
         {
             if(!IsAdmin(adminid))
             {
-                PrintToChat(adminid, " ^3[柑橘CitruS] ^7 您不是管理员，不能装逼。");
+                PrintToChat(adminid, " ^3[CSMoE VN] ^7 Bạn không có quyền quản trị viên.");
                 return;
             }
 
             ImMenu(adminid, [](auto context, CBasePlayer *adminid){
-                context.begin("管理员装逼菜单 / Admin");
-                    if (context.item("warn", "警告"))
-                        ShowSelectTargetPlayerMenu(adminid, "警告", [](CBasePlayer * target) { return true; });
-                    if (context.item("kill", "处死"))
-                        ShowSelectTargetPlayerMenu(adminid, "处死", [](CBasePlayer * target) { return ClientKill(target->edict()), true; });
-                    if (context.item("kick", "踢出"))
-                        ShowSelectTargetPlayerMenu(adminid, "踢出", [](CBasePlayer * target) { return KickAndBan(target, 30), true; });
-                    if (context.item("respawn", "复活"))
-                        ShowSelectTargetPlayerMenu(adminid, "复活", [](CBasePlayer * target) { return target->RoundRespawn(), true; });
-                    if (context.item("teamct", "传送至CT"))
-                        ShowSelectTargetPlayerMenu(adminid, "传送至CT", [](CBasePlayer *target) {
+                context.begin("Menu Quản Trị / Admin");
+                    if (context.item("warn", "Cảnh cáo"))
+                        ShowSelectTargetPlayerMenu(adminid, "Cảnh cáo", [](CBasePlayer * target) { return true; });
+                    if (context.item("kill", "Tiêu diệt"))
+                        ShowSelectTargetPlayerMenu(adminid, "Tiêu diệt", [](CBasePlayer * target) { return ClientKill(target->edict()), true; });
+                    if (context.item("kick", "Đuổi khỏi phòng"))
+                        ShowSelectTargetPlayerMenu(adminid, "Đuổi khỏi phòng", [](CBasePlayer * target) { return KickAndBan(target, 30), true; });
+                    if (context.item("respawn", "Hồi sinh"))
+                        ShowSelectTargetPlayerMenu(adminid, "Hồi sinh", [](CBasePlayer * target) { return target->RoundRespawn(), true; });
+                    if (context.item("teamct", "Chuyển sang CT"))
+                        ShowSelectTargetPlayerMenu(adminid, "Chuyển sang CT", [](CBasePlayer *target) {
                             target->pev->team = CT;
                             target->m_iTeam = CT;
                             TeamChangeUpdate(target, target->m_iTeam);
                             return true;
                         }, [adminid](CBasePlayer *target) { return target->m_iTeam != CT; });
-                    if (context.item("teamt", "传送至TR"))
-                        ShowSelectTargetPlayerMenu(adminid, "传送至TR", [](CBasePlayer *target) {
+                    if (context.item("teamt", "Chuyển sang TR"))
+                        ShowSelectTargetPlayerMenu(adminid, "Chuyển sang TR", [](CBasePlayer *target) {
                             target->pev->team = TERRORIST;
                             target->m_iTeam = TERRORIST;
                             TeamChangeUpdate(target, target->m_iTeam);
                             return true;
                         }, [adminid](CBasePlayer *target) { return target->m_iTeam != TERRORIST; });
 
-                    if (context.item("teamspec", "变成观察者"))
-                        ShowSelectTargetPlayerMenu(adminid, "变成观察者", [](CBasePlayer * target) {
+                    if (context.item("teamspec", "Chuyển thành Khán giả"))
+                        ShowSelectTargetPlayerMenu(adminid, "Chuyển thành Khán giả", [](CBasePlayer * target) {
                             ClientKill(target->edict());
                             target->pev->team = SPECTATOR;
                             target->m_iTeam = SPECTATOR;
@@ -291,30 +291,30 @@ namespace sv {
                             return true;
                         }, [](CBasePlayer *target) { return target->m_iTeam != SPECTATOR; });
 
-                    if (context.item("everyone_rtv", "开启RTV菜单"))
-                        ShowActionReasonMenu(adminid, "开启RTV菜单", std::begin(g_szReasonForMap), std::end(g_szReasonForMap), EveryoneRTV);
-                    if (context.item("restart", "刷新服务器"))
-                        ShowActionReasonMenu(adminid, "刷新服务器", std::begin(g_szReasonForMap), std::end(g_szReasonForMap), RestartGame);
-                    if (context.item("terminate", "结束回合"))
-                        ShowActionReasonMenu(adminid, "结束回合", std::begin(g_szReasonForMap), std::end(g_szReasonForMap), [] { g_pGameRules->TerminateRound(6.0s, WINSTATUS_DRAW); });
-                    if (context.item("changelevel", "强制换图"))
-                        ShowSelectMapMenu(adminid, "强制换图", DelayedChangeLevel);
+                    if (context.item("everyone_rtv", "Mở bỏ phiếu đổi bản đồ (RTV)"))
+                        ShowActionReasonMenu(adminid, "Mở bỏ phiếu đổi bản đồ (RTV)", std::begin(g_szReasonForMap), std::end(g_szReasonForMap), EveryoneRTV);
+                    if (context.item("restart", "Khởi động lại trận đấu"))
+                        ShowActionReasonMenu(adminid, "Khởi động lại trận đấu", std::begin(g_szReasonForMap), std::end(g_szReasonForMap), RestartGame);
+                    if (context.item("terminate", "Kết thúc vòng đấu"))
+                        ShowActionReasonMenu(adminid, "Kết thúc vòng đấu", std::begin(g_szReasonForMap), std::end(g_szReasonForMap), [] { g_pGameRules->TerminateRound(6.0s, WINSTATUS_DRAW); });
+                    if (context.item("changelevel", "Đổi bản đồ ngay"))
+                        ShowSelectMapMenu(adminid, "Đổi bản đồ ngay", DelayedChangeLevel);
 
-                    if (context.item("give_wpn", "发枪"))
+                    if (context.item("give_wpn", "Phát vũ khí"))
                         ShowGiveWeaponMenu(adminid);
-                    if (context.item("give_ammo", "发子弹"))
-                        ShowSelectTargetPlayerMenu(adminid, "发子弹", [](CBasePlayer * target) {
+                    if (context.item("give_ammo", "Phát đạn"))
+                        ShowSelectTargetPlayerMenu(adminid, "Phát đạn", [](CBasePlayer * target) {
                             for (auto iSlot : { PRIMARY_WEAPON_SLOT, PISTOL_SLOT, KNIFE_SLOT })
                                 target->m_pModStrategy->GiveSlotAmmo(target, iSlot);
                             return true;
                         });
-                    if (context.item("give_default_weapon", "重发随机武器"))
-                        ShowSelectTargetPlayerMenu(adminid, "重发随机武器", [](CBasePlayer * target) {
+                    if (context.item("give_default_weapon", "Phát lại vũ khí mặc định"))
+                        ShowSelectTargetPlayerMenu(adminid, "Phát lại vũ khí mặc định", [](CBasePlayer * target) {
                             target->GiveDefaultItems();
                             return true;
                         });
-                    if (context.item("disarm", "缴枪"))
-                        ShowSelectTargetPlayerMenu(adminid, "缴枪", [](CBasePlayer *target) { return target->RemoveAllItems(false), true; });
+                    if (context.item("disarm", "Tước vũ khí"))
+                        ShowSelectTargetPlayerMenu(adminid, "Tước vũ khí", [](CBasePlayer *target) { return target->RemoveAllItems(false), true; });
                 context.end(adminid);
             });
         }

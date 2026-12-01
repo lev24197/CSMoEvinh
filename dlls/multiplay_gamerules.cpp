@@ -59,14 +59,14 @@ void SV_Start_VoteMaps();
 void SV_Update_Tips_f()
 {
 	char szText[128];
-	sprintf(szText, "^2服务器即将关闭更新，请在^3 5~10 ^2秒后重新进入!!");
+	sprintf(szText, "^2Máy chủ sắp tắt để cập nhật, vui lòng vào lại sau^3 5~10 ^2giây!!");
 	MESSAGE_BEGIN(MSG_BROADCAST, gmsgSayText);
 	WRITE_BYTE(0);
 	WRITE_STRING(szText);
 	MESSAGE_END();
 
 	char szHudText[128];
-	sprintf(szHudText, "服务器即将关闭更新，请在 5~10 秒后重新进入!!");
+	sprintf(szHudText, "Máy chủ sắp tắt để cập nhật, vui lòng vào lại sau 5~10 giây!!");
 	hudtextparms_t textParms;
 	textParms.x = -1.0f;
 	textParms.y = 0.35f;
@@ -5735,7 +5735,7 @@ void CHalfLifeMultiplay::LoadRandomMaps()
 
 void ShowMenu_VoteExtend(CBasePlayer* player)
 {
-	PlayerMenu* pMenu = g_MenuMgr.menu_create("是该选择了", [&](CBasePlayer* pPlayer, PlayerMenu* pCurMenu, int iItem) {
+	PlayerMenu* pMenu = g_MenuMgr.menu_create("Hãy lựa chọn", [&](CBasePlayer* pPlayer, PlayerMenu* pCurMenu, int iItem) {
 		if (iItem == MENU_EXIT || iItem == MENU_TIMEOUT) {
 			return;
 		}
@@ -5746,9 +5746,9 @@ void ShowMenu_VoteExtend(CBasePlayer* player)
 
 		char szText[128];
 		if(iItem == 5)
-			Q_sprintf(szText, "%s 选择了^1换图^7 (^2%d票^7)", STRING(pPlayer->pev->netname), ++g_pGameRules->m_iVoteOptionCount[0]);
+			Q_snprintf(szText, sizeof(szText), "%s đã chọn ^1Đổi bản đồ^7 (^2%d phiếu^7)", STRING(pPlayer->pev->netname), ++g_pGameRules->m_iVoteOptionCount[0]);
 		else
-			Q_sprintf(szText, "%s 选择了^1延长^7 (^2%d票^7)", STRING(pPlayer->pev->netname), ++g_pGameRules->m_iVoteOptionCount[1]);
+			Q_snprintf(szText, sizeof(szText), "%s đã chọn ^1Gia hạn^7 (^2%d phiếu^7)", STRING(pPlayer->pev->netname), ++g_pGameRules->m_iVoteOptionCount[1]);
 		int iClientIndex = pPlayer->entindex();
 		MESSAGE_BEGIN(MSG_BROADCAST, gmsgSayText);
 		WRITE_BYTE(iClientIndex);
@@ -5759,21 +5759,21 @@ void ShowMenu_VoteExtend(CBasePlayer* player)
 	for(int i = 0; i < 5; ++i)
 		pMenu->AddBlank();
 
-	pMenu->AddItem("投票更换地图");
+	pMenu->AddItem("Bỏ phiếu đổi bản đồ");
 	if (!Q_strcmp(gamemode.string, "zbs"))
-	pMenu->AddItem("重新开始游戏");
+	pMenu->AddItem("Bắt đầu lại trò chơi");
 	else if(g_pGameRules->m_iMaxRounds != 0)
-		pMenu->AddItem("延长地图回合");
+		pMenu->AddItem("Gia hạn số vòng");
 	else if(g_pGameRules->m_iMaxRoundsWon != 0)
-		pMenu->AddItem("延长地图胜利");
+		pMenu->AddItem("Gia hạn số ván thắng");
 	else
-		pMenu->AddItem("延长地图时间");
+		pMenu->AddItem("Gia hạn thời gian bản đồ");
 	pMenu->Display(player, 0, votemap_tally_delay_time.value * 1s);
 }
 
 void ShowMenu_VoteMap(CBasePlayer* player)
 {
-	PlayerMenu* pMenu = g_MenuMgr.menu_create("请选择下一张地图", [&](CBasePlayer* pPlayer, PlayerMenu* pCurMenu, int iItem) {
+	PlayerMenu* pMenu = g_MenuMgr.menu_create("Hãy chọn bản đồ tiếp theo", [&](CBasePlayer* pPlayer, PlayerMenu* pCurMenu, int iItem) {
 		if (iItem == MENU_EXIT || iItem == MENU_TIMEOUT) {
 			return;
 		}
@@ -5788,7 +5788,7 @@ void ShowMenu_VoteMap(CBasePlayer* player)
 		}
 
 		char szText[128];
-		Q_snprintf(szText, ARRAYSIZE(szText), "%s 选择了^1%s^7 (^2%d票^7)", STRING(pPlayer->pev->netname), g_pGameRules->m_vecVoteMaps[iItem].first.c_str(), ++g_pGameRules->m_vecVoteMaps[iItem].second);
+		Q_snprintf(szText, ARRAYSIZE(szText), "%s đã chọn ^1%s^7 (^2%d phiếu^7)", STRING(pPlayer->pev->netname), g_pGameRules->m_vecVoteMaps[iItem].first.c_str(), ++g_pGameRules->m_vecVoteMaps[iItem].second);
 		int iClientIndex = pPlayer->entindex();
 		MESSAGE_BEGIN(MSG_BROADCAST, gmsgSayText);
 		WRITE_BYTE(iClientIndex);
@@ -5840,14 +5840,14 @@ void CHalfLifeMultiplay::VotePlayerThink(CBasePlayer* KickPlayer)
 						if (flPercent > voteplayer_kick_percent.value)
 						{
 							char szText[128];
-							Q_sprintf(szText, "%.2f%% 的玩家同意从服务器踢出 %s。", flPercent * 100, STRING(KickPlayer->pev->netname));
+							Q_snprintf(szText, sizeof(szText), "%.2f%% người chơi đồng ý đuổi %s khỏi máy chủ.", flPercent * 100, STRING(KickPlayer->pev->netname));
 							UTIL_SayTextAll(szText);
 							KickOutPlayer(KickPlayer);
 						}
 						else
 						{
 							char szText[128];
-							Q_sprintf(szText, "同意踢出 %s 的玩家人数不足，至少需要 %.2f%% 的玩家同意。", STRING(KickPlayer->pev->netname), voteplayer_kick_percent.value * 100);
+							Q_snprintf(szText, sizeof(szText), "Không đủ phiếu đuổi %s, cần tối thiểu %.2f%% người chơi đồng ý.", STRING(KickPlayer->pev->netname), voteplayer_kick_percent.value * 100);
 							UTIL_SayTextAll(szText);
 						}
 						m_iVoteTimeLimit = 0;
@@ -5887,7 +5887,7 @@ void CHalfLifeMultiplay::VoteMapThink()
 
 			char szText[128];
 			int iCountDown = static_cast<int>(m_flVoteNextThink.time_since_epoch() / 1s - gpGlobals->time.time_since_epoch() / 1s);
-			sprintf(szText, "%d 秒后开始投票换图！", iCountDown);
+			snprintf(szText, sizeof(szText), "Bắt đầu bỏ phiếu đổi bản đồ sau %d giây!", iCountDown);
 			UTIL_HudMessageAll(textParms, szText);
 		}
 		return;
@@ -5965,7 +5965,7 @@ void CHalfLifeMultiplay::VoteMapThink()
 			{
 				m_iVoteMapStatus = 4;
 				m_flVoteNextThink = gpGlobals->time + 3s;
-				sprintf(szText, "投票结束！地图将更换为：^2%s", m_vecVoteMaps.front().first.c_str());
+				snprintf(szText, sizeof(szText), "Bỏ phiếu kết thúc! Bản đồ sẽ chuyển sang: ^2%s", m_vecVoteMaps.front().first.c_str());
 				ALERT(at_console, "Voting Over. Nextmap will be %s\n",
 					m_vecVoteMaps.front().first.c_str());
 			}
@@ -5975,7 +5975,7 @@ void CHalfLifeMultiplay::VoteMapThink()
 				auto delay = (m_bFreezePeriod ? TimeRemaining() + m_iRoundTime : TimeRemaining()) + 2s;
 				g_flResetTime = gpGlobals->time + delay;
 
-				sprintf(szText, "投票结束！回合结束后将更换为：^2%s", m_vecVoteMaps.front().first.c_str());
+				snprintf(szText, sizeof(szText), "Bỏ phiếu kết thúc! Sau vòng này sẽ đổi sang: ^2%s", m_vecVoteMaps.front().first.c_str());
 				ALERT(at_console, "Voting Over. Nextmap will be %s after %.2f secs\n",
 					m_vecVoteMaps.front().first.c_str(), delay.count());
 			}
@@ -5986,7 +5986,7 @@ void CHalfLifeMultiplay::VoteMapThink()
 		}
 		else {
 			if (m_iVoteOptionCount[0] > m_iVoteOptionCount[1]) {
-				UTIL_SayTextAll("投票结束！开始投票更换地图");
+				UTIL_SayTextAll("Bỏ phiếu kết thúc! Bắt đầu chọn bản đồ mới");
 				g_pGameRules->m_iVoteMapStatus = 6;
 				g_pGameRules->m_flVoteNextThink = gpGlobals->time + votemap_tally_delay_time.value * 1s;
 
@@ -6016,24 +6016,24 @@ void CHalfLifeMultiplay::VoteMapThink()
 				if (!Q_strcmp(gamemode.string, "zbs"))
 				{
 					SERVER_COMMAND("sv_restart 1\n");
-					UTIL_SayTextAll("投票结束！游戏重新开始");
+					UTIL_SayTextAll("Bỏ phiếu kết thúc! Bắt đầu lại trò chơi");
 				}
 				else if (g_pGameRules->m_iMaxRounds != 0)
 				{
 					g_pGameRules->m_iMaxRounds += 2;
 					CVAR_SET_FLOAT("mp_maxrounds", g_pGameRules->m_iMaxRounds);
-					UTIL_SayTextAll("投票结束！延长^2 2 回合");
+					UTIL_SayTextAll("Bỏ phiếu kết thúc! Gia hạn thêm ^2 2 vòng");
 				}
 				else if (g_pGameRules->m_iMaxRoundsWon != 0)
 				{
 					g_pGameRules->m_iMaxRoundsWon += 2;
 					CVAR_SET_FLOAT("mp_winlimit", g_pGameRules->m_iMaxRoundsWon);
-					UTIL_SayTextAll("投票结束！延长^2 2 胜利");
+					UTIL_SayTextAll("Bỏ phiếu kết thúc! Gia hạn thêm ^2 2 ván thắng");
 				}
 				else
 				{
 					g_flResetTime = gpGlobals->time + 15min;
-					UTIL_SayTextAll("投票结束！延长^2 15 分钟");
+					UTIL_SayTextAll("Bỏ phiếu kết thúc! Gia hạn thêm ^2 15 phút");
 				}
 			}
 		}
@@ -6062,7 +6062,7 @@ void CHalfLifeMultiplay::VoteMapThink()
 				return b.second < a.second;
 			});
 		char szText[128];
-		sprintf(szText, "投票结束！回合结束后将更换为：^2%s", m_vecVoteMaps.front().first.c_str());
+		snprintf(szText, sizeof(szText), "Bỏ phiếu kết thúc! Sau vòng này sẽ đổi sang: ^2%s", m_vecVoteMaps.front().first.c_str());
 		MESSAGE_BEGIN(MSG_BROADCAST, gmsgSayText);
 		WRITE_BYTE(0);
 		WRITE_STRING(szText);
@@ -6092,10 +6092,10 @@ void SV_Start_VotePlayer()
 	g_pGameRules->m_bIsVoting = 1;
 }
 
-const char* g_szVotingReasons_List[] = { "堵路","使用 BUG / 作弊程序", "卖队友", "脏话", "其他理由" };
+const char* g_szVotingReasons_List[] = { "Chặn đường", "Sử dụng BUG / Hack", "Phá đồng đội", "Chửi bới", "Lý do khác" };
 void ShowMenu_VoteKick_Main(CBasePlayer* player)
 {
-	PlayerMenu* pMenu = g_MenuMgr.menu_create("投票提出 - 选择理由", [&](CBasePlayer* pPlayer, PlayerMenu* pCurMenu, int iItem) {
+	PlayerMenu* pMenu = g_MenuMgr.menu_create("Bỏ phiếu đuổi người chơi - Chọn lý do", [&](CBasePlayer* pPlayer, PlayerMenu* pCurMenu, int iItem) {
 		if (iItem == MENU_EXIT || iItem == MENU_TIMEOUT)
 		{
 			return;
@@ -6111,16 +6111,16 @@ void ShowMenu_VoteKick_Main(CBasePlayer* player)
 	for (int i = 0; i < 5; ++i)
 		pMenu->AddBlank();
 
-	for (size_t i = 0; i < sizeof(g_szVotingReasons_List); i++)
+	for (size_t i = 0; i < ARRAYSIZE(g_szVotingReasons_List); i++)
 	{
-		pMenu->AddItem(NumAsString(i));
+		pMenu->AddItem(g_szVotingReasons_List[i]);
 	}
 	pMenu->Display(player, 0, 1s);
 }
 void ShowMenu_VoteKick_Reason(CBasePlayer* player)
 {
 
-	PlayerMenu* pMenu = g_MenuMgr.menu_create("投票提出 - 选择理由", [&](CBasePlayer* pPlayer, PlayerMenu* pCurMenu, int iItem) {
+	PlayerMenu* pMenu = g_MenuMgr.menu_create("Bỏ phiếu đuổi người chơi - Chọn lý do", [&](CBasePlayer* pPlayer, PlayerMenu* pCurMenu, int iItem) {
 		if (iItem == MENU_EXIT || iItem == MENU_TIMEOUT)
 		{
 			return;

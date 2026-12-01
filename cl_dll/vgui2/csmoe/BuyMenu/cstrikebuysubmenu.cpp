@@ -116,11 +116,13 @@ void CCSBuySubMenu::OnCommand(const char *command)
 {
 	if (!strncmp(command, "VGUI_BuyMenu_Show", 17))
 	{
-        MoEWeaponBuyType iType;
-		if (command[17] == '\0')
-			iType = BUY_NONE;
-		else
-			sscanf(command + 17, "%d", &iType); //"Pistol 1"
+		MoEWeaponBuyType iType = BUY_NONE;
+		if (command[17] != '\0')
+		{
+			int rawType = -1;
+			if (sscanf(command + 17, "%d", &rawType) == 1)
+				iType = static_cast<MoEWeaponBuyType>(rawType);
+		}
 
 		SetupItems(iType);
 		
@@ -129,27 +131,31 @@ void CCSBuySubMenu::OnCommand(const char *command)
 	}
 	else if (!strncmp(command, "VGUI_BuyMenu_SetTeam", 20))
 	{
-		TeamName team;
-		if (command[20] == '\0')
-			team = UNASSIGNED;
-		else
-			sscanf(command + 20, "%d", &team); //"Pistol 1"
+		TeamName team = UNASSIGNED;
+		if (command[20] != '\0')
+		{
+			int rawTeam = 0;
+			if (sscanf(command + 20, "%d", &rawTeam) == 1)
+				team = static_cast<TeamName>(rawTeam);
+		}
 
 		SetTeam(team);
 
 		GotoNextSubPanel();
 		return;
 	}
-	else if (!strncmp(command, "fav", 3) && command[4] == '\0')
+	else if (!strncmp(command, "fav", 3) && command[3] != '\0' && command[4] == '\0')
 	{
 		int n = command[3] - '0';
-		OnSelectFavoriteWeapons(n);
+		if (n >= 0 && n < 5)
+			OnSelectFavoriteWeapons(n);
 		return;
 	}
-	else if (!strncmp(command, "favSav", 6) && command[7] == '\0')
+	else if (!strncmp(command, "favSav", 6) && command[6] != '\0' && command[7] == '\0')
 	{
 		int n = command[6] - '0';
-		OnSaveFavoriteWeapons(n);
+		if (n >= 0 && n < 5)
+			OnSaveFavoriteWeapons(n);
 		return;
 	}
 	else if (!strncmp(command, "VGUI_BuyMenu_BuyWeapon ", 23))
@@ -197,7 +203,8 @@ void CCSBuySubMenu::OnCommand(const char *command)
 	}
 	else if (!Q_strcmp(command, "prevpage"))
 	{
-		SetupPage(m_iCurrentPage - 1);
+		if (m_iCurrentPage > 0)
+			SetupPage(m_iCurrentPage - 1);
 		return;
 	}
 	else if (!Q_strcmp(command, "nextpage"))
@@ -270,7 +277,7 @@ void CCSBuySubMenu::SetupItems(MoEWeaponBuyType type)
 	{
 		static const char szTitles[10][32] = { "#Cstrike_Pistols", "#Cstrike_Shotguns", "#Cstrike_SubMachineGuns", "#Cstrike_Rifles",
 			"#Cstrike_MachineGuns", "#Cstrike_Prim_Ammo", "#Cstrike_Sec_Ammo", "#Cstrike_Equipment",
-			"&9 近身武器", "#Cstrike_Cancel" };
+			"&9 Cận chiến", "#Cstrike_Cancel" };
 		static const char szCommands[10][32] = { "VGUI_BuyMenu_Show 0", "VGUI_BuyMenu_Show 1", "VGUI_BuyMenu_Show 2", "VGUI_BuyMenu_Show 3",
 			"VGUI_BuyMenu_Show 4", "primammo", "secammo", "VGUI_BuyMenu_Show 5",
 			"VGUI_BuyMenu_Show 6", "vguicancel" };
@@ -339,16 +346,15 @@ void CCSBuySubMenu::SetupItems(MoEWeaponBuyType type)
 
 void CCSBuySubMenu::SetupPage(size_t iPage)
 {
-	int totalpages = (m_BuyItemList.size() - 1) / 9 + 1;
-	if (iPage <= 0) iPage = 0;
-	else if (iPage >= totalpages)
+	size_t totalpages = m_BuyItemList.empty() ? 1 : (m_BuyItemList.size() - 1) / 9 + 1;
+	if (iPage >= totalpages)
 		iPage = totalpages - 1;
 
 	m_iCurrentPage = iPage;
 	
 	// page buttons
-	m_pPrevBtn->SetVisible(iPage != 0);
-	m_pNextBtn->SetVisible(m_iCurrentPage != totalpages - 1);
+	m_pPrevBtn->SetVisible(iPage > 0);
+	m_pNextBtn->SetVisible(m_iCurrentPage + 1 < totalpages);
 	
 	for (int i = 0; i < 9; ++i)
 	{
@@ -454,43 +460,51 @@ void CCSBuySubMenu::ReadFavoriteSets()
         int len = vgui2::filesystem()->Size(fh);
         if (len > 0)
         {
-            char *buf = (char *)_alloca(len + 1);
-            vgui2::filesystem()->Read(buf, len, fh);
-            buf[len] = 0;
-            j.parse(buf, buf + len);
+            std::string buf(static_cast<size_t>(len), '\0');
+            vgui2::filesystem()->Read(buf.data(), len, fh);
+            try {
+                j = nlohmann::json::parse(buf);
+            } catch (const std::exception &e) {
+                gEngfuncs.Con_DPrintf("moe_buy parse error: %s\n", e.what());
+            }
         }
 
         vgui2::filesystem()->Close(fh);
     }
 
     try {
-        m_SelectedItems = {
-                j["Primary"] ,
-                j["Secondary"] ,
-                j["Knife"],
-                j["Grenade"],
-                0,0,0,0, ArmorType::ARMOR_HELMET
-        };
+        const auto &sel = j.contains("QuickBuy0") ? j["QuickBuy0"] : j;
+        if (sel.is_object())
+        {
+            m_SelectedItems = {
+                    sel.value("Primary", std::string()),
+                    sel.value("Secondary", std::string()),
+                    sel.value("Knife", std::string()),
+                    sel.value("Grenade", std::string()),
+                    0,0,0,0, ArmorType::ARMOR_HELMET
+            };
+        }
 
         for(int i = 1; i <= 5; ++i)
         {
-            std::string app = "QuickBuy";
-            app += std::to_string(i);
+            std::string app = "QuickBuy" + std::to_string(i);
+            if (!j.contains(app) || !j[app].is_object())
+                continue;
 
-            auto &keyvalue = j[app];
+            const auto &keyvalue = j[app];
 
             m_FavoriteItems[i - 1] = {
-                    keyvalue["Primary"] ,
-                    keyvalue["Secondary"] ,
-                    keyvalue["Knife"],
-                    keyvalue["Grenade"],
+                    keyvalue.value("Primary", std::string()),
+                    keyvalue.value("Secondary", std::string()),
+                    keyvalue.value("Knife", std::string()),
+                    keyvalue.value("Grenade", std::string()),
                     0,0,0,0, ArmorType::ARMOR_HELMET
             };
         }
     } catch(const std::exception &e)
     {
         // ignore json error
-        gEngfuncs.Con_DPrintf("moe_buy error: %s", e.what());
+        gEngfuncs.Con_DPrintf("moe_buy error: %s\n", e.what());
     }
 	UpdateFavoriteSetsControls(); // update images
 }
@@ -502,14 +516,13 @@ void CCSBuySubMenu::SaveFavoriteSets()
         nlohmann::json j;
         for (int i = 1; i <= 5; ++i)
         {
-            std::string app = "QuickBuy";
-            app += std::to_string(i);
+            std::string app = "QuickBuy" + std::to_string(i);
 
             auto &keyvalue = j[app];
-            keyvalue["Primary"] = m_FavoriteItems[i].Primary;
-            keyvalue["Secondary"] = m_FavoriteItems[i].Secondary;
-            keyvalue["Knife"] = m_FavoriteItems[i].Melee;
-            keyvalue["Grenade"] = m_FavoriteItems[i].HEGrenade;
+            keyvalue["Primary"] = m_FavoriteItems[i - 1].Primary;
+            keyvalue["Secondary"] = m_FavoriteItems[i - 1].Secondary;
+            keyvalue["Knife"] = m_FavoriteItems[i - 1].Melee;
+            keyvalue["Grenade"] = m_FavoriteItems[i - 1].HEGrenade;
         }
 
         auto &keyvalue = j[std::string("QuickBuy0")];
@@ -522,7 +535,7 @@ void CCSBuySubMenu::SaveFavoriteSets()
     } catch(const std::exception &e)
     {
         // ignore json error
-        gEngfuncs.Con_DPrintf("moe_buy error: %s", e.what());
+        gEngfuncs.Con_DPrintf("moe_buy error: %s\n", e.what());
     }
 
     FileHandle_t fh = vgui2::filesystem()->Open("moe_buy.json", "wb", "CONFIG");
@@ -553,7 +566,7 @@ void CCSBuySubMenu::UpdateFavoriteSetsControls()
 	fgrenBG->SetImage(m_SelectedItems.nFlashBang ? "gfx/vgui/basket/flash" : "");
 	sgrenBG->SetImage(m_SelectedItems.nSmokeGrenade ? "gfx/vgui/basket/sgren" : "");
 	dfBG->SetImage(m_SelectedItems.bDefuser ? "gfx/vgui/basket/defuser" : "");
-	nvBG->SetImage(m_SelectedItems.bDefuser ? "gfx/vgui/basket/nvgs" : "");
+	nvBG->SetImage(m_SelectedItems.bNightVision ? "gfx/vgui/basket/nvgs" : "");
 
 	switch (m_SelectedItems.iKelmet)
 	{
@@ -796,9 +809,9 @@ void CCSBuySubMenu_DefaultMode::SetupPage(size_t iPage)
 
 void CCSBuySubMenu_DefaultMode::OnSelectWeapon(const char *weapon)
 {
-	char szBuffer[64];
+	char szBuffer[128];
 
-	sprintf(szBuffer, "moe_buy %s", weapon);
+	snprintf(szBuffer, sizeof(szBuffer), "moe_buy %s", weapon);
 	gEngfuncs.pfnClientCmd(szBuffer);
 	OnCommand("vguicancel");
 }

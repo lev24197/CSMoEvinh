@@ -43,8 +43,8 @@ namespace ui {
     void MsgBox_OnGui()
     {
         if (std::exchange(s_next_open, false))
-            ImGui::OpenPopup("柑橘 CSMoE 提示");
-        if (ImGui::BeginPopupModal("柑橘 CSMoE 提示", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+            ImGui::OpenPopup("Thông Báo CSMoE");
+        if (ImGui::BeginPopupModal("Thông Báo CSMoE", NULL, ImGuiWindowFlags_AlwaysAutoResize))
         {
             ImGui::Text("%s\n\n", s_msg.c_str());
             ImGui::Separator();
@@ -52,10 +52,10 @@ namespace ui {
             {
                 if (s_command)
                 {
-                    if (ImGui::Button("确认", ImGuiUtils::GetScaledSize(ImVec2(120, 0)))) { s_command(); }
+                    if (ImGui::Button("Xác nhận", ImGuiUtils::GetScaledSize(ImVec2(120, 0)))) { s_command(); }
                     ImGui::SetItemDefaultFocus();
                     ImGui::SameLine();
-                    if (ImGui::Button("取消", ImGuiUtils::GetScaledSize(ImVec2(120, 0)))) { ImGui::CloseCurrentPopup(); }
+                    if (ImGui::Button("Hủy", ImGuiUtils::GetScaledSize(ImVec2(120, 0)))) { ImGui::CloseCurrentPopup(); }
 
                     if (ImGui::IsKeyPressed(ImGuiKey_Enter)) { s_command(); }
                     else if (ImGui::IsKeyPressed(ImGuiKey_Escape)) { ImGui::CloseCurrentPopup(); }
@@ -63,7 +63,7 @@ namespace ui {
                 else
                 {
                     ImGui::SetItemDefaultFocus();
-                    if (ImGui::Button("确认", ImGuiUtils::GetScaledSize(ImVec2(120, 0)))) { ImGui::CloseCurrentPopup(); }
+                    if (ImGui::Button("Xác nhận", ImGuiUtils::GetScaledSize(ImVec2(120, 0)))) { ImGui::CloseCurrentPopup(); }
                     if (ImGui::IsKeyPressed(ImGuiKey_Escape) || ImGui::IsKeyPressed(ImGuiKey_Enter)) { ImGui::CloseCurrentPopup(); }
                 }
             }

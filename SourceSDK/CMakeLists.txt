@@ -38,15 +38,15 @@ add_library(tier0 STATIC
         ${HL2SDK_PATH}/tier0/vprof.cpp
 )
 if( WIN32 )
-    target_sources(tier0 PUBLIC ${HL2SDK_PATH}/tier0/platform.cpp)
-    target_sources(tier0 PUBLIC ${HL2SDK_PATH}/tier0/vcrmode.cpp)
-    target_sources(tier0 PUBLIC ${HL2SDK_PATH}/tier0/pme_posix.cpp)
-    #target_sources(tier0 PUBLIC ${HL2SDK_PATH}/tier0/etwprof.cpp)
+    target_sources(tier0 PRIVATE ${HL2SDK_PATH}/tier0/platform.cpp)
+    target_sources(tier0 PRIVATE ${HL2SDK_PATH}/tier0/vcrmode.cpp)
+    target_sources(tier0 PRIVATE ${HL2SDK_PATH}/tier0/pme_posix.cpp)
+    #target_sources(tier0 PRIVATE ${HL2SDK_PATH}/tier0/etwprof.cpp)
 elseif( POSIX )
-    target_sources(tier0 PUBLIC ${HL2SDK_PATH}/tier0/cpu_posix.cpp)
-    target_sources(tier0 PUBLIC ${HL2SDK_PATH}/tier0/platform_posix.cpp)
-    target_sources(tier0 PUBLIC ${HL2SDK_PATH}/tier0/pme_posix.cpp)
-    target_sources(tier0 PUBLIC ${HL2SDK_PATH}/tier0/vcrmode_posix.cpp)
+    target_sources(tier0 PRIVATE ${HL2SDK_PATH}/tier0/cpu_posix.cpp)
+    target_sources(tier0 PRIVATE ${HL2SDK_PATH}/tier0/platform_posix.cpp)
+    target_sources(tier0 PRIVATE ${HL2SDK_PATH}/tier0/pme_posix.cpp)
+    target_sources(tier0 PRIVATE ${HL2SDK_PATH}/tier0/vcrmode_posix.cpp)
 endif()
 
 target_include_directories(tier0 PUBLIC

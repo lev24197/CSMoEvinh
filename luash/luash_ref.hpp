@@ -2,6 +2,7 @@
 
 #include <lua.hpp>
 #include <nameof.hpp>
+#include <cstring>
 #include <typeindex>
 #include <tuple>
 #include <unordered_map>

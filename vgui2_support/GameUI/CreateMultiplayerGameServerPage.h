@@ -26,7 +26,7 @@ static const char* g_szGameModeCode[MAX_GAMEMODES] = {
 	"none", "dm", "tdm", "zb1", "zb3", "zb3f2p", "zbs", "zb3zp", "zbz", "zsh"
 };
 static const wchar_t* g_szGameModeNames[MAX_GAMEMODES] = {
-	L"竞技模式", L"个人竞技模式", L"团队竞技模式", L"生化模式(感染)", L"生化模式(英雄)", L"生化模式(英雄)-炮房", L"大灾变", L"生化模式(ZombiePlague)", L"生化Z" ,L"昼夜求生"
+	L"Cổ Điển", L"Đấu Đơn (DM)", L"Đấu Đội (TDM)", L"Zombie: Lây Nhiễm", L"Zombie: Anh Hùng", L"Zombie: Anh Hùng (Hỏa Lực)", L"Kịch Bản Zombie (ZBS)", L"Zombie Plague", L"Zombie Z", L"Sinh Tồn Ngày & Đêm"
 };
 #else
 #define MAX_GAMEMODES 8
@@ -34,7 +34,7 @@ static const char* g_szGameModeCode[MAX_GAMEMODES] = {
 	"none", "dm", "tdm", "zb1", "zb3", "zb3f2p", "zbs", "zb3zp"
 }; 
 static const wchar_t* g_szGameModeNames[MAX_GAMEMODES] = {
-	L"竞技模式", L"个人竞技模式", L"团队竞技模式", L"生化模式(感染)", L"生化模式(英雄)", L"生化模式(英雄)-炮房", L"大灾变", L"生化模式(ZombiePlague)"
+	L"Cổ Điển", L"Đấu Đơn (DM)", L"Đấu Đội (TDM)", L"Zombie: Lây Nhiễm", L"Zombie: Anh Hùng", L"Zombie: Anh Hùng (Hỏa Lực)", L"Kịch Bản Zombie (ZBS)", L"Zombie Plague"
 };
 #endif
 //-----------------------------------------------------------------------------

@@ -52,7 +52,30 @@ COptionsSubMoeSettings::COptionsSubMoeSettings(vgui2::Panel *parent) : PropertyP
 		"#CSMoE_AutoAim",
 		"in_autoaim");
 
+	m_pAfkAutoMove = new CCvarToggleCheckButton(
+		this,
+		"AfkAutoMoveCheckButton",
+		"#CSMoE_AfkAutoMove",
+		"mp_afk_automove");
+
 	LoadControlSettings("Resource/optionssubmoesettings.res");
+
+	if (m_pAfkAutoMove)
+	{
+		int w = 0, h = 0;
+		m_pAfkAutoMove->GetSize(w, h);
+		if (w <= 0 || h <= 0)
+		{
+			int x = 24, y = 260, aw = 220, ah = 24;
+			if (m_pAutoAim)
+			{
+				m_pAutoAim->GetPos(x, y);
+				m_pAutoAim->GetSize(aw, ah);
+				y += (ah > 0 ? ah : 24) + 6;
+			}
+			m_pAfkAutoMove->SetBounds(x, y, aw > 200 ? aw : 240, ah > 0 ? ah : 24);
+		}
+	}
 }
 
 void COptionsSubMoeSettings::InitFloatingDamageTypeList(CLabeledCommandComboBox* cb, bool read)
@@ -258,6 +281,8 @@ void COptionsSubMoeSettings::OnResetData()
 	m_pGammaSlider->Reset();
 	m_pQZSound->Reset();
 	m_pAutoAim->Reset();
+	if (m_pAfkAutoMove)
+		m_pAfkAutoMove->Reset();
 }
 
 void COptionsSubMoeSettings::OnApplyChanges()
@@ -288,6 +313,9 @@ void COptionsSubMoeSettings::OnApplyChanges()
 
 	if (m_pAutoAim)
 		m_pAutoAim->ApplyChanges();
+
+	if (m_pAfkAutoMove)
+		m_pAfkAutoMove->ApplyChanges();
 	
 }
 

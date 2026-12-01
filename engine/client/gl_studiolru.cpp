@@ -105,16 +105,30 @@ namespace xe {
     }
 
     void studiolru_vbo_cache::DrawElements() const {
-        pglEnableVertexAttribArrayARB(g_pstudioshader->attrib.vaPosition);
-        pglEnableVertexAttribArrayARB(g_pstudioshader->attrib.vaTexCoord);
-        pglEnableVertexAttribArrayARB(g_pstudioshader->attrib.vaNormal);
-        pglVertexAttribPointerARB(g_pstudioshader->attrib.vaPosition, 3 + 1, GL_FLOAT, GL_FALSE, sizeof(studio_vertex_attrib_item_t), (const GLvoid *)offsetof(studio_vertex_attrib_item_s, pos));
-        pglVertexAttribPointerARB(g_pstudioshader->attrib.vaTexCoord, 2, GL_FLOAT, GL_FALSE, sizeof(studio_vertex_attrib_item_t), (const GLvoid *)offsetof(studio_vertex_attrib_item_s, coord));
-        pglVertexAttribPointerARB(g_pstudioshader->attrib.vaNormal, 3, GL_FLOAT, GL_FALSE, sizeof(studio_vertex_attrib_item_t), (const GLvoid *)offsetof(studio_vertex_attrib_item_s, norm));
-        pglDrawRangeElements( GL_TRIANGLES, startVerts, numVerts, numElems, GL_UNSIGNED_SHORT, (const GLvoid *)(startElems * sizeof(unsigned short)) );
-        pglDisableVertexAttribArrayARB(g_pstudioshader->attrib.vaPosition);
-        pglDisableVertexAttribArrayARB(g_pstudioshader->attrib.vaTexCoord);
-        pglDisableVertexAttribArrayARB(g_pstudioshader->attrib.vaNormal);
+        if (!g_pstudioshader || !g_pstudioshader->program || numElems <= 0)
+            return;
+        if (g_pstudioshader->attrib.vaPosition >= 0)
+        {
+            pglEnableVertexAttribArrayARB(g_pstudioshader->attrib.vaPosition);
+            pglVertexAttribPointerARB(g_pstudioshader->attrib.vaPosition, 3 + 1, GL_FLOAT, GL_FALSE, sizeof(studio_vertex_attrib_item_t), (const GLvoid *)offsetof(studio_vertex_attrib_item_s, pos));
+        }
+        if (g_pstudioshader->attrib.vaTexCoord >= 0)
+        {
+            pglEnableVertexAttribArrayARB(g_pstudioshader->attrib.vaTexCoord);
+            pglVertexAttribPointerARB(g_pstudioshader->attrib.vaTexCoord, 2, GL_FLOAT, GL_FALSE, sizeof(studio_vertex_attrib_item_t), (const GLvoid *)offsetof(studio_vertex_attrib_item_s, coord));
+        }
+        if (g_pstudioshader->attrib.vaNormal >= 0)
+        {
+            pglEnableVertexAttribArrayARB(g_pstudioshader->attrib.vaNormal);
+            pglVertexAttribPointerARB(g_pstudioshader->attrib.vaNormal, 3, GL_FLOAT, GL_FALSE, sizeof(studio_vertex_attrib_item_t), (const GLvoid *)offsetof(studio_vertex_attrib_item_s, norm));
+        }
+        pglDrawElements( GL_TRIANGLES, numElems, GL_UNSIGNED_SHORT, (const GLvoid *)(startElems * sizeof(unsigned short)) );
+        if (g_pstudioshader->attrib.vaPosition >= 0)
+            pglDisableVertexAttribArrayARB(g_pstudioshader->attrib.vaPosition);
+        if (g_pstudioshader->attrib.vaTexCoord >= 0)
+            pglDisableVertexAttribArrayARB(g_pstudioshader->attrib.vaTexCoord);
+        if (g_pstudioshader->attrib.vaNormal >= 0)
+            pglDisableVertexAttribArrayARB(g_pstudioshader->attrib.vaNormal);
     }
 
     static lru_cache<studiolru_key_t, std::shared_ptr<studiolru_vbo_cache>> studiovbocache(512);
@@ -122,7 +136,7 @@ namespace xe {
 
     bool StudioLru_HasCachedData()
     {
-        return current_studiolru_vbo->HasCachedData();
+        return current_studiolru_vbo && current_studiolru_vbo->HasCachedData();
     }
 
     void StudioLru_BindVBO(const studiohdr_t *studiohdr, const mstudiomodel_t *submodel, int mesh, int flags)
@@ -131,7 +145,7 @@ namespace xe {
         current_studiolru_vbo = studiovbocache.get(key).value_or(nullptr);
         if (current_studiolru_vbo == nullptr)
         {
-            auto new_vbo = std::make_shared<studiolru_vbo_cache>(studiohdr->name);
+            auto new_vbo = std::make_shared<studiolru_vbo_cache>(studiohdr ? studiohdr->name : "unknown");
             studiovbocache.insert(key, new_vbo);
             current_studiolru_vbo = new_vbo;
         }
@@ -140,18 +154,21 @@ namespace xe {
 
     void StudioLru_UnbindVBO()
     {
-        current_studiolru_vbo->Unbind();
+        if (current_studiolru_vbo)
+            current_studiolru_vbo->Unbind();
         current_studiolru_vbo = nullptr;
     }
 
     void StudioLru_Submit(int startArrayElems, int numArrayElems, int startArrayVerts, int numArrayVerts)
     {
-        current_studiolru_vbo->Submit(startArrayElems, numArrayElems, startArrayVerts, numArrayVerts);
+        if (current_studiolru_vbo)
+            current_studiolru_vbo->Submit(startArrayElems, numArrayElems, startArrayVerts, numArrayVerts);
     }
 
     void StudioLru_DrawMesh()
     {
-        current_studiolru_vbo->DrawElements();
+        if (current_studiolru_vbo)
+            current_studiolru_vbo->DrawElements();
     }
 
     void StudioLru_Init()

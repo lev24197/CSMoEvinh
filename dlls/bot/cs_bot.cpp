@@ -909,7 +909,11 @@ CMoePlayer::CMoePlayer() {
 
 BOOL CMoePlayer::IsBot()
 {
-    return IsAlive() && gpGlobals->time - m_flLastCommandTime > 20s;
+    if (afk_automove.value <= 0.0f)
+        return FALSE;
+
+    float flDelay = afk_automove_time.value > 1.0f ? afk_automove_time.value : 20.0f;
+    return IsAlive() && gpGlobals->time - m_flLastCommandTime > duration_t(flDelay);
 }
 
 void CMoePlayer::ExecuteCommand()
@@ -935,12 +939,17 @@ void CMoePlayer::PauseAutoMove()
 
 void CMoePlayer::ApplyUC(usercmd_t *cmd)
 {
-    if(cmd->buttons || cmd->forwardmove > 0 || cmd->sidemove > 0 || cmd->upmove > 0)
+    if (afk_automove.value <= 0.0f)
     {
         return PauseAutoMove();
     }
 
-    if(!IsBot())
+    if (cmd->buttons || cmd->forwardmove != 0.0f || cmd->sidemove != 0.0f || cmd->upmove != 0.0f)
+    {
+        return PauseAutoMove();
+    }
+
+    if (!IsBot())
     {
         return;
     }

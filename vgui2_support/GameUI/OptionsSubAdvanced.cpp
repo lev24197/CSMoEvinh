@@ -16,6 +16,7 @@ CUtlVector<char *> g_vLanguageList;
 
 const char *g_LanguageList[] =
 {
+	"vietnamese",
 	"english",
 	"schinese",
 	"tchinese",

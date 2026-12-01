@@ -28,7 +28,9 @@
 #include <tier0/dbg.h>
 #include <vgui/ISurface.h>
 #include <utlbuffer.h>
-//#include <fontconfig/fontconfig.h>
+#if !defined(ANDROID) && !defined(OSX) && !defined(WIN32)
+#include <fontconfig/fontconfig.h>
+#endif
 #include <freetype/ftbitmap.h>
 
 #include "vgui_surfacelib/FontManager.h"
@@ -348,32 +350,31 @@ bool CLinuxFont::CreateFromMemory(const char *windowsFontName, const void *data,
 			ascender = m_face->size->metrics.ascender;
 			//$ descender = m_face->size->metrics.descender;
 
-			// While running with Spanish, the m_face->size->metrics.ascender is less
-			// than the bitmap_top for the character.  This makes GetCharRGBA() chop off
-			// the top of the O and the accent is skipped.  Complete hack here, but we
-			// check for the tallest character we know about (O') and bump up the ascender
-			// value if it is greater than what we've currently got.
-            uchar32 ch = 0xd3;
-			error = FT_Load_Char( m_face, ch, FT_LOAD_RENDER | FT_LOAD_COLOR | FT_LOAD_TARGET_NORMAL);
-			if ( !error )
+			// Check tall accented glyphs including Vietnamese double-diacritics (Ó, Ự, Ắ, Ể)
+			// so top diacritics are never clipped in VGUI2 labels/buttons.
+			static const uchar32 kTallAccentChars[] = { 0x00D3, 0x1EF0, 0x1EAE, 0x1EC2 };
+			bool bFoundTallAccent = false;
+			for ( uchar32 ch : kTallAccentChars )
 			{
 				int glyph_index = FT_Get_Char_Index( m_face, ch );
-				error = FT_Load_Glyph( m_face, glyph_index, FT_LOAD_RENDER | FT_LOAD_COLOR );
+				if ( glyph_index == 0 )
+					continue;
+				error = FT_Load_Glyph( m_face, glyph_index, FT_LOAD_RENDER | FT_LOAD_COLOR | FT_LOAD_TARGET_NORMAL );
 				if ( !error && m_face->glyph )
 				{
 					FT_GlyphSlot slot = m_face->glyph;
-					FT_Pos ascenderTop = INT_2FIXED6( slot->bitmap_top );
-
-					if( ascenderTop > ascender )
+					if ( slot->bitmap.rows && slot->bitmap.width )
 					{
-						ascender = ascenderTop;
-					}
-					else if ( !slot->bitmap.rows || !slot->bitmap.width )
-					{
-						// We didn't find an O' character in this font: use the full BBox.
-						ascender = FT_MulFix( m_face->bbox.yMax, m_face->size->metrics.y_scale );
+						bFoundTallAccent = true;
+						FT_Pos ascenderTop = INT_2FIXED6( slot->bitmap_top );
+						if ( ascenderTop > ascender )
+							ascender = ascenderTop;
 					}
 				}
+			}
+			if ( !bFoundTallAccent )
+			{
+				ascender = FT_MulFix( m_face->bbox.yMax, m_face->size->metrics.y_scale );
 			}
 		}
 
@@ -429,46 +430,30 @@ bool CLinuxFont::CreateFromMemory(const char *windowsFontName, const void *data,
 #ifdef ANDROID
 char *FindFontAndroid(bool bBold, int italic)
 {
-	const char *fontFileName, *fontFileNamePost = NULL;
-
-	fontFileName = "Roboto";
-
-	if( bBold )
-	{
-		if( italic )
-			fontFileNamePost = "BoldItalic";
-		else
-			fontFileNamePost = "Bold";
-	}
-	else if( italic )
-		fontFileNamePost = "Italic";
-	else
-		fontFileNamePost = "Regular";
-
 	static char dataFile[MAX_PATH];
+	const char *post = bBold ? (italic ? "BoldItalic" : "Bold") : (italic ? "Italic" : "Regular");
 
-	if( fontFileNamePost )
-		snprintf( dataFile, sizeof dataFile, "/system/fonts/%s-%s.ttf", fontFileName, fontFileNamePost );
-	else
-		snprintf( dataFile, sizeof dataFile, "/system/fonts/%s.ttf", fontFileName );
+	snprintf( dataFile, sizeof dataFile, "/system/fonts/Roboto-%s.ttf", post );
+	if ( access( dataFile, R_OK ) == 0 )
+		return dataFile;
 
-	if( access( dataFile, R_OK ) != 0 )
-	{
-		fontFileNamePost = NULL;
-		fontFileName = "DroidSans";
-		if( bBold )
-			fontFileNamePost = "Bold";
+	snprintf( dataFile, sizeof dataFile, "/system/fonts/NotoSans-%s.ttf", post );
+	if ( access( dataFile, R_OK ) == 0 )
+		return dataFile;
 
-		if( fontFileNamePost )
-			snprintf( dataFile, sizeof dataFile, "/system/fonts/%s-%s.ttf", fontFileName, fontFileNamePost );
-		else
-			snprintf( dataFile, sizeof dataFile, "/system/fonts/%s.ttf", fontFileName );
+	snprintf( dataFile, sizeof dataFile, "/system/fonts/Roboto-Regular.ttf" );
+	if ( access( dataFile, R_OK ) == 0 )
+		return dataFile;
 
-		if( access( dataFile, R_OK ) != 0 )
-			return NULL;
-	}
+	snprintf( dataFile, sizeof dataFile, "/system/fonts/NotoSans-Regular.ttf" );
+	if ( access( dataFile, R_OK ) == 0 )
+		return dataFile;
 
-	return dataFile;
+	snprintf( dataFile, sizeof dataFile, "/system/fonts/%s.ttf", bBold ? "DroidSans-Bold" : "DroidSans" );
+	if ( access( dataFile, R_OK ) == 0 )
+		return dataFile;
+
+	return NULL;
 }
 #endif
 

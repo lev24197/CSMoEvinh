@@ -44,8 +44,8 @@ private:
 	SharedTexture m_pTopBlue;
 	SharedTexture m_pTopRed;
 
-	char m_szVictoryTitle[64], m_wszGameTime[48];
-	char m_wszTitle[64], m_wszLabel[3][32];
+	char m_szVictoryTitle[96], m_wszGameTime[64];
+	char m_wszTitle[128], m_wszLabel[3][32];
 	char m_szScoreType[3][32];
 };
 }

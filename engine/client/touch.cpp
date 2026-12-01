@@ -879,7 +879,8 @@ void Touch_Init( void )
 	Touch_AddDefaultButton("joy", "touch/gfx/joy.tga", "_joy", 0.040000, 0.560000, 0.220000, 0.900000, color, 2, 1, 0);
 	Touch_AddDefaultButton("dpad", "touch/gfx/dpad.tga", "_dpad", 0.040000, 0.560000, 0.220000, 0.900000, color, 2, 1, TOUCH_FL_HIDE);
 
-	// Left side above joystick: Buy menu & Left-hand fire
+	// Left side above joystick: Buy menu, CSN:Z Armory & Left-hand fire
+	Touch_AddDefaultButton("csnz_buy", "touch/gfx/buy.tga", "moe_buymenu", 0.020000, 0.050000, 0.100000, 0.190000, color, 2, 1, 0);
 	Touch_AddDefaultButton("buy", "touch/gfx/buy.tga", "buy", 0.020000, 0.200000, 0.100000, 0.340000, color, 2, 1, 0);
 	Touch_AddDefaultButton("attack3", "touch/gfx/attack.tga", "+attack", 0.040000, 0.360000, 0.130000, 0.520000, color, 2, 1, 0);
 
@@ -904,6 +905,7 @@ void Touch_Init( void )
 	Touch_AddDefaultButton("console", "touch/gfx/cmdmenu.tga", "toggleconsole", 0.260000, 0.010000, 0.320000, 0.120000, color, 2, 1, 0);
 	Touch_AddDefaultButton("say", "touch/gfx/chat_all.tga", "touch_show say;touch_show say2;messagemode", 0.330000, 0.010000, 0.390000, 0.120000, color, 2, 1, 0);
 	Touch_AddDefaultButton("radio", "touch/gfx/radio.tga", "showvguimenu 38", 0.400000, 0.010000, 0.460000, 0.120000, color, 2, 1, 0);
+	Touch_AddDefaultButton("afk_bot", "touch/gfx/walk.tga", "toggle_afk_automove", 0.540000, 0.010000, 0.600000, 0.120000, color, 2, 1, 0);
 	Touch_AddDefaultButton("spraypaint", "touch/gfx/spraypaint.tga", "impulse 201", 0.620000, 0.010000, 0.680000, 0.120000, color, 2, 1, 0);
 	Touch_AddDefaultButton("flight", "touch/gfx/flaghtlight.tga", "impulse 100", 0.690000, 0.010000, 0.750000, 0.120000, color, 2, 1, 0);
 	Touch_AddDefaultButton("main_menu", "touch_default/menu.tga", "escape", 0.760000, 0.010000, 0.820000, 0.120000, color, 2, 1, 0);

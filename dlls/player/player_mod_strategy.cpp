@@ -553,16 +553,11 @@ bool CPlayerModStrategy_Zombie::CanPlayerBuy(bool display)
 	if (m_pPlayer->m_iBuff & BUFF_LASTHERO)
 		return false;
 
-	//return !m_pPlayer->m_bIsZombie;
-	// random weapon now, DONT BUY!!!
 #if XASH_DEDICATED
-	if(randomwpn.value)
+	if (randomwpn.value)
 		return false;
-	else
-		return !m_pPlayer->m_bIsZombie;
-#else
-	return false;
 #endif
+	return !m_pPlayer->m_bIsZombie;
 }
 
 bool IBasePlayerModStrategy::GiveGunAmmo(CBasePlayer* player, CBasePlayerItem* weapon)

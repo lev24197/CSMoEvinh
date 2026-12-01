@@ -48,26 +48,26 @@ struct
 			}
 		}
 
-		SetCommonText("已断开连接.");
+		SetCommonText("Đã ngắt kết nối.");
 
 		m_iState = STATE_NONE;
 	}
 	void HandlePrecache(void)
 	{
-		SetCommonText("正在缓存资源...");
+		SetCommonText("Đang tải tài nguyên vào bộ nhớ đệm...");
 		m_iState = STATE_CONNECTING;
 	}
 	void HandleStufftext(float flProgress, const char* pszText)
 	{
 		if(!strncmp(pszText, "Getting ", 8))
-			pszText = "正在读取服务器信息...";
+			pszText = "Đang đọc thông tin máy chủ...";
 		SetCommonText(pszText);
 		commonProgress = flProgress;
 		m_iState = STATE_CONNECTING;
 	}
 	void HandleDownload(const char* pszFileName, const char* pszServerName, int iCurrent, int iTotal, const char* comment)
 	{
-		snprintf(sDownloadString, sizeof(sDownloadString) - 1, "正在下载资源 %s", pszFileName);
+		snprintf(sDownloadString, sizeof(sDownloadString) - 1, "Đang tải tài nguyên %s", pszFileName);
 		snprintf(sCommonString, sizeof(sCommonString) - 1, "%d / %d %s", iCurrent + 1, iTotal, comment);
 		m_iState = STATE_DOWNLOAD;
 		commonProgress = (float)iCurrent / iTotal + 0.01f / iTotal * scr_download->value;
@@ -81,11 +81,11 @@ struct
 	{
 		if (m_iSource == SOURCE_CREATEGAME)
 		{
-			strcpy(sTitleString, "正在开始游戏...");
+			strcpy(sTitleString, "Đang bắt đầu trò chơi...");
 		}
 		else
 		{
-			snprintf(sTitleString, sizeof(sTitleString) - 1, "正在连接到服务器...");
+			snprintf(sTitleString, sizeof(sTitleString) - 1, "Đang kết nối máy chủ...");
 		}
 
 		commonProgress = 0;
@@ -169,12 +169,12 @@ struct
 
 			if(m_iState == STATE_NONE)
 			{
-				if (ImGui::Button("关闭", ImVec2(-1, 0)))
+				if (ImGui::Button("Đóng", ImVec2(-1, 0)))
 					Hide();
 			}
 			else
 			{
-				if (ImGui::Button("断开连接", ImVec2(-1, 0)))
+				if (ImGui::Button("Ngắt kết nối", ImVec2(-1, 0)))
 					Disconnect();
 			}
 			ImGui::EndPopup();
@@ -186,7 +186,7 @@ struct
 	bool m_bShow = false;
 
 	float commonProgress = 0;
-	char sTitleString[256] = "CSMoE Connect Progress";
+	char sTitleString[256] = "Tiến trình kết nối CSMoE";
 	char sDownloadString[512] = "";
 	char sCommonString[512] = "";
 
@@ -228,7 +228,7 @@ void UI_ConnectionProgress_f(void)
 		uiConnectionProgress.m_iSource = SOURCE_SERVERBROWSER;
 		if (Cmd_Argc() > 2)
 			uiConnectionProgress.SetServer(Cmd_Argv(2));
-		uiConnectionProgress.SetCommonText("正在连接到服务器...");
+		uiConnectionProgress.SetCommonText("Đang kết nối tới máy chủ...");
 		uiConnectionProgress.Show();
 	}
 
@@ -237,14 +237,14 @@ void UI_ConnectionProgress_f(void)
 		uiConnectionProgress.m_iState = STATE_MENU;
 		uiConnectionProgress.m_iSource = SOURCE_CREATEGAME;
 		uiConnectionProgress.SetServer("");
-		uiConnectionProgress.SetCommonText("正在启动本地服务器...");
+		uiConnectionProgress.SetCommonText("Đang khởi tạo máy chủ cục bộ...");
 		uiConnectionProgress.Show();
 	}
 
 	else if (!strcmp(Cmd_Argv(1), "changelevel"))
 	{
 		uiConnectionProgress.m_iState = STATE_MENU;
-		uiConnectionProgress.SetCommonText("服务器正在更换地图...");
+		uiConnectionProgress.SetCommonText("Máy chủ đang đổi bản đồ...");
 		uiConnectionProgress.Show();
 	}
 
@@ -253,7 +253,7 @@ void UI_ConnectionProgress_f(void)
 		if (Cmd_Argc() > 2)
 			uiConnectionProgress.SetServer(Cmd_Argv(2));
 		uiConnectionProgress.m_iState = STATE_CONNECTING;
-		uiConnectionProgress.SetCommonText("解析服务器信息...");
+		uiConnectionProgress.SetCommonText("Đang phân tích thông tin máy chủ...");
 		uiConnectionProgress.Show();
 	}
 }

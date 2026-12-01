@@ -111,7 +111,7 @@ void CMenuMain::CMenuMainBanner::Draw()
 void CMenuMain::QuitDialog(void *pExtra)
 {
 #ifdef XASH_IMGUI
-	MsgBox_Open("你确定要退出游戏吗？", std::bind(EngFuncs::ClientCmd, false, "quit\n"));
+	MsgBox_Open("Bạn có chắc chắn muốn thoát trò chơi không?", std::bind(EngFuncs::ClientCmd, false, "quit\n"));
 #else
 	if( CL_IsActive() && EngFuncs::GetCvarFloat( "host_serverstate" ) && EngFuncs::GetCvarFloat( "maxplayers" ) == 1.0f )
 		dialog.SetMessage( MenuStrings[IDS_MAIN_QUITPROMPTINGAME] );
@@ -126,7 +126,7 @@ void CMenuMain::QuitDialog(void *pExtra)
 void CMenuMain::DisconnectDialogCb()
 {
 #ifdef XASH_IMGUI
-	MsgBox_Open("你确定要断开连接吗？", std::bind(EngFuncs::ClientCmd, false, "cmd disconnect;endgame disconnect;wait;wait;wait;menu_options;menu_main\n"));
+	MsgBox_Open("Bạn có chắc chắn muốn ngắt kết nối không?", std::bind(EngFuncs::ClientCmd, false, "cmd disconnect;endgame disconnect;wait;wait;wait;menu_options;menu_main\n"));
 #else
 	dialog.onPositive.SetCommand( FALSE, "cmd disconnect;endgame disconnect;wait;wait;wait;menu_options;menu_main\n" );
 	dialog.SetMessage( "Really disconnect?" );
@@ -221,7 +221,7 @@ void CMenuMain::_Init( void )
 	bCustomGame = false;
 
 	// console
-	console.SetNameAndStatus( "Console", "打开控制台" );
+	console.SetNameAndStatus( "Console", "Mở bảng điều khiển" );
 	console.iFlags |= QMF_NOTIFY;
 	console.SetPicture( PC_CONSOLE );
 	SET_EVENT_MULTI( console.onActivated,
@@ -235,7 +235,7 @@ void CMenuMain::_Init( void )
 	resumeGame.iFlags |= QMF_NOTIFY;
 	resumeGame.onActivated = UI_CloseMenu;
 
-	disconnect.SetNameAndStatus( "Disconnect", "断开连接" );
+	disconnect.SetNameAndStatus( "Disconnect", "Ngắt kết nối" );
 	disconnect.SetPicture( PC_DISCONNECT );
 	disconnect.iFlags |= QMF_NOTIFY;
 	disconnect.onActivated = VoidCb( &CMenuMain::DisconnectDialogCb );

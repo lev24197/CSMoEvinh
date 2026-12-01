@@ -773,7 +773,22 @@ void Delta_InitFields( void )
 	// adding some required fields that user may forget or don't know how to specified
 	Delta_AddField( "event_t", "velocity[0]", DT_SIGNED | DT_FLOAT, 16, 8.0f, 1.0f );
 	Delta_AddField( "event_t", "velocity[1]", DT_SIGNED | DT_FLOAT, 16, 8.0f, 1.0f );
-	Delta_AddField( "event_t", "velocity[2]", DT_SIGNED | DT_FLOAT, 16, 8.0f, 1.0f );	
+	Delta_AddField( "event_t", "velocity[2]", DT_SIGNED | DT_FLOAT, 16, 8.0f, 1.0f );
+
+	// Ensure m_iId supports >= 1024 weapon IDs even if external delta.lst uses 8 or 9 bits
+	const char *const idStructs[] = { "clientdata_t", "weapon_data_t" };
+	for( int s = 0; s < 2; s++ )
+	{
+		delta_info_t *pInfo = Delta_FindStruct( idStructs[s] );
+		if( pInfo && pInfo->pFields )
+		{
+			for( int f = 0; f < pInfo->numFields; f++ )
+			{
+				if( !Q_stricmp( pInfo->pFields[f].name, "m_iId" ) && pInfo->pFields[f].bits < 10 )
+					pInfo->pFields[f].bits = 10;
+			}
+		}
+	}
 }
 
 void Delta_Init( void )

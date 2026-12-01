@@ -1,4 +1,4 @@
-﻿/*
+/*
 zbz_skill.cpp - CSMoE Client HUD : elements for Zombie Skills
 Copyright (C) 2019 Moemod Yanase
 
@@ -32,87 +32,87 @@ namespace cl {
 	std::vector<UniqueTexture> m_iSkillIcon(600 + 1);
 
 	const std::map<ZombieZSkillSkillId, std::tuple<ZombieZSkillType, const char*, const char*, int>> g_SkillList = {
-		{Skill_BulletDamage, {TYPE_HUMAN, "破甲弹头" , "增加武器的射击威力。" ,34}},
-		{Skill_Critical, {TYPE_HUMAN, "致命一击" , "低概率触发致命一击。" ,33}},
-		{Skill_KnifeMaster, {TYPE_HUMAN, "格斗大师" , "使用近身武器时，攻击力提升。" ,1}},
-		{Skill_DoubleJump, {TYPE_GENERAL, "二段跳" , "在空中可以再跳一次。" ,12}},
-		{Skill_Health, {TYPE_GENERAL, "生命补液" , "增加生命值。" ,17}},
-		{Skill_BombBackpack, {TYPE_HUMAN, "炸弹背包" , "一定周期自动生成手雷。" ,31}},
-		{Skill_ExplodeBullet, {TYPE_HUMAN, "爆炸弹头" , "射击时一定概率触发爆炸。" ,13}},
-		{Skill_Speed, {TYPE_GENERAL, "猎豹" , "增加移动速度。" ,5}},
-		{Skill_Icarus, {TYPE_GENERAL, "伊卡洛斯" , "短时间内可以滑翔。" ,40}},
-		{Skill_Fanatic, {TYPE_GENERAL, "狂热" , "通过战斗与合作变的更强大。" ,26}},
-		{Skill_HeroicPresence, {TYPE_GENERAL, "英雄出现" , "有较高概率被选为英雄。" ,25}},
-		{Skill_AmmoReserves, {TYPE_HUMAN, "备弹补充", "可以持有更多的子弹。" ,2}},
-		{Skill_RapidReloader, {TYPE_HUMAN, "高速填装", "提升装弹速度。" ,3}},
-		{Skill_StealthReloader, {TYPE_HUMAN, "换弹透明", "装弹时身体变透明。" ,4}},
-		{Skill_FocusedBreakthrough, {TYPE_HUMAN, "正面突击", "装备突击步枪时，向前移动可提升战斗力。" ,8}},
-		{Skill_Booster, {TYPE_HUMAN, "冲锋推进", "装备冲锋枪时定期加速。" ,9}},
-		{Skill_AmmoCreation, {TYPE_HUMAN, "弹夹扩充", "填装时一定概率填装更多的子弹。" ,10}},
-		{Skill_IncendiaryAmmo, {TYPE_HUMAN, "点燃", "狙击步枪命中时，使敌人燃烧。" ,16}},
-		{Skill_Marksman, {TYPE_HUMAN, "神枪手", "大幅提升狙击步枪的命中率。" ,23}},
-		{Skill_SixthSense, {TYPE_HUMAN, "第六感", "可以感知母体僵尸的出现。" ,24}},
-		{Skill_Specialist, {TYPE_HUMAN, "持之以恒", "激活人类特殊技能。" ,27}},
-		{Skill_DropZone, {TYPE_HUMAN, "强制坠落", "让梯子上的敌人摔落。" ,28}},
-		{Skill_VaccinationBlaster, {TYPE_HUMAN, "疫苗手雷", "烟雾弹变成应对僵尸的疫苗弹。" ,30}},
-		{Skill_SupportBombardment, {TYPE_HUMAN, "支援轰炸", "手雷爆炸时低概率进行轰炸。" ,32}},
-		{Skill_RapidFireAmmo, {TYPE_HUMAN, "连发手雷", "使用投掷装备时，自动追加使用次数。" ,35}},
-		{Skill_Fireball, {TYPE_HUMAN, "火焰球", "使用狙击枪射击时发射火焰球。" ,37}},
-		{Skill_FrostBlaster, {TYPE_HUMAN, "冰冻手雷", "闪光弹变成让敌人停止的冷冻弹。" ,39}},
-		{Skill_GeneBooster, {TYPE_ZOMBIE, "强化基因", "被感染时强化为母体僵尸。" ,14}},
-		{Skill_EnduranceHave, {TYPE_ZOMBIE, "坚持不懈", "受到攻击时低概率忽略定身和击退。" ,15}},
-		{Skill_ContactInfection, {TYPE_ZOMBIE, "接触感染", "身体接触时触发感染。" ,18}},
-		{Skill_Resucitation, {TYPE_ZOMBIE, "复活", "获得复活能力。" ,19}},
-		{Skill_SteelBody, {TYPE_ZOMBIE, "钢铁铠甲", "提升防御能力。" ,20}},
-		{Skill_SpeedyCrouch, {TYPE_ZOMBIE, "脚掌", "蹲下移动时增加速度。" ,21}},
-		{Skill_SteelHead, {TYPE_ZOMBIE, "钢铁头盔", "降低致命打击的伤害。" ,22}},
-		{Skill_Adaptability, {TYPE_ZOMBIE, "适应力", "随时改变僵尸种类。" ,29}},
-		{Skill_ExplosiveReaction, {TYPE_ZOMBIE, "爆弹兽颅", "受到伤害后生成爆弹兽颅。" ,36}},
-		{Skill_ArmonedAdvance, {TYPE_ZOMBIE, "猛犸", "缓慢移动时增加防御力。" ,38}},
-		{Skill_BombEnhacement, {TYPE_ZOMBIE, "兽颅强化", "强化爆弹兽颅。" ,46}},
-		{Skill_ClawEnhacement, {TYPE_ZOMBIE, "合金利爪", "增加僵尸的攻击距离。" ,47}},
-		{Skill_SteelSkin, {TYPE_ZOMBIE, "倾斜盔甲", "受到攻击时，一定概率不受伤害。" ,49}},
-		{Skill_Kangaroo, {TYPE_GENERAL, "袋鼠", "增加跳跃力。" ,6}},
-		{Skill_HuntierInstinct, {TYPE_GENERAL, "狩猎本能", "定期将周围敌人指定为目标。" ,11}},
-		{Skill_MoneyGrubber, {TYPE_GENERAL, "金融家", "回合开始时，获得更多$。" ,0}},
-		{Skill_SkillEvolution, {TYPE_ZOMBIE, "技能冷却", "减少僵尸的技能冷却时间。" ,48}},
-		{Skill_LifePlunder, {TYPE_ZOMBIE, "感染恢复", "感染时恢复周围僵尸的生命值。" ,45}},
-		{Skill_Craftsmanship, {TYPE_HUMAN, "武器熟练", "连续购买同一武器时，增加攻击力。" ,44}},
-		{Skill_PurchasingPower, {TYPE_HUMAN, "金钱之力", "持有的$越多，武器攻击力越高。" ,43}},
-		{Skill_Elite, {TYPE_HUMAN, "少数精锐", "人类数量减少时，增加攻击力与移动速度。" ,42}},
-		{Skill_PenetratingRounds, {TYPE_HUMAN, "贫铀弹头", "增加子弹的穿透效率。" ,41}},
-		{Skill_Revenge, {TYPE_ZOMBIE, "复仇投掷", "作为僵尸死亡时，向前方投掷爆弹兽颅。" ,52}},
-		{Skill_ZombieBombGiveaway, {TYPE_ZOMBIE, "兽颅增殖", "每隔一段时间自动生成爆弹兽颅。" ,51}},
-		{Skill_Intellectual, {TYPE_GENERAL, "进化学者", "通过击败僵尸及感染人类也可以提升进化等级。" ,50}},
-		{Skill_BombDefense, {TYPE_HUMAN, "兽颅护盾", "降低兽颅造成的伤害及击退效果。" ,53}},
-		{Skill_SupplyContamination, {TYPE_ZOMBIE, "兽颅寄生", "在生化补给箱中放置1个爆弹兽颅。" ,55}},
-		{Skill_PainfulMemories, {TYPE_ZOMBIE, "痛苦记忆", "降低击败过我的敌人再次对我造成的伤害。" ,54}},
-		{Skill_Mutant, {TYPE_ZOMBIE, "融合", "获得额外的僵尸技能。" ,56}},
-		{Skill_FuriouslyFast, {TYPE_ZOMBIE, "愤怒狂奔", "生命值较低时提升移动速度。" ,57}},
-		{Skill_Liberator, {TYPE_ZOMBIE, "狂战士", "成功击败人类目标后强化自身。" ,60}},
-		{Skill_AggressiveInvestment, {TYPE_ZOMBIE, "风险投资", "击败人类目标时获得奖励资金$。" ,64}},
-		{Skill_PoisonousCloud, {TYPE_ZOMBIE, "腐化之地", "僵尸被击败时生成腐化之地。" ,65}},
-		{Skill_HookBomb, {TYPE_ZOMBIE, "钩子爆弹", "使用爆弹兽颅造成伤害后，拉扯命中的目标。" ,68}},
-		{Skill_Fetch, {TYPE_ZOMBIE, "僵尸猎犬", "使用爆弹兽颅造成伤害后召唤1只僵尸猎犬。" ,66}},
-		{Skill_Darkness, {TYPE_ZOMBIE, "暗夜", "有一定概率成为变异僵尸。" ,71}},
-		{Skill_QuickChange, {TYPE_HUMAN, "快速切换", "提升武器切换速度。" ,59}},
-		{Skill_NetRound, {TYPE_HUMAN, "能量网", "攻击时较低概率自动发射能量网。" ,63}},
-		{Skill_EmergencyEscape, {TYPE_HUMAN, "弹射座椅", "即将被僵尸击败时，逃离死亡危机。" ,67}},
-		{Skill_GlassCannon, {TYPE_HUMAN, "玻璃大炮", "在提升攻击力的同时，提升受到的伤害。" ,69}},
-		{Skill_DoubleImpact, {TYPE_HUMAN, "伤害复制", "攻击命中时较低概率重复造成1次相同的伤害。" ,62}},
-		{Skill_BusyLife, {TYPE_HUMAN, "忙碌", "无法使用技能时提升攻击力。" ,70}},
-		{Skill_EarlyAdopter, {TYPE_GENERAL, "先行者", "所有解锁等级要求降低1级。" ,61}},
-		{Skill_DiscountCoupon, {TYPE_GENERAL, "优惠券", "使用资金$时享受折扣。" ,58}},
-		{Skill_RapidReloaderII, {TYPE_HUMAN, "高速填装II", "？" ,3}},
+		{Skill_BulletDamage, {TYPE_HUMAN, "Đạn xuyên giáp" , "Tăng sát thương bắn của vũ khí." ,34}},
+		{Skill_Critical, {TYPE_HUMAN, "Chí mạng" , "Tỉ lệ thấp kích hoạt đòn chí mạng." ,33}},
+		{Skill_KnifeMaster, {TYPE_HUMAN, "Bậc thầy cận chiến" , "Tăng sức tấn công khi dùng vũ khí cận chiến." ,1}},
+		{Skill_DoubleJump, {TYPE_GENERAL, "Nhảy đôi" , "Có thể nhảy thêm một lần nữa trên không." ,12}},
+		{Skill_Health, {TYPE_GENERAL, "Tăng sinh lực" , "Tăng lượng máu tối đa." ,17}},
+		{Skill_BombBackpack, {TYPE_HUMAN, "Ba lô lựu đạn" , "Tự động tạo lựu đạn theo chu kỳ." ,31}},
+		{Skill_ExplodeBullet, {TYPE_HUMAN, "Đạn nổ" , "Có tỉ lệ gây nổ khi bắn trúng." ,13}},
+		{Skill_Speed, {TYPE_GENERAL, "Báo săn" , "Tăng tốc độ di chuyển." ,5}},
+		{Skill_Icarus, {TYPE_GENERAL, "Icarus" , "Có thể lượn trên không trong thời gian ngắn." ,40}},
+		{Skill_Fanatic, {TYPE_GENERAL, "Cuồng nhiệt" , "Mạnh hơn thông qua chiến đấu và phối hợp." ,26}},
+		{Skill_HeroicPresence, {TYPE_GENERAL, "Khí chất anh hùng" , "Tăng cao tỉ lệ được chọn làm Anh Hùng." ,25}},
+		{Skill_AmmoReserves, {TYPE_HUMAN, "Bổ sung đạn dự trữ", "Có thể mang theo nhiều đạn hơn." ,2}},
+		{Skill_RapidReloader, {TYPE_HUMAN, "Nạp đạn siêu tốc", "Tăng tốc độ nạp đạn." ,3}},
+		{Skill_StealthReloader, {TYPE_HUMAN, "Tàng hình nạp đạn", "Cơ thể trở nên trong suốt khi nạp đạn." ,4}},
+		{Skill_FocusedBreakthrough, {TYPE_HUMAN, "Đột kích chính diện", "Tăng sức chiến đấu khi tiến tới bằng súng trường." ,8}},
+		{Skill_Booster, {TYPE_HUMAN, "Tăng tốc xung phong", "Định kỳ tăng tốc khi trang bị tiểu liên SMG." ,9}},
+		{Skill_AmmoCreation, {TYPE_HUMAN, "Mở rộng băng đạn", "Có tỉ lệ nạp thêm nhiều đạn hơn khi thay băng." ,10}},
+		{Skill_IncendiaryAmmo, {TYPE_HUMAN, "Đạn thiêu đốt", "Súng ngắm bắn trúng sẽ khiến kẻ địch bốc cháy." ,16}},
+		{Skill_Marksman, {TYPE_HUMAN, "Xạ thủ thần sầu", "Tăng mạnh độ chính xác của súng ngắm." ,23}},
+		{Skill_SixthSense, {TYPE_HUMAN, "Giác quan thứ 6", "Cảm nhận được sự xuất hiện của Zombie Chúa." ,24}},
+		{Skill_Specialist, {TYPE_HUMAN, "Chuyên gia sinh tồn", "Kích hoạt kỹ năng đặc biệt của con người." ,27}},
+		{Skill_DropZone, {TYPE_HUMAN, "Ép rơi thang", "Khiến kẻ địch đang leo thang bị rơi xuống." ,28}},
+		{Skill_VaccinationBlaster, {TYPE_HUMAN, "Lựu đạn vắc-xin", "Biến bom khói thành lựu đạn vắc-xin diệt Zombie." ,30}},
+		{Skill_SupportBombardment, {TYPE_HUMAN, "Chi viện oanh tạc", "Lựu đạn nổ có tỉ lệ thấp gọi pháo kích." ,32}},
+		{Skill_RapidFireAmmo, {TYPE_HUMAN, "Lựu đạn liên hoàn", "Tự động thêm lượt ném khi dùng lựu đạn." ,35}},
+		{Skill_Fireball, {TYPE_HUMAN, "Cầu lửa", "Bắn ra cầu lửa khi khai hỏa bằng súng ngắm." ,37}},
+		{Skill_FrostBlaster, {TYPE_HUMAN, "Lựu đạn băng giá", "Biến bom choáng thành bom đóng băng kẻ địch." ,39}},
+		{Skill_GeneBooster, {TYPE_ZOMBIE, "Cường hóa gen", "Khi bị lây nhiễm sẽ tiến hóa thành Zombie Chúa." ,14}},
+		{Skill_EnduranceHave, {TYPE_ZOMBIE, "Kiên cường", "Tỉ lệ thấp bỏ qua hiệu ứng khựng và đẩy lùi." ,15}},
+		{Skill_ContactInfection, {TYPE_ZOMBIE, "Lây nhiễm tiếp xúc", "Chạm vào cơ thể con người sẽ gây lây nhiễm." ,18}},
+		{Skill_Resucitation, {TYPE_ZOMBIE, "Hồi sinh", "Nhận được khả năng hồi sinh." ,19}},
+		{Skill_SteelBody, {TYPE_ZOMBIE, "Giáp sắt", "Tăng cường khả năng phòng thủ." ,20}},
+		{Skill_SpeedyCrouch, {TYPE_ZOMBIE, "Lướt thấp", "Tăng tốc độ khi ngồi di chuyển." ,21}},
+		{Skill_SteelHead, {TYPE_ZOMBIE, "Mũ sắt", "Giảm sát thương chí mạng nhận vào." ,22}},
+		{Skill_Adaptability, {TYPE_ZOMBIE, "Thích nghi", "Có thể đổi chủng loại Zombie bất cứ lúc nào." ,29}},
+		{Skill_ExplosiveReaction, {TYPE_ZOMBIE, "Bom đầu lâu phản kích", "Tạo ra bom Zombie khi chịu sát thương." ,36}},
+		{Skill_ArmonedAdvance, {TYPE_ZOMBIE, "Voi ma mút", "Tăng phòng thủ khi di chuyển chậm." ,38}},
+		{Skill_BombEnhacement, {TYPE_ZOMBIE, "Cường hóa bom Zombie", "Tăng sức mạnh của bom đầu lâu Zombie." ,46}},
+		{Skill_ClawEnhacement, {TYPE_ZOMBIE, "Vuốt hợp kim", "Tăng tầm đánh của Zombie." ,47}},
+		{Skill_SteelSkin, {TYPE_ZOMBIE, "Giáp phản đạn", "Có tỉ lệ miễn nhiễm sát thương khi bị bắn." ,49}},
+		{Skill_Kangaroo, {TYPE_GENERAL, "Kangaroo", "Tăng lực nhảy cao." ,6}},
+		{Skill_HuntierInstinct, {TYPE_GENERAL, "Bản năng săn mồi", "Định kỳ đánh dấu mục tiêu kẻ địch xung quanh." ,11}},
+		{Skill_MoneyGrubber, {TYPE_GENERAL, "Nhà tài phiệt", "Nhận thêm nhiều tiền $ khi bắt đầu vòng đấu." ,0}},
+		{Skill_SkillEvolution, {TYPE_ZOMBIE, "Giảm hồi chiêu", "Giảm thời gian hồi kỹ năng của Zombie." ,48}},
+		{Skill_LifePlunder, {TYPE_ZOMBIE, "Lây nhiễm hồi máu", "Hồi máu cho Zombie xung quanh khi lây nhiễm." ,45}},
+		{Skill_Craftsmanship, {TYPE_HUMAN, "Thông thạo vũ khí", "Mua liên tiếp cùng một súng sẽ tăng sát thương." ,44}},
+		{Skill_PurchasingPower, {TYPE_HUMAN, "Sức mạnh đồng tiền", "Càng nhiều tiền $, sát thương vũ khí càng cao." ,43}},
+		{Skill_Elite, {TYPE_HUMAN, "Tinh nhuệ thiểu số", "Càng ít người sống sót, càng tăng sát thương và tốc độ." ,42}},
+		{Skill_PenetratingRounds, {TYPE_HUMAN, "Đạn Uranium", "Tăng khả năng xuyên tường của đạn." ,41}},
+		{Skill_Revenge, {TYPE_ZOMBIE, "Ném bom báo thù", "Khi Zombie chết sẽ ném bom đầu lâu về phía trước." ,52}},
+		{Skill_ZombieBombGiveaway, {TYPE_ZOMBIE, "Sinh sản bom Zombie", "Tự động tạo bom đầu lâu định kỳ." ,51}},
+		{Skill_Intellectual, {TYPE_GENERAL, "Học giả tiến hóa", "Hạ Zombie hoặc lây nhiễm cũng tăng cấp tiến hóa." ,50}},
+		{Skill_BombDefense, {TYPE_HUMAN, "Khiên chống bom", "Giảm sát thương và lực đẩy từ bom Zombie." ,53}},
+		{Skill_SupplyContamination, {TYPE_ZOMBIE, "Bẫy hòm tiếp tế", "Đặt 1 quả bom Zombie trong hòm tiếp tế." ,55}},
+		{Skill_PainfulMemories, {TYPE_ZOMBIE, "Ký ức đau thương", "Giảm sát thương từ kẻ địch từng hạ gục mình." ,54}},
+		{Skill_Mutant, {TYPE_ZOMBIE, "Dung hợp", "Nhận thêm kỹ năng Zombie bổ sung." ,56}},
+		{Skill_FuriouslyFast, {TYPE_ZOMBIE, "Chạy trốn cuồng nộ", "Tăng tốc độ di chuyển khi máu xuống thấp." ,57}},
+		{Skill_Liberator, {TYPE_ZOMBIE, "Cuồng chiến sĩ", "Tăng sức mạnh sau khi hạ gục mục tiêu con người." ,60}},
+		{Skill_AggressiveInvestment, {TYPE_ZOMBIE, "Đầu tư mạo hiểm", "Nhận tiền thưởng $ khi hạ gục mục tiêu con người." ,64}},
+		{Skill_PoisonousCloud, {TYPE_ZOMBIE, "Vùng đất ô nhiễm", "Tạo vùng độc khi Zombie bị hạ gục." ,65}},
+		{Skill_HookBomb, {TYPE_ZOMBIE, "Bom móc kéo", "Kéo mục tiêu lại gần khi bom Zombie gây sát thương." ,68}},
+		{Skill_Fetch, {TYPE_ZOMBIE, "Chó săn Zombie", "Triệu hồi 1 chó săn Zombie khi bom gây sát thương." ,66}},
+		{Skill_Darkness, {TYPE_ZOMBIE, "Bóng đêm", "Có tỉ lệ hóa thành Zombie biến dị." ,71}},
+		{Skill_QuickChange, {TYPE_HUMAN, "Đổi súng thần tốc", "Tăng tốc độ chuyển đổi vũ khí." ,59}},
+		{Skill_NetRound, {TYPE_HUMAN, "Lưới năng lượng", "Tỉ lệ thấp tự động bắn lưới năng lượng khi tấn công." ,63}},
+		{Skill_EmergencyEscape, {TYPE_HUMAN, "Ghế phóng khẩn cấp", "Thoát hiểm khi sắp bị Zombie hạ gục." ,67}},
+		{Skill_GlassCannon, {TYPE_HUMAN, "Pháo thủy tinh", "Tăng mạnh sát thương nhưng cũng nhận nhiều sát thương hơn." ,69}},
+		{Skill_DoubleImpact, {TYPE_HUMAN, "Nhân đôi sát thương", "Tỉ lệ thấp lặp lại cùng lượng sát thương khi bắn trúng." ,62}},
+		{Skill_BusyLife, {TYPE_HUMAN, "Bận rộn", "Tăng sát thương khi không thể dùng kỹ năng." ,70}},
+		{Skill_EarlyAdopter, {TYPE_GENERAL, "Người tiên phong", "Giảm 1 cấp yêu cầu mở khóa mọi vũ khí." ,61}},
+		{Skill_DiscountCoupon, {TYPE_GENERAL, "Phiếu giảm giá", "Được giảm giá khi mua sắm bằng tiền $." ,58}},
+		{Skill_RapidReloaderII, {TYPE_HUMAN, "Nạp đạn siêu tốc II", "Tăng tốc độ nạp đạn vượt trội." ,3}},
 
-		{Skill_ZombieS, {TYPE_ZOMBIE, "生化超越", "受到一定伤害可随机进化成特殊僵尸" ,501}},
-		{Skill_GhostHunter, {TYPE_HUMAN, "幽灵猎手", "在人类人数小于6时可以变身为幽灵猎手" ,502}},
-		//{Skill_ZombiBombGiveaway, {TYPE_ZOMBIE, "兽颅增殖", "每隔一段时间自动生成爆弹兽颅，红色兽颅生成周期:（30秒-0.5秒*回合数),绿色兽颅生成周期:（25秒-0.5秒*回合数）" ,503}},
-		{Skill_SwordMaster, {TYPE_HUMAN, "刀剑将领", "激活致命打击对近身武器的效果。" ,503}},
-		{Skill_Knife2X, {TYPE_HUMAN, "屠戮之刃", "开启后近战武器伤害*2" ,504}},
-		{Skill_GoldClip, {TYPE_HUMAN, "金色弹夹", "切出当前武器 8s - 回合数 * 0.5s (最短3s) 以后自动装填子弹，该技能只对主武器副武器生效" ,505}},
-		{Skill_Penetration, {TYPE_GENERAL, "逃杀本能", "移动时可以穿透队友" ,506}},
-		{Skill_StableGrip, {TYPE_HUMAN, "稳定握把", "一定几率免疫恶魔猎手的震荡效果(50% + 回合数 * 3%)" ,507}},
+		{Skill_ZombieS, {TYPE_ZOMBIE, "Siêu việt sinh hóa", "Chịu đủ sát thương sẽ tiến hóa ngẫu nhiên thành Zombie đặc biệt." ,501}},
+		{Skill_GhostHunter, {TYPE_HUMAN, "Thợ săn bóng ma", "Có thể biến thân thành Thợ Săn khi còn dưới 6 người." ,502}},
+		//{Skill_ZombiBombGiveaway, {TYPE_ZOMBIE, "Sinh sản bom Zombie", "Tự động tạo bom đầu lâu định kỳ" ,503}},
+		{Skill_SwordMaster, {TYPE_HUMAN, "Kiếm thánh", "Kích hoạt chí mạng cho vũ khí cận chiến." ,503}},
+		{Skill_Knife2X, {TYPE_HUMAN, "Lưỡi đao đồ sát", "Kích hoạt giúp nhân đôi sát thương cận chiến (x2)." ,504}},
+		{Skill_GoldClip, {TYPE_HUMAN, "Băng đạn vàng", "Tự động nạp đầy đạn sau 8s - (vòng * 0.5s, tối thiểu 3s) cho súng chính/phụ." ,505}},
+		{Skill_Penetration, {TYPE_GENERAL, "Bản năng thoát thân", "Có thể đi xuyên qua đồng đội khi di chuyển." ,506}},
+		{Skill_StableGrip, {TYPE_HUMAN, "Tay cầm ổn định", "Tỉ lệ miễn nhiễm choáng của Thợ Săn Ác Quỷ (50% + vòng * 3%)." ,507}},
 
 	};
 
@@ -139,14 +139,14 @@ namespace cl {
 			//std::vector
 			if (iSkillFormat)
 			{
-				//加载贴图
+				// Load texture
 				m_iSkillIcon.insert(m_iSkillIcon.begin() + (int)iSkillIndex, R_LoadTextureUnique(iSkillFormat));
 				char SzMsg[128]; sprintf(SzMsg, "Load Image: %s\n", iSkillFormat);
 				gEngfuncs.pfnConsolePrint(SzMsg);
 			}
 		}
 	}
-	//释放贴图
+	// Free texture
 	inline void FreeSkillIcon(int iSkillIndex)
 	{
 		if (m_iSkillIcon.at(iSkillIndex) != nullptr)
@@ -251,91 +251,7 @@ void CHudZBZ_Skill::Reset(void)
 }
 
 #if 0
-const std::map<ZombieZSkillSkillId, std::pair<ZombieZSkillType, const char*>> g_SkillList_Old = {
-	{Skill_BulletDamage, {TYPE_HUMAN, "破甲弹头" }},
-	{Skill_Critical, {TYPE_HUMAN, "致命一击" }},
-	{Skill_KnifeMaster, {TYPE_HUMAN, "格斗大师" }},
-	{Skill_DoubleJump, {TYPE_GENERAL, "二段跳" }},
-	{Skill_Health, {TYPE_GENERAL, "生命补液" }},
-	{Skill_BombBackpack, {TYPE_HUMAN, "炸弹背包" }},
-	{Skill_ExplodeBullet, {TYPE_HUMAN, "爆炸弹头" }},
-	{Skill_Speed, {TYPE_GENERAL, "猎豹" }},
-	{Skill_Icarus, {TYPE_GENERAL, "伊卡洛斯" }},
-	{Skill_Fanatic, {TYPE_GENERAL, "狂热" }},
-	{Skill_HeroicPresence, {TYPE_GENERAL, "英雄出现" }},
-	{Skill_AmmoReserves, {TYPE_HUMAN, "备弹补充"}},
-	{Skill_RapidReloader, {TYPE_HUMAN, "高速填装"}},
-	{Skill_StealthReloader, {TYPE_HUMAN, "换弹透明"}},
-	{Skill_FocusedBreakthrough, {TYPE_HUMAN, "正面突击"}},
-	{Skill_Booster, {TYPE_HUMAN, "冲锋推进"}},
-	{Skill_AmmoCreation, {TYPE_HUMAN, "弹夹扩充"}},
-	{Skill_IncendiaryAmmo, {TYPE_HUMAN, "点燃"}},
-	{Skill_Marksman, {TYPE_HUMAN, "神枪手"}},
-	{Skill_SixthSense, {TYPE_HUMAN, "第六感"}},
-	{Skill_Specialist, {TYPE_HUMAN, "持之以恒"}},
-	{Skill_DropZone, {TYPE_HUMAN, "强制坠落"}},
-	{Skill_VaccinationBlaster, {TYPE_HUMAN, "疫苗手雷"}},
-	{Skill_SupportBombardment, {TYPE_HUMAN, "支援轰炸"}},
-	{Skill_RapidFireAmmo, {TYPE_HUMAN, "连发手雷"}},
-	{Skill_Fireball, {TYPE_HUMAN, "火焰球"}},
-	{Skill_FrostBlaster, {TYPE_HUMAN, "冰冻手雷"}},
-	{Skill_GeneBooster, {TYPE_ZOMBIE, "强化基因"}},
-	{Skill_EnduranceHave, {TYPE_ZOMBIE, "坚持不懈"}},
-	{Skill_ContactInfection, {TYPE_ZOMBIE, "接触感染"}},
-	{Skill_Resucitation, {TYPE_ZOMBIE, "复活"}},
-	{Skill_SteelBody, {TYPE_ZOMBIE, "钢铁铠甲"}},
-	{Skill_SpeedyCrouch, {TYPE_ZOMBIE, "脚掌"}},
-	{Skill_SteelHead, {TYPE_ZOMBIE, "钢铁头盔"}},
-	{Skill_Adaptability, {TYPE_ZOMBIE, "适应力"}},
-	{Skill_ExplosiveReaction, {TYPE_ZOMBIE, "爆弹兽颅"}},
-	{Skill_ArmonedAdvance, {TYPE_ZOMBIE, "猛犸"}},
-	{Skill_BombEnhacement, {TYPE_ZOMBIE, "兽颅强化"}},
-	{Skill_ClawEnhacement, {TYPE_ZOMBIE, "合金利爪"}},
-	{Skill_SteelSkin, {TYPE_ZOMBIE, "倾斜盔甲"}},
-	{Skill_Kangaroo, {TYPE_GENERAL, "袋鼠"}},
-	{Skill_HuntierInstinct, {TYPE_GENERAL, "狩猎本能"}},
-	{Skill_MoneyGrubber, {TYPE_GENERAL, "金融家"}},
-	{Skill_SkillEvolution, {TYPE_ZOMBIE, "技能冷却"}},
-	{Skill_LifePlunder, {TYPE_ZOMBIE, "感染恢复"}},
-	{Skill_Craftsmanship, {TYPE_HUMAN, "武器熟练"}},
-	{Skill_PurchasingPower, {TYPE_HUMAN, "金钱之力"}},
-	{Skill_Elite, {TYPE_HUMAN, "少数精锐"}},
-	{Skill_PenetratingRounds, {TYPE_HUMAN, "贫铀弹头"}},
-	{Skill_Revenge, {TYPE_ZOMBIE, "复仇投掷"}},
-	{Skill_ZombieBombGiveaway, {TYPE_ZOMBIE, "兽颅增殖"}},
-	{Skill_Intellectual, {TYPE_GENERAL, "进化学者"}},
-	{Skill_BombDefense, {TYPE_HUMAN, "兽颅护盾"}},
-	{Skill_SupplyContamination, {TYPE_ZOMBIE, "兽颅寄生"}},
-	{Skill_PainfulMemories, {TYPE_ZOMBIE, "痛苦记忆"}},
-	{Skill_Mutant, {TYPE_ZOMBIE, "融合"}},
-	{Skill_FuriouslyFast, {TYPE_ZOMBIE, "愤怒狂奔"}},
-	{Skill_Liberator, {TYPE_ZOMBIE, "狂战士"}},
-	{Skill_AggressiveInvestment, {TYPE_ZOMBIE, "风险投资"}},
-	{Skill_PoisonousCloud, {TYPE_ZOMBIE, "腐化之地"}},
-	{Skill_HookBomb, {TYPE_ZOMBIE, "钩子爆弹"}},
-	{Skill_Fetch, {TYPE_ZOMBIE, "僵尸猎犬"}},
-	{Skill_Darkness, {TYPE_ZOMBIE, "暗夜"}},
-	{Skill_QuickChange, {TYPE_HUMAN, "快速切换"}},
-	{Skill_NetRound, {TYPE_HUMAN, "能量网"}},
-	{Skill_EmergencyEscape, {TYPE_HUMAN, "弹射座椅"}},
-	{Skill_GlassCannon, {TYPE_HUMAN, "玻璃大炮"}},
-	{Skill_DoubleImpact, {TYPE_HUMAN, "伤害复制"}},
-	{Skill_BusyLife, {TYPE_HUMAN, "忙碌"}},
-	{Skill_EarlyAdopter, {TYPE_GENERAL, "先行者"}},
-	{Skill_DiscountCoupon, {TYPE_GENERAL, "优惠券"}},
-	{Skill_RapidReloaderII, {TYPE_HUMAN, "高速填装II"}},
-	{Skill_ZombieS, {TYPE_ZOMBIE, "生化超越"}},
-	{Skill_GhostHunter, {TYPE_HUMAN, "幽灵猎手"}},
-	{Skill_SwordMaster, {TYPE_HUMAN, "刀剑将领"}},
-	{Skill_Knife2X, {TYPE_HUMAN, "屠戮之刃"}},
-	{Skill_GoldClip, {TYPE_HUMAN, "金色弹夹"}},
-	{Skill_Penetration, {TYPE_GENERAL, "逃杀本能"}},
-	{Skill_StableGrip, {TYPE_HUMAN, "稳定握把"}},
-
-};
-
-vec3_t g_ColorActive = { 0.74, 0.87, 0.5 };
-vec3_t g_ColorInactive = { 0.67, 0.65, 0.62 };
+// Legacy g_SkillList_Old removed during Vietnamese localization
 #endif
 int CHudZBZ_Skill::Draw(float time)
 {
@@ -362,7 +278,7 @@ int CHudZBZ_Skill::Draw(float time)
 		const int iVKeyWidth = m_iVKeyButton->w();
 		const int iVKeyHeight = m_iVKeyButton->h();
 
-		sprintf(text, "开始进化");
+		sprintf(text, "Bắt đầu tiến hóa");
 		DrawUtils::SetConsoleTextColor(g_ColorActive[0], g_ColorActive[1], g_ColorActive[2]);
 		int len = DrawUtils::ConsoleStringLen(text);
 		DrawUtils::DrawConsoleString((ScreenWidth / 2 - len / 2) + 10, y + iVKeyHeight / 2, text);
@@ -453,7 +369,7 @@ int CHudZBZ_Skill::Draw(float time)
 	DrawUtils::DrawConsoleString(ScreenWidth - len - 5, y, text);
 	y -= 20;
 
-	sprintf(text, "目前已获得进化能力：%zd个", m_SkillList.size());
+	sprintf(text, "Kỹ năng tiến hóa hiện có: %zd", m_SkillList.size());
 	DrawUtils::SetConsoleTextColor(g_ColorActive[0], g_ColorActive[1], g_ColorActive[2]);
 	len = DrawUtils::ConsoleStringLen(text);
 	DrawUtils::DrawConsoleString(ScreenWidth - len - 5, y, text);

@@ -24,39 +24,39 @@ namespace cl {
 
 const char* g_szTipsText[] = {
 	// RoundStart5 0 - 2
-	"感染体出现，注意四周警戒！",
-	"有感染反应，危险！危险！",
-	"已有人被僵尸感染，进入战备状态！",
+	"Phát hiện vật thể lây nhiễm, hãy cảnh giác xung quanh!",
+	"Có phản ứng lây nhiễm, nguy hiểm! Nguy hiểm!",
+	"Đã có người bị Zombie lây nhiễm, vào trạng thái chiến đấu!",
 
 	// RoundStart22 3 - 5
-	"被精准打击技能击败的僵尸将无法复活(按数字键6)",
-	"僵尸出现！受到感染就会变异为僵尸！！",
-	"使用侧踢可击退僵尸！(按数字键 5)",
+	"Zombie bị hạ bằng kỹ năng Đánh Chính Xác sẽ không thể hồi sinh (Phím 6)",
+	"Zombie xuất hiện! Bị lây nhiễm sẽ biến thành Zombie!!",
+	"Dùng cú đá ngang để đẩy lùi Zombie! (Phím 5)",
 
 	// NightBegin Human 6 - 8
-	"黑夜即将到来，提高警惕，僵尸即将反扑！",
-	"黑夜来临！互相掩护，警戒四周！",
-	"黑夜的到来，使得僵尸成就了不死之躯！",
+	"Màn đêm sắp buông xuống, hãy cảnh giác, Zombie sắp phản công!",
+	"Màn đêm đã đến! Yểm trợ lẫn nhau và canh chừng xung quanh!",
+	"Màn đêm giúp Zombie trở nên bất tử!",
 
 	// NightEnd Human 9 - 11
-	"弹药补给完毕！放开手脚大干一场吧！",
-	"阳光使得僵尸变得脆弱，别错过这个好机会！",
-	"黑夜已经过去，弹药和手雷已经补给完毕！",
+	"Đã bổ sung đầy đạn dược! Hãy chiến đấu hết mình!",
+	"Ánh mặt trời khiến Zombie suy yếu, đừng bỏ lỡ cơ hội này!",
+	"Màn đêm đã qua, đạn dược và lựu đạn đã được tiếp tế đầy đủ!",
 
 	// FirstZombie 12 - 14
-	"我..是..感染体..人类..攻击！！！",
-	"我们..僵尸..是有特殊能力的！(双击W键)",
-	"人类..敌人..僵尸..永生！",
+	"Ta.. là.. vật lây nhiễm.. Tấn công.. loài người!!!",
+	"Zombie.. có.. kỹ năng đặc biệt! (Nhấn đúp phím W)",
+	"Loài người.. là kẻ thù.. Zombie.. bất tử!",
 
 	// NightBegin Zombie 15 - 17
-	"黑夜..我们..将..变得..更..强！",
-	"啊啊..黑夜中..充满了..力量！",
-	"黑暗的夜晚中，僵尸的能量恢复的更快！",
+	"Màn đêm.. chúng ta.. sẽ.. mạnh.. hơn nữa!",
+	"Aaa.. trong màn đêm.. tràn đầy.. sức mạnh!",
+	"Trong màn đêm tối, năng lượng của Zombie hồi phục nhanh hơn!",
 
 	// NightEnd Zombie 18 - 20
-	"啊..太阳..出现了..力量..正在..流失...",
-	"不好..太阳..即将..出现..",
-	"啊啊..快要..天亮了..不能放弃.."
+	"A.. mặt trời.. xuất hiện rồi.. sức mạnh.. đang.. cạn dần...",
+	"Không ổn.. mặt trời.. sắp.. mọc rồi..",
+	"Aaa.. trời sắp.. sáng rồi.. không thể bỏ cuộc.."
 };
 
 CHudZ4Tips::CHudZ4Tips(void)

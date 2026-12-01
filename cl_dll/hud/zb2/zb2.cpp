@@ -1,4 +1,4 @@
-﻿/*
+/*
 zb2.cpp - CSMoE Client HUD : Zombie Mod 2
 Copyright (C) 2019 Moemod Yanase
 
@@ -360,7 +360,7 @@ int CHudZB2::Draw(float time)
 		}
 	}
 
-	static char SzText[64]; sprintf(SzText, "僵尸选择");
+	static char SzText[64]; sprintf(SzText, "Chọn Zombie");
 
 
 	gEngfuncs.pfnDrawSetTextColor(255 / 255.0f, 255 / 255.0f, 255 / 255.0f);
@@ -377,7 +377,7 @@ int CHudZB2::Draw(float time)
 	{
 		m_iTimeRemaining = int(m_flTimeEnd - time);
 
-		sprintf(SzTimer, "剩余时间: %d秒", m_iTimeRemaining);
+		sprintf(SzTimer, "Thời gian còn lại: %d giây", m_iTimeRemaining);
 	}
 
 	gEngfuncs.pfnDrawSetTextColor(255 / 255.0f, 255 / 255.0f, 255 / 255.0f);
@@ -478,7 +478,7 @@ int CHudZB2::Draw(float time)
 			int iHeightMax = (m_iType == 1) ? (80 + 59 * (m_iMax % 2 ? (m_iMax / 2) + 1 : (m_iMax / 2))) : 434;
 			iY = ScreenHeight / 2 - iHeight / 2 + iHeightMax;
 
-			sprintf(SzText, "取消(TAB)");
+			sprintf(SzText, "Hủy (TAB)");
 			gEngfuncs.pfnDrawSetTextColor(255 / 255.0f, 255 / 255.0f, 255 / 255.0f);
 			iTextlen = DrawUtils::ConsoleStringLen(SzText);
 			DrawUtils::DrawConsoleString(iWidth / 2 - iTextlen / 4, iY + 10, SzText);

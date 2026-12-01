@@ -101,6 +101,9 @@ cvar_t sk_scientist_heal3 = {"sk_scientist_heal3", "0", 0, 0.0f, NULL};
 cvar_t assistaim = { "mp_assistaim", "0", FCVAR_SERVER, 0.0f, NULL };
 cvar_t randomwpn = { "mp_randomwpn", "1", FCVAR_SERVER, 1.0f, NULL };
 cvar_t enhancedzombie = { "mp_enhancedzombie", "0", FCVAR_SERVER, 0.0f, NULL };
+cvar_t afk_automove = { "mp_afk_automove", "0", FCVAR_SERVER | FCVAR_ARCHIVE, 0.0f, NULL };
+cvar_t afk_automove_time = { "mp_afk_automove_time", "20", FCVAR_SERVER | FCVAR_ARCHIVE, 20.0f, NULL };
+cvar_t free_weapons = { "mp_free_weapons", "0", FCVAR_SERVER, 0.0f, NULL };
 
 cvar_t gamemode = {"mp_gamemode", "none", FCVAR_SERVER, 0.0f, NULL};
 cvar_t maxkills = {"mp_maxkills", "60", FCVAR_SERVER, 0.0f, NULL};
@@ -191,6 +194,9 @@ void EXT_FUNC GameDLLInit()
 	CVAR_REGISTER(&randomwpn);
 	CVAR_REGISTER(&assistaim);
 	CVAR_REGISTER(&enhancedzombie);
+	CVAR_REGISTER(&afk_automove);
+	CVAR_REGISTER(&afk_automove_time);
+	CVAR_REGISTER(&free_weapons);
 
 	Bot_RegisterCvars();
 	Tutor_RegisterCVars();

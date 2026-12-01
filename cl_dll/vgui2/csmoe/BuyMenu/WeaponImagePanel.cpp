@@ -63,7 +63,7 @@ void WeaponImagePanel::SetWeapon(const char *name)
 	m_bBanned = false;
 }
 
-void WeaponImagePanel::SetWeapon(nullptr_t)
+void WeaponImagePanel::SetWeapon(std::nullptr_t)
 {
 	SetImage((vgui2::IImage *)NULL);
 	m_bBanned = false;

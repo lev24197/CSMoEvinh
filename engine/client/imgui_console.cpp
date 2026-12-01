@@ -133,7 +133,7 @@ struct TerminalHelper {
 };
 
 static std::string s_term_arg;
-static ImTerm::terminal<TerminalHelper> s_term(s_term_arg, "CSMoE 控制台");
+static ImTerm::terminal<TerminalHelper> s_term(s_term_arg, "Bảng Điều Khiển CSMoE");
 
 void ImGui_Console_UpdateCommandList()
 {

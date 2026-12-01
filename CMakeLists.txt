@@ -78,7 +78,10 @@ if (APPLE OR ANDROID)
 elseif(MSVC)
 
 else()
-	add_compile_options( -Wall -Wextra -Wno-unused-parameter -Wl,--no-undefined )
+	add_compile_options(-Wall -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-invalid-offsetof -Wno-format-security -Wno-missing-braces -Wno-missing-field-initializers)
+	if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64|amd64")
+		add_compile_options(-msse4.1)
+	endif()
 endif()
 
 # Important, as HLSDK and engine shares some symbol names!

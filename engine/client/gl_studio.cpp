@@ -132,6 +132,11 @@ static int		g_chromeage[MAXSTUDIOBONES];	// last time chrome vectors were update
 #ifdef XASH_SHADER
 static studio_vertex_attrib_item_t		g_xarrayattrs[MAXARRAYVERTS];
 static unsigned short		g_xarrayelems[MAXARRAYVERTS*6];
+// CPU-skinning fallback arrays when GPU shader is unavailable or model exceeds bone uniform limit
+static GLfloat		g_xarrayverts[MAXARRAYVERTS][3];
+static GLfloat		g_xarraycoord[MAXARRAYVERTS][2];
+static GLubyte		g_xarraycolor[MAXARRAYVERTS][4];
+static int			g_studioMaxShaderBones = MAXSTUDIOBONES;
 // moved to gl_studioshader.h
 studioshader_t g_studioshadervariant[MAX_STUDIOSHADERVARIANTS];
 studioshader_t *g_pstudioshader;
@@ -218,6 +223,31 @@ void R_StudioInit( void )
     xe::StudioLru_Init();
 #endif
 
+	// Query GPU vertex uniform vector limit to avoid shader compile/link failure on Android GLES 2.0 GPUs
+	GLint maxVertUniformVecs = 0;
+#ifdef XASH_GLES
+	pglGetIntegerv( 0x8DFB /* GL_MAX_VERTEX_UNIFORM_VECTORS */, &maxVertUniformVecs );
+	while( pglGetError() != GL_NO_ERROR ) {}
+#endif
+	if( maxVertUniformVecs <= 0 && glConfig.max_vertex_uniforms > 0 )
+		maxVertUniformVecs = glConfig.max_vertex_uniforms / 4;
+	if( maxVertUniformVecs <= 0 )
+	{
+		GLint maxVertUniformComps = 0;
+		pglGetIntegerv( GL_MAX_VERTEX_UNIFORM_COMPONENTS_ARB, &maxVertUniformComps );
+		while( pglGetError() != GL_NO_ERROR ) {}
+		if( maxVertUniformComps > 0 )
+			maxVertUniformVecs = maxVertUniformComps / 4;
+	}
+	if( maxVertUniformVecs <= 0 )
+		maxVertUniformVecs = 256;
+
+	// Reserve 24 vec4s for non-bone uniforms (muWVP, worldEye, lighting, texOffset, etc.)
+	g_studioMaxShaderBones = bound( 32, ( maxVertUniformVecs - 24 ) / 3, MAXSTUDIOBONES );
+	char szMaxBoneDefine[64];
+	Q_snprintf( szMaxBoneDefine, sizeof( szMaxBoneDefine ), "#define MAX_BONE_REG (%d * 3)\n", g_studioMaxShaderBones );
+	MsgDev( D_INFO, "[BOOT] R_StudioInit: maxVertUniformVecs=%d -> maxShaderBones=%d\n", maxVertUniformVecs, g_studioMaxShaderBones );
+
 	for (int i = SSV_NORMAL; i < MAX_STUDIOSHADERVARIANTS; ++i)
 	{
 		fs_offset_t length = 0;
@@ -229,14 +259,14 @@ void R_StudioInit( void )
 		data = FS_LoadFile("shader/mdlrender.vs", &length, true);
 		if (!data)
 		{
-			MsgDev(D_ERROR, "R_StudioInit: missing shader/mdlrender.vs (variant %d)\n", i);
+			MsgDev(D_ERROR, "R_StudioInit: missing shader/mdlrender.vs (variant %d), will use CPU skinning fallback\n", i);
 			g_pstudioshader = nullptr;
 			continue;
 		}
 		const GLcharARB* vertex_shader_list[4] = {
 				xe::GetShaderVersionString(),
 				studioshadervariant_define[i],
-				"#define MAX_BONE_REG 128 * 3\n", // hack for cso shader
+				szMaxBoneDefine,
 				(const GLcharARB*)data
 		};
 
@@ -244,14 +274,14 @@ void R_StudioInit( void )
 		pglShaderSourceARB(g_pstudioshader->vertex_shader, 4, vertex_shader_list, NULL);
 		pglCompileShaderARB(g_pstudioshader->vertex_shader);
 		Mem_Free(data);
-		xe::CheckShader(g_pstudioshader->vertex_shader, "vertex shader");
+		bool vsOk = xe::CheckShader(g_pstudioshader->vertex_shader, "vertex shader");
 
 		data = FS_LoadFile("shader/mdlrender.fs", &length, true);
 		if (!data)
 		{
-			MsgDev(D_ERROR, "R_StudioInit: missing shader/mdlrender.fs (variant %d)\n", i);
+			MsgDev(D_ERROR, "R_StudioInit: missing shader/mdlrender.fs (variant %d), will use CPU skinning fallback\n", i);
 			pglDeleteObjectARB(g_pstudioshader->vertex_shader);
-			g_pstudioshader->vertex_shader = 0;
+			*g_pstudioshader = {};
 			g_pstudioshader = nullptr;
 			continue;
 		}
@@ -264,13 +294,26 @@ void R_StudioInit( void )
 		pglShaderSourceARB(g_pstudioshader->fragment_shader, 3, fragment_shader_list, NULL);
 		pglCompileShaderARB(g_pstudioshader->fragment_shader);
 		Mem_Free(data);
-		xe::CheckShader(g_pstudioshader->fragment_shader, "fragment shader");
+		bool fsOk = xe::CheckShader(g_pstudioshader->fragment_shader, "fragment shader");
 
 		g_pstudioshader->program = pglCreateProgramObjectARB();
 		pglAttachObjectARB(g_pstudioshader->program, g_pstudioshader->vertex_shader);
 		pglAttachObjectARB(g_pstudioshader->program, g_pstudioshader->fragment_shader);
 		pglLinkProgramARB(g_pstudioshader->program);
-		xe::CheckProgram(g_pstudioshader->program, "shader program");
+		bool progOk = vsOk && fsOk && xe::CheckProgram(g_pstudioshader->program, "shader program");
+
+		if (!progOk)
+		{
+			MsgDev(D_ERROR, "R_StudioInit: studio shader variant %d failed to compile/link; falling back to CPU skinning\n", i);
+			pglDetachObjectARB(g_pstudioshader->program, g_pstudioshader->vertex_shader);
+			pglDetachObjectARB(g_pstudioshader->program, g_pstudioshader->fragment_shader);
+			pglDeleteObjectARB(g_pstudioshader->vertex_shader);
+			pglDeleteObjectARB(g_pstudioshader->fragment_shader);
+			pglDeleteObjectARB(g_pstudioshader->program);
+			*g_pstudioshader = {};
+			g_pstudioshader = nullptr;
+			continue;
+		}
 
 		g_pstudioshader->uniform.texOffset = pglGetUniformLocationARB(g_pstudioshader->program, "texOffset");
 		g_pstudioshader->uniform.colorMix = pglGetUniformLocationARB(g_pstudioshader->program, "colorMix");
@@ -286,6 +329,17 @@ void R_StudioInit( void )
 		g_pstudioshader->attrib.vaPosition = pglGetAttribLocationARB(g_pstudioshader->program, "vaPosition");
 		g_pstudioshader->attrib.vaNormal = pglGetAttribLocationARB(g_pstudioshader->program, "vaNormal");
 		g_pstudioshader->attrib.vaTexCoord = pglGetAttribLocationARB(g_pstudioshader->program, "vaTexCoord");
+
+		if (g_pstudioshader->attrib.vaPosition < 0 || g_pstudioshader->uniform.boneMat < 0)
+		{
+			MsgDev(D_ERROR, "R_StudioInit: studio shader variant %d missing required locations; disabling\n", i);
+			pglDetachObjectARB(g_pstudioshader->program, g_pstudioshader->vertex_shader);
+			pglDetachObjectARB(g_pstudioshader->program, g_pstudioshader->fragment_shader);
+			pglDeleteObjectARB(g_pstudioshader->vertex_shader);
+			pglDeleteObjectARB(g_pstudioshader->fragment_shader);
+			pglDeleteObjectARB(g_pstudioshader->program);
+			*g_pstudioshader = {};
+		}
 
 		g_pstudioshader = nullptr;
 	}
@@ -819,10 +873,16 @@ static void GAME_EXPORT R_StudioSetupModel( int bodypart, void **ppbodypart, voi
 {
 	int	index;
 
-	if( bodypart > m_pStudioHeader->numbodyparts )
+	if( !m_pStudioHeader || m_pStudioHeader->numbodyparts <= 0 )
+		return;
+
+	if( bodypart < 0 || bodypart >= m_pStudioHeader->numbodyparts )
 		bodypart = 0;
 
 	m_pBodyPart = (mstudiobodyparts_t *)((byte *)m_pStudioHeader + m_pStudioHeader->bodypartindex) + bodypart;
+
+	if( m_pBodyPart->nummodels <= 0 )
+		return;
 
 	// this cannot be equal 0 for valid model
 	if( m_pBodyPart->base )
@@ -835,6 +895,7 @@ static void GAME_EXPORT R_StudioSetupModel( int bodypart, void **ppbodypart, voi
 		index = 0;
 	}
 
+	if( index < 0 ) index = 0;
 	index = index % m_pBodyPart->nummodels;
 
 	m_pSubModel = (mstudiomodel_t *)((byte *)m_pStudioHeader + m_pBodyPart->modelindex) + index;
@@ -1517,14 +1578,20 @@ static void R_StudioDrawMesh( short *ptricmds, float s, float t, float a, float 
 			}
 
 			vec3_t av, nv;
+			const int maxVerts = (m_pSubModel && m_pSubModel->numverts > 0) ? m_pSubModel->numverts : MAXSTUDIOVERTS;
+			const int maxBones = (m_pStudioHeader && m_pStudioHeader->numbones > 0) ? min(m_pStudioHeader->numbones, g_studioMaxShaderBones) : g_studioMaxShaderBones;
+			int vertIdx = (ptricmds[0] >= 0 && ptricmds[0] < maxVerts) ? ptricmds[0] : 0;
+			int boneIdx = pvertbone[vertIdx];
+			if (boneIdx < 0 || boneIdx >= maxBones)
+				boneIdx = 0;
+
 #ifdef XASH_SHADER
-            VectorCopy(pstudioverts[ptricmds[0]], av);
+            VectorCopy(pstudioverts[vertIdx], av);
 #else
-            Matrix3x4_VectorTransform(g_bonestransform[pvertbone[ptricmds[0]]], pstudioverts[ptricmds[0]], av);
+            Matrix3x4_VectorTransform(g_bonestransform[boneIdx], pstudioverts[vertIdx], av);
 #endif
 
 #ifdef XASH_SHADER
-            const byte *pnormbone = ((const byte *)m_pStudioHeader + m_pSubModel->norminfoindex);
             VectorCopy(pstudionorms[ptricmds[1]], nv);
             if( g_nForceFaceFlags & STUDIO_NF_CHROME )
             {
@@ -1534,17 +1601,20 @@ static void R_StudioDrawMesh( short *ptricmds, float s, float t, float a, float 
 			if( g_nForceFaceFlags & STUDIO_NF_CHROME )
 			{
                 const byte *pnormbone = ((const byte *)m_pStudioHeader + m_pSubModel->norminfoindex);
-                Matrix3x4_VectorRotate( g_bonestransform[pnormbone[ptricmds[1]]], pstudionorms[ptricmds[1]], nv );
+                int nBoneIdx = pnormbone[ptricmds[1]];
+                if (nBoneIdx < 0 || nBoneIdx >= MAXSTUDIOBONES) nBoneIdx = 0;
+                Matrix3x4_VectorRotate( g_bonestransform[nBoneIdx], pstudionorms[ptricmds[1]], nv );
 				VectorMA( av, scale, nv, av );
 			}
 #endif
 
-			ASSERT( numArrayVerts < MAXARRAYVERTS );
+			if (numArrayVerts >= MAXARRAYVERTS - 1 || numArrayElems >= MAXARRAYVERTS * 6 - 3)
+				break;
 #ifdef XASH_SHADER
             {
                 R_MeshUV(ptricmds, vboattrs[numArrayVerts].coord, s, t);
                 VectorCopy(av, vboattrs[numArrayVerts].pos); // store off vertex
-                vboattrs[numArrayVerts].boneIdx = pvertbone[ptricmds[0]];
+                vboattrs[numArrayVerts].boneIdx = (float)boneIdx;
                 VectorCopy(nv, vboattrs[numArrayVerts].norm); // store off vertex
             }
 #else
@@ -1608,17 +1678,144 @@ static void R_StudioDrawMesh( short *ptricmds, float s, float t, float a, float 
 }
 
 #ifdef XASH_SHADER
+// CPU-skinning fixed-function fallback when GPU shader compilation fails or a model has more bones than GPU supports
+static void R_StudioDrawMeshFixed( short *ptricmds, float s, float t, float a, float scale )
+{
+	GLubyte alpha = (GLubyte)(bound(0.0f, a, 1.0f) * 255.0f);
+	int i;
+	uint numArrayVerts = 0;
+	uint numArrayElems = 0;
+
+	const byte *pvertbone = ((const byte *)m_pStudioHeader + m_pSubModel->vertinfoindex);
+	const byte *pnormbone = ((const byte *)m_pStudioHeader + m_pSubModel->norminfoindex);
+	const int maxVerts = (m_pSubModel && m_pSubModel->numverts > 0) ? m_pSubModel->numverts : MAXSTUDIOVERTS;
+	const int maxBones = (m_pStudioHeader && m_pStudioHeader->numbones > 0) ? min(m_pStudioHeader->numbones, MAXSTUDIOBONES) : MAXSTUDIOBONES;
+	const auto R_MeshUV = R_MeshUVFunc();
+
+	GLubyte meshColor[4];
+	if (RI.currententity->curstate.renderfx == kRenderFxWallHack)
+	{
+		meshColor[0] = alpha; meshColor[1] = 0; meshColor[2] = 0; meshColor[3] = 255;
+	}
+	else if (g_iRenderMode == kRenderTransColor || (g_nForceFaceFlags & STUDIO_NF_CHROME))
+	{
+		meshColor[0] = RI.currententity->curstate.rendercolor.r;
+		meshColor[1] = RI.currententity->curstate.rendercolor.g;
+		meshColor[2] = RI.currententity->curstate.rendercolor.b;
+		meshColor[3] = alpha;
+	}
+	else if (g_iRenderMode == kRenderTransAdd || (g_nForceFaceFlags & STUDIO_NF_FULLBRIGHT) || (g_nFaceFlags & STUDIO_NF_FULLBRIGHT))
+	{
+		meshColor[0] = 255; meshColor[1] = 255; meshColor[2] = 255; meshColor[3] = alpha;
+	}
+	else
+	{
+		meshColor[0] = (GLubyte)(bound(0.0f, g_studiolight.lightval.x, 1.0f) * 255.0f);
+		meshColor[1] = (GLubyte)(bound(0.0f, g_studiolight.lightval.y, 1.0f) * 255.0f);
+		meshColor[2] = (GLubyte)(bound(0.0f, g_studiolight.lightval.z, 1.0f) * 255.0f);
+		meshColor[3] = alpha;
+	}
+
+	while( ( i = *( ptricmds++ ) ) )
+	{
+		int vertexState = 0;
+		bool tri_strip = i >= 0;
+		if( !tri_strip ) i = -i;
+		r_stats.c_studio_polys += (i - 2);
+
+		for( ; i > 0; i--, ptricmds += 4 )
+		{
+			if (numArrayVerts >= MAXARRAYVERTS - 1 || numArrayElems >= MAXARRAYVERTS * 6 - 3)
+				break;
+
+			if( vertexState++ < 3 )
+			{
+				g_xarrayelems[numArrayElems++] = (unsigned short)numArrayVerts;
+			}
+			else if( tri_strip )
+			{
+				if( vertexState & 1 )
+				{
+					g_xarrayelems[numArrayElems++] = (unsigned short)(numArrayVerts - 2);
+					g_xarrayelems[numArrayElems++] = (unsigned short)(numArrayVerts - 1);
+					g_xarrayelems[numArrayElems++] = (unsigned short)numArrayVerts;
+				}
+				else
+				{
+					g_xarrayelems[numArrayElems++] = (unsigned short)(numArrayVerts - 1);
+					g_xarrayelems[numArrayElems++] = (unsigned short)(numArrayVerts - 2);
+					g_xarrayelems[numArrayElems++] = (unsigned short)numArrayVerts;
+				}
+			}
+			else
+			{
+				g_xarrayelems[numArrayElems++] = (unsigned short)(numArrayVerts - ( vertexState - 1 ));
+				g_xarrayelems[numArrayElems++] = (unsigned short)(numArrayVerts - 1);
+				g_xarrayelems[numArrayElems++] = (unsigned short)numArrayVerts;
+			}
+
+			int vertIdx = (ptricmds[0] >= 0 && ptricmds[0] < maxVerts) ? ptricmds[0] : 0;
+			int boneIdx = pvertbone[vertIdx];
+			if (boneIdx < 0 || boneIdx >= maxBones) boneIdx = 0;
+
+			vec3_t av, nv;
+			Matrix3x4_VectorTransform(g_bonestransform[boneIdx], pstudioverts[vertIdx], av);
+			if( g_nForceFaceFlags & STUDIO_NF_CHROME )
+			{
+				int nBoneIdx = pnormbone[ptricmds[1]];
+				if (nBoneIdx < 0 || nBoneIdx >= maxBones) nBoneIdx = 0;
+				Matrix3x4_VectorRotate(g_bonestransform[nBoneIdx], pstudionorms[ptricmds[1]], nv);
+				VectorMA(av, scale, nv, av);
+			}
+
+			R_MeshUV(ptricmds, g_xarraycoord[numArrayVerts], s, t);
+			VectorCopy(av, g_xarrayverts[numArrayVerts]);
+			memcpy(g_xarraycolor[numArrayVerts], meshColor, 4);
+			numArrayVerts++;
+		}
+	}
+
+	if (numArrayElems == 0)
+		return;
+
+	pglEnableClientState( GL_VERTEX_ARRAY );
+	pglVertexPointer( 3, GL_FLOAT, 0, g_xarrayverts );
+
+	pglEnableClientState( GL_TEXTURE_COORD_ARRAY );
+	pglTexCoordPointer( 2, GL_FLOAT, 0, g_xarraycoord );
+
+	if( !( g_nForceFaceFlags & STUDIO_NF_CHROME ) )
+	{
+		pglEnableClientState( GL_COLOR_ARRAY );
+		pglColorPointer( 4, GL_UNSIGNED_BYTE, 0, g_xarraycolor );
+	}
+
+	pglDrawElements( GL_TRIANGLES, numArrayElems, GL_UNSIGNED_SHORT, g_xarrayelems );
+
+	pglDisableClientState( GL_VERTEX_ARRAY );
+	pglDisableClientState( GL_TEXTURE_COORD_ARRAY );
+	if( !( g_nForceFaceFlags & STUDIO_NF_CHROME ) )
+		pglDisableClientState( GL_COLOR_ARRAY );
+}
+
 static void R_StudioSetupShader()
 {
 	if (!g_pstudioshader || !g_pstudioshader->program)
 		return;
+	const int uploadBones = m_pStudioHeader ? bound(1, m_pStudioHeader->numbones, g_studioMaxShaderBones) : g_studioMaxShaderBones;
 	pglUseProgramObjectARB(g_pstudioshader->program);
-	pglUniform1iARB(g_pstudioshader->uniform.texDiffuseMap, 0);
-	pglUniform4fARB(g_pstudioshader->uniform.texOffset, 0, 0, 1, 1);
-	pglUniformMatrix4fvARB(g_pstudioshader->uniform.muWVP, 1, GL_TRUE, (const float*)&RI.worldviewProjectionMatrix);
-	pglUniform4fvARB(g_pstudioshader->uniform.boneMat, 3 * MAXSTUDIOBONES, (const float*)g_bonestransform);
-	pglUniform1iARB(g_pstudioshader->uniform.texEnvMap, 5);
-	pglUniform4fvARB(g_pstudioshader->uniform.worldEye, 1, (const float*)&RI.vieworg);
+	if (g_pstudioshader->uniform.texDiffuseMap >= 0)
+		pglUniform1iARB(g_pstudioshader->uniform.texDiffuseMap, 0);
+	if (g_pstudioshader->uniform.texOffset >= 0)
+		pglUniform4fARB(g_pstudioshader->uniform.texOffset, 0, 0, 1, 1);
+	if (g_pstudioshader->uniform.muWVP >= 0)
+		pglUniformMatrix4fvARB(g_pstudioshader->uniform.muWVP, 1, GL_TRUE, (const float*)&RI.worldviewProjectionMatrix);
+	if (g_pstudioshader->uniform.boneMat >= 0)
+		pglUniform4fvARB(g_pstudioshader->uniform.boneMat, 3 * uploadBones, (const float*)g_bonestransform);
+	if (g_pstudioshader->uniform.texEnvMap >= 0)
+		pglUniform1iARB(g_pstudioshader->uniform.texEnvMap, 5);
+	if (g_pstudioshader->uniform.worldEye >= 0)
+		pglUniform4fvARB(g_pstudioshader->uniform.worldEye, 1, (const float*)&RI.vieworg);
 }
 
 static void R_StudioRestoreShader()
@@ -1637,47 +1834,69 @@ static void R_StudioDrawMeshes( mstudiotexture_t *ptexture, short *pskinref, flo
 {
 	int		j;
 	mstudiomesh_t	*pmesh;
+	const int numMeshes = min( m_pSubModel->nummesh, MAXSTUDIOMESHES );
 
 #ifdef XASH_SHADER
-	g_pstudioshader = &g_studioshadervariant[SSV_NORMAL];
-	R_StudioSetupShader();
+	const bool useShader = (g_studioshadervariant[SSV_NORMAL].program != 0) &&
+		(!m_pStudioHeader || m_pStudioHeader->numbones <= g_studioMaxShaderBones);
+	if (useShader)
+	{
+		g_pstudioshader = &g_studioshadervariant[SSV_NORMAL];
+		R_StudioSetupShader();
+	}
+	else
+	{
+		g_pstudioshader = nullptr;
+		R_StudioRestoreShader();
+	}
 #endif
 
-	for( j = 0; j < m_pSubModel->nummesh; j++ )
+	for( j = 0; j < numMeshes; j++ )
 	{
 		float	s, t, alpha;
 		short	*ptricmds;
 
 		pmesh = g_sortedMeshes[j].mesh;
+		if( !pmesh )
+			continue;
+		if( pmesh->skinref < 0 || pmesh->skinref >= m_pTextureHeader->numskinref )
+			continue;
+		int texIdx = pskinref[pmesh->skinref];
+		if( texIdx < 0 || texIdx >= m_pTextureHeader->numtextures )
+			continue;
 		ptricmds = (short *)((byte *)m_pStudioHeader + pmesh->triindex);
 
-		const auto& attr = xe::TexLru_GetAttr(&ptexture[pskinref[pmesh->skinref]]);
+		const auto& attr = xe::TexLru_GetAttr(&ptexture[texIdx]);
 		if(xe::TexLru_Upload(attr.index))
-			xe::TexLru_UpdateAttr(&ptexture[pskinref[pmesh->skinref]]);
+			xe::TexLru_UpdateAttr(&ptexture[texIdx]);
 		float envBrightMul = 1;
 		float envBrightAdd = 0;
 
 #ifdef XASH_SHADER
-		auto desired_shader = &g_studioshadervariant[SSV_NORMAL];
-		bool use_cubemap = xe::CubeMap_Bind(&ptexture[pskinref[pmesh->skinref]]);
-		if (use_cubemap)
+		bool use_cubemap = false;
+		if (useShader)
 		{
-			desired_shader = &g_studioshadervariant[SSV_CUBEMAP];
-			// disabled due to strange looking
-			envBrightMul = 1; // xe::CubeMap_envBrightMul();
-			envBrightAdd = 0; // xe::CubeMap_envBrightAdd();
-		}
+			auto desired_shader = &g_studioshadervariant[SSV_NORMAL];
+			use_cubemap = (g_studioshadervariant[SSV_CUBEMAP].program != 0) && xe::CubeMap_Bind(&ptexture[texIdx]);
+			if (use_cubemap)
+			{
+				desired_shader = &g_studioshadervariant[SSV_CUBEMAP];
+				// disabled due to strange looking
+				envBrightMul = 1; // xe::CubeMap_envBrightMul();
+				envBrightAdd = 0; // xe::CubeMap_envBrightAdd();
+			}
 
-		if (g_pstudioshader != desired_shader)
-		{
-			g_pstudioshader = desired_shader;
-			R_StudioSetupShader();
+			if (g_pstudioshader != desired_shader)
+			{
+				g_pstudioshader = desired_shader;
+				R_StudioSetupShader();
+			}
 		}
 #endif
 
 		g_nFaceFlags = attr.flags;
-		s = 1.0f / (float)attr.width;
-		t = 1.0f / (float)attr.height;
+		s = (attr.width > 0) ? (1.0f / (float)attr.width) : 0.0f;
+		t = (attr.height > 0) ? (1.0f / (float)attr.height) : 0.0f;
 
 		if( g_iRenderMode != kRenderTransAdd )
 			pglDepthMask( GL_TRUE );
@@ -1851,42 +2070,53 @@ static void R_StudioDrawMeshes( mstudiotexture_t *ptexture, short *pskinref, flo
 			pglStencilFunc(GL_ALWAYS, 1, 0xFF); //����Ƭ�ζ�Ҫд��ģ�建��
 		}
 #ifdef XASH_SHADER
-        vec3_t colormix = g_studiolight.lightcolor;
-        if (RI.currententity->curstate.renderfx == kRenderFxWallHack) //kRenderWallHack
-        {
-            colormix = { alpha, 0, 0 };
-        }
-        else if (g_iRenderMode == kRenderTransColor || (g_nForceFaceFlags & STUDIO_NF_CHROME))
-        {
-            colormix = { RI.currententity->curstate.rendercolor.r / 255.0f, RI.currententity->curstate.rendercolor.g / 255.0f, RI.currententity->curstate.rendercolor.b / 255.0f };
-        }
-        float ambient = (192 - g_studiolight.ambientlight) / 255.0f;
-        float shadeLight = 0; // - g_studiolight.shadelight / (255.0f);
-        vec3_t dLightDir = g_studiolight.lightvec;
-
-        if((g_nForceFaceFlags & STUDIO_NF_FULLBRIGHT))
-        {
-            ambient = 1;
-            shadeLight = 0;
-        }
-
-        pglUniform4fARB(g_pstudioshader->uniform.colorMix, colormix.x, colormix.y, colormix.z, envBrightMul);
-        pglUniform4fARB(g_pstudioshader->uniform.lightInfo, alpha, ambient, shadeLight, 0);
-        pglUniform4fvARB(g_pstudioshader->uniform.dLightDir, 1, (const float *)&dLightDir);
-		if (use_cubemap)
+		if (useShader && g_pstudioshader && g_pstudioshader->program)
 		{
-			pglUniform4fARB(g_pstudioshader->uniform.glowColor, 1, 1, 1, envBrightAdd);
-			
-		}
-#endif
+			vec3_t colormix = g_studiolight.lightcolor;
+			if (RI.currententity->curstate.renderfx == kRenderFxWallHack) //kRenderWallHack
+			{
+				colormix = { alpha, 0, 0 };
+			}
+			else if (g_iRenderMode == kRenderTransColor || (g_nForceFaceFlags & STUDIO_NF_CHROME))
+			{
+				colormix = { RI.currententity->curstate.rendercolor.r / 255.0f, RI.currententity->curstate.rendercolor.g / 255.0f, RI.currententity->curstate.rendercolor.b / 255.0f };
+			}
+			float ambient = (192 - g_studiolight.ambientlight) / 255.0f;
+			float shadeLight = 0; // - g_studiolight.shadelight / (255.0f);
+			vec3_t dLightDir = g_studiolight.lightvec;
+
+			if((g_nForceFaceFlags & STUDIO_NF_FULLBRIGHT))
+			{
+				ambient = 1;
+				shadeLight = 0;
+			}
+
+			if (g_pstudioshader->uniform.colorMix >= 0)
+				pglUniform4fARB(g_pstudioshader->uniform.colorMix, colormix.x, colormix.y, colormix.z, envBrightMul);
+			if (g_pstudioshader->uniform.lightInfo >= 0)
+				pglUniform4fARB(g_pstudioshader->uniform.lightInfo, alpha, ambient, shadeLight, 0);
+			if (g_pstudioshader->uniform.dLightDir >= 0)
+				pglUniform4fvARB(g_pstudioshader->uniform.dLightDir, 1, (const float *)&dLightDir);
+			if (use_cubemap && g_pstudioshader->uniform.glowColor >= 0)
+			{
+				pglUniform4fARB(g_pstudioshader->uniform.glowColor, 1, 1, 1, envBrightAdd);
+			}
 #ifdef XASH_SHADER_VBO
-        xe::StudioLru_BindVBO(m_pStudioHeader, m_pSubModel, j, !(g_nForceFaceFlags & STUDIO_NF_CHROME));
-        if(!xe::StudioLru_HasCachedData())
-        {
-			R_StudioDrawMesh(ptricmds, s, t, alpha, scale);
-        }
-		xe::StudioLru_DrawMesh();
-		xe::StudioLru_UnbindVBO();
+			xe::StudioLru_BindVBO(m_pStudioHeader, m_pSubModel, j, !(g_nForceFaceFlags & STUDIO_NF_CHROME));
+			if(!xe::StudioLru_HasCachedData())
+			{
+				R_StudioDrawMesh(ptricmds, s, t, alpha, scale);
+			}
+			xe::StudioLru_DrawMesh();
+			xe::StudioLru_UnbindVBO();
+#else
+			R_StudioDrawMesh( ptricmds, s, t, alpha, scale );
+#endif
+		}
+		else
+		{
+			R_StudioDrawMeshFixed( ptricmds, s, t, alpha, scale );
+		}
 #else
 		R_StudioDrawMesh( ptricmds, s, t, alpha, scale );
 #endif
@@ -1950,9 +2180,23 @@ static void GAME_EXPORT R_StudioDrawPoints( void )
 		scale = RI.currententity->curstate.renderamt * (1.0f / 255.0f);
 	}
 
-	for( int j = 0; j < m_pSubModel->nummesh; j++ )
+	const int numMeshes = min( m_pSubModel->nummesh, MAXSTUDIOMESHES );
+	for( int j = 0; j < numMeshes; j++ )
 	{
-        auto &&attr = xe::TexLru_GetAttr(&ptexture[pskinref[pmesh[j].skinref]]);
+		if (pmesh[j].skinref < 0 || pmesh[j].skinref >= m_pTextureHeader->numskinref)
+		{
+			g_sortedMeshes[j].mesh = nullptr;
+			g_sortedMeshes[j].flags = 0;
+			continue;
+		}
+		int texIdx = pskinref[pmesh[j].skinref];
+		if (texIdx < 0 || texIdx >= m_pTextureHeader->numtextures)
+		{
+			g_sortedMeshes[j].mesh = nullptr;
+			g_sortedMeshes[j].flags = 0;
+			continue;
+		}
+        auto &&attr = xe::TexLru_GetAttr(&ptexture[texIdx]);
 		g_nFaceFlags = attr.flags;
 
 		// fill in sortedmesh info
@@ -1979,7 +2223,7 @@ static void GAME_EXPORT R_StudioDrawPoints( void )
 	if( r_studio_sort_textures->integer )
 	{
 		// sort opaque and translucent for right results
-		std::sort( g_sortedMeshes, g_sortedMeshes + m_pSubModel->nummesh, R_StudioMeshCompare );
+		std::sort( g_sortedMeshes, g_sortedMeshes + numMeshes, R_StudioMeshCompare );
 	}
 
 	R_StudioDrawMeshes( ptexture, pskinref, scale );
@@ -2297,6 +2541,10 @@ static model_t *GAME_EXPORT R_StudioSetupPlayerModel( int index )
 
 	cl.playermodels[index] = Mod_ForName( modelpath, false );
 
+	if( !cl.playermodels[index] )
+		cl.playermodels[index] = Mod_ForName( "models/player/urban/urban.mdl", false );
+	if( !cl.playermodels[index] )
+		cl.playermodels[index] = Mod_ForName( "models/player/terror/terror.mdl", false );
 	if( !cl.playermodels[index] )
 		cl.playermodels[index] = Mod_ForName( "models/player.mdl", false );
 

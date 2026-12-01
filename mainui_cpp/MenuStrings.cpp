@@ -54,12 +54,12 @@ EMPTY_STRINGS_2, // 182..183
 "Mouse sensitivity", // 184
 EMPTY_STRINGS_1, // 185
 EMPTY_STRINGS_2, // 186..187
-"返回游戏", // 188
-"单机试玩", // 189
+"Quay lại trận đấu", // 188
+"Chơi đơn với Bot", // 189
 EMPTY_STRINGS_1,	// 190
 "Load a previously saved game.", // 191
 "Load a saved game, save the current game.", // 192
-"游戏设置", // 193
+"Cài đặt trò chơi", // 193
 EMPTY_STRINGS_20, // 194..213
 EMPTY_STRINGS_20, // 214..233
 "Starting a Hazard Course will exit\nany current game, OK to exit?", // 234
@@ -153,10 +153,10 @@ static void UI_InitAliasStrings( void )
 	sprintf( token, "Play %s on the 'difficult' skill setting", gMenu.m_gameinfo.title );
 	MenuStrings[IDS_NEWGAME_DIFFICULTHELP] = StringCopy( token );
 
-	sprintf( token, "退出 %s", gMenu.m_gameinfo.title );
+	sprintf( token, "Thoát %s", gMenu.m_gameinfo.title );
 	MenuStrings[IDS_MAIN_QUITHELP] = StringCopy( token );
 
-	sprintf( token, "联机游戏" );
+	sprintf( token, "Chơi trực tuyến" );
 	MenuStrings[IDS_MAIN_MULTIPLAYERHELP] = StringCopy( token );
 }
 
@@ -170,7 +170,8 @@ static void Localize_AddToDictionary( const char *name, const char *lang )
 
 	if( unicodeBuf ) // no problem, so read it.
 	{
-		int ansiLength = unicodeLength / 2;
+		// UTF-8 can expand up to 3 bytes per UTF-16 code unit (e.g. Vietnamese diacritics)
+		int ansiLength = unicodeLength * 2 + 4;
 		char *afile = new char[ansiLength]; // save original pointer, so we can free it later
 		char *pfile = afile;
 		char token[4096];
@@ -261,7 +262,7 @@ static void Localize_Init( void )
 
 	memset( hashed_cmds, 0, sizeof( hashed_cmds ) );
 
-	// first is lowest in priority
+	// first is lowest in priority (English base fallback)
 	if( strcmp( gamedir, "gameui" )) // just for case
 		Localize_AddToDictionary( "gameui", "english" );
 
@@ -269,6 +270,18 @@ static void Localize_Init( void )
 
 	if( strcmp( gamedir, "valve" ))
 		Localize_AddToDictionary( gamedir,  "english" );
+
+	// Overlay Vietnamese localization on top (highest priority)
+	if( strcmp( gamedir, "gameui" ))
+		Localize_AddToDictionary( "gameui", "vietnamese" );
+
+	Localize_AddToDictionary( "valve", "vietnamese" );
+
+	if( strcmp( gamedir, "valve" ))
+		Localize_AddToDictionary( gamedir, "vietnamese" );
+
+	Localize_AddToDictionary( "csmoe", "vietnamese" );
+	Localize_AddToDictionary( "cso", "vietnamese" );
 }
 
 static void Localize_Free( void )

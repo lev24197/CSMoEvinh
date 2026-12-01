@@ -33,7 +33,7 @@ namespace sv {
                     wchar_t buffer[1024];
                     int buffer_len = V_UTF8ToUnicode(line.c_str(), buffer, sizeof(buffer)) / sizeof(wchar_t);
 
-                    singleton.emplace_back(buffer, L"（哔~）"); // L"※"
+                    singleton.emplace_back(buffer, L"(***)"); // L"※"
                     std::push_heap(singleton.begin(), singleton.end());
 
                     if(buffer_len >= 3 && buffer_len <= 7)
@@ -42,13 +42,13 @@ namespace sv {
 
                             if(pinyin.first.length() >= 3)
                             {
-                                singleton.emplace_back(pinyin.first, L"（哔~）");
+                                singleton.emplace_back(pinyin.first, L"(***)");
                                 std::push_heap(singleton.begin(), singleton.end());
                             }
 
                             if(pinyin.second.length() >= 6)
                             {
-                                singleton.emplace_back(pinyin.second, L"（哔~）");
+                                singleton.emplace_back(pinyin.second, L"(***)");
                                 std::push_heap(singleton.begin(), singleton.end());
                             }
                         }

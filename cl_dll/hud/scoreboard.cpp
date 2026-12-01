@@ -359,25 +359,25 @@ void CHudScoreboard::DrawScoreNew(bool bDivideTeam)
 
 			if (g_PlayerExtraInfo[id].dead)
 			{
-				sprintf(szBuf, "死亡");
+				sprintf(szBuf, "Chết");
 				DrawUtils::DrawHudStringReverse(x + (iStartW / 2) - 5 - 220, y + offsetY, 0, szBuf, r, g, b, flScale);
 			}
 			else if (g_PlayerExtraInfo[id].has_c4)
 			{
-				sprintf(szBuf, "炸弹");
+				sprintf(szBuf, "C4");
 				DrawUtils::DrawHudStringReverse(x + (iStartW / 2) - 5 - 220, y + offsetY, 0, szBuf, r, g, b, flScale);
 			}
 			else if (g_PlayerExtraInfo[id].vip)
 			{
 				if(gHUD.m_iModRunning == MOD_ZB3 || gHUD.m_iModRunning == MOD_ZBZ)
-					sprintf(szBuf, "英雄");
+					sprintf(szBuf, "Anh Hùng");
 				else
 					sprintf(szBuf, "VIP");
 				DrawUtils::DrawHudStringReverse(x + (iStartW / 2) - 5 - 220, y + offsetY, 0, szBuf, r, g, b, flScale);
 			}
 			else if (g_PlayerExtraInfo[id].zombie)
 			{
-				sprintf(szBuf, "僵尸");
+				sprintf(szBuf, "Zombie");
 				DrawUtils::DrawHudStringReverse(x + (iStartW / 2) - 5 - 220, y + offsetY, 0, szBuf, r, g, b, flScale);
 			}
 
@@ -405,11 +405,11 @@ void CHudScoreboard::DrawScoreNew(bool bDivideTeam)
 
 
 		std::tie(r, g, b, a) = std::make_tuple(255, 188, 0, 255);
-		sprintf(szBuf, "杀敌");
+		sprintf(szBuf, "Hạ gục");
 		DrawUtils::DrawHudStringReverse(x + (iStartW / 2) - 5 - 145, y + 80 + iCharHeightOffset, 0, szBuf, r, g, b, flScale);
-		sprintf(szBuf, "死亡");
+		sprintf(szBuf, "Chết");
 		DrawUtils::DrawHudStringReverse(x + (iStartW / 2) - 5 - 75, y + 80 + iCharHeightOffset, 0, szBuf, r, g, b, flScale);
-		sprintf(szBuf, "延迟");
+		sprintf(szBuf, "Ping");
 		DrawUtils::DrawHudStringReverse(x + (iStartW / 2) - 5 - 5, y + 80 + iCharHeightOffset, 0, szBuf, r, g, b, flScale);
 
 		gEngfuncs.pfnFillRGBA(x + 9, y + 96, (iStartW / 2) - 16, 1, 172, 104, 0, 255);
@@ -418,9 +418,9 @@ void CHudScoreboard::DrawScoreNew(bool bDivideTeam)
 		{
 			const bool bIsZombieMode = gHUD.m_iModRunning == MOD_ZB1 || gHUD.m_iModRunning == MOD_ZB2 || gHUD.m_iModRunning == MOD_ZB3 || gHUD.m_iModRunning == MOD_ZB4 || gHUD.m_iModRunning == MOD_ZBB || gHUD.m_iModRunning == MOD_ZBZ;
 			if (iColumn == 2)
-				sprintf(szBuf, "%s  (%d)", bIsZombieMode ? "人类" : "CT", iPlayerCount);
+				sprintf(szBuf, "%s  (%d)", bIsZombieMode ? "Con Người" : "CT", iPlayerCount);
 			else
-				sprintf(szBuf, "%s  (%d)", bIsZombieMode ? "僵尸" : "TR", iPlayerCount);
+				sprintf(szBuf, "%s  (%d)", bIsZombieMode ? "Zombie" : "TR", iPlayerCount);
 
 			DrawUtils::DrawHudString(x + 105, y + 110 + iCharHeightOffset, 1000, szBuf, r, g, b, flScale);
 
@@ -443,13 +443,13 @@ void CHudScoreboard::DrawScoreNew(bool bDivideTeam)
 		else if (!bDivideTeam && iPlayerCount)
 		{
 			if (iColumn == 2)
-				sprintf(szBuf, "%s  (%d)", bIsZombieMode ? "人类" : "CT", g_PlayerExtraInfo[SortedId[0]].frags);
+				sprintf(szBuf, "%s  (%d)", bIsZombieMode ? "Con Người" : "CT", g_PlayerExtraInfo[SortedId[0]].frags);
 			else
-				sprintf(szBuf, "%s  (%d)", bIsZombieMode ? "僵尸" : "TR", g_PlayerExtraInfo[SortedId[0]].frags);
+				sprintf(szBuf, "%s  (%d)", bIsZombieMode ? "Zombie" : "TR", g_PlayerExtraInfo[SortedId[0]].frags);
 
 			DrawUtils::DrawHudString(x + 105, y + 110 + iCharHeightOffset, 1000, szBuf, r, g, b, flScale);
 
-			sprintf(szBuf, "%d (%s)", g_TeamInfo[iColumn == 1 ? 1 : 0].frags, "Rounds");
+			sprintf(szBuf, "%d (%s)", g_TeamInfo[iColumn == 1 ? 1 : 0].frags, "Vòng");
 			DrawUtils::DrawHudStringReverse(x + (iStartW / 2) - 5 - 2, y + 110 + iCharHeightOffset, 0, szBuf, r, g, b, flScale);
 
 			gEngfuncs.pfnFillRGBA(x + 10, y + 125, (iStartW / 2) - 15, 1, 188, 112, 0, 255);
@@ -490,7 +490,7 @@ void CHudScoreboard::DrawScoreNew(bool bDivideTeam)
 			if (iPlayerCount)
 			{
 				std::tie(r, g, b, a) = std::make_tuple(255, 188, 0, 255);
-				DrawUtils::DrawHudString(x + 35, y + iStartH - 212, (iStartW / 2) - 49 - (x + 35), "观察者", r, g, b, flScale);
+				DrawUtils::DrawHudString(x + 35, y + iStartH - 212, (iStartW / 2) - 49 - (x + 35), "Khán giả", r, g, b, flScale);
 				gEngfuncs.pfnFillRGBA(x + 19, y + iStartH - 212, (iStartW / 2) - 49, 1, 188, 112, 0, 255);
 			}
 		}

@@ -2,9 +2,12 @@
 #include "util.h"
 #include "cbase.h"
 #include "player.h"
+#include "player/player_mod_strategy.h"
 #include "monsters.h"
 #include "weapons.h"
 #include "client.h"
+#include "game.h"
+#include "gamemode/mods.h"
 #include "weapons_moe_buy.h"
 #if 0 // TODO(CSNZ): enable when wpn_patroldrone is implemented
 #include "wpn_shared/wpn_patroldrone.h"
@@ -1237,6 +1240,11 @@ bool IsPrimaryWeapon(int id)
 	case WEAPON_ASCALON5:
 	case WEAPON_DEMONICVIPER:
 	case WEAPON_FREEZEBURN:
+	case WEAPON_THANATOS3:
+	case WEAPON_THANATOS7:
+	case WEAPON_VULCANUS7:
+	case WEAPON_VULCANUS11:
+	case WEAPON_CHAINSAWEX:
 		return true;
 	default:
 		break;
@@ -1461,25 +1469,65 @@ bool HasPlayerItem(CBasePlayer *pPlayer, const char *pszCheckItem)
 	return false;
 }
 
+static bool MoE_IsFreeWeaponsMode()
+{
+	if (free_weapons.value > 0.0f)
+		return true;
+	if (g_pModRunning && g_pModRunning->DamageTrack() == DT_ZB)
+		return true;
+	if (gamemode.string && (!Q_stricmp(gamemode.string, "dm") || !Q_stricmp(gamemode.string, "tdm") || !Q_stricmp(gamemode.string, "gd")))
+		return true;
+	return false;
+}
+
+static const char* MoE_StripWeaponPrefix(const char* name)
+{
+	if (!name)
+		return "";
+	if (!Q_strnicmp(name, "weapon_", 7))
+		return name + 7;
+	if (!Q_strnicmp(name, "knife_", 6))
+		return name + 6;
+	return name;
+}
+
 bool MoE_HandleBuyCommands(CBasePlayer* pPlayer, const char* pszCommand)
 {
+	if (!pPlayer || !pszCommand || !pszCommand[0])
+		return false;
+
 	if (!pPlayer->CanPlayerBuy(true))
 		return false;
 
-	if (HasPlayerItem(pPlayer, pszCommand)) {
-		ClientPrint(pPlayer->pev, HUD_PRINTCENTER, "#Cstrike_Already_Own_Weapon");
-		return false;
-	}
+	// Match exact classname (case-insensitive) first, then short alias (without weapon_/knife_ prefix)
 	auto iter = std::find_if(std::begin(g_MoEWeaponBuyInfo), std::end(g_MoEWeaponBuyInfo),
 		[pszCommand](const MoEWeaponBuyInfo_s& info) {
-			return !strcmp(info.pszClassName, pszCommand);
+			return info.pszClassName && !Q_stricmp(info.pszClassName, pszCommand);
 		});
+
+	if (iter == std::end(g_MoEWeaponBuyInfo))
+	{
+		const char* pszShort = MoE_StripWeaponPrefix(pszCommand);
+		iter = std::find_if(std::begin(g_MoEWeaponBuyInfo), std::end(g_MoEWeaponBuyInfo),
+			[pszShort](const MoEWeaponBuyInfo_s& info) {
+				if (!info.pszClassName)
+					return false;
+				return !Q_stricmp(MoE_StripWeaponPrefix(info.pszClassName), pszShort);
+			});
+	}
 
 	if (iter == std::end(g_MoEWeaponBuyInfo)) {
 		return false;
 	}
 
-	if (pPlayer->m_iAccount < iter->iCost && iter->iID != WEAPON_PATROLDRONE) {
+	if (HasPlayerItem(pPlayer, iter->pszClassName)) {
+		ClientPrint(pPlayer->pev, HUD_PRINTCENTER, "#Cstrike_Already_Own_Weapon");
+		return false;
+	}
+
+	const int iEffectiveCost = MoE_IsFreeWeaponsMode() ? 0 : iter->iCost;
+
+	if (pPlayer->m_iAccount < iEffectiveCost && iter->iID != WEAPON_PATROLDRONE) {
 		ClientPrint(pPlayer->pev, HUD_PRINTCENTER, "#Not_Enough_Money");
 		BlinkAccount(pPlayer, 2);
 
@@ -1499,162 +1547,146 @@ bool MoE_HandleBuyCommands(CBasePlayer* pPlayer, const char* pszCommand)
 			return false;
 	}
 
+	bool bHadKnifeActive = false;
+
 	switch (iter->iSlot) {
 		case PRIMARY_WEAPON_SLOT:
 			DropPrimary(pPlayer);
 			break;
-		case PISTOL_SLOT :
-				DropSecondary(pPlayer);
+		case PISTOL_SLOT:
+			DropSecondary(pPlayer);
 			break;
 		case KNIFE_SLOT:
-			if (pPlayer->m_rgpPlayerItems[KNIFE_SLOT]) {
-				if (!strcmp(iter->pszClassName, "csgo_zeus"))
+			if (!Q_stricmp(iter->pszClassName, "csgo_zeus") || !Q_stricmp(iter->pszClassName, "weapon_csgo_zeus"))
+			{
+				// Zeus sits alongside the player's knife
+			}
+			else
+			{
+				CBasePlayerItem* pOldKnife = pPlayer->m_rgpPlayerItems[KNIFE_SLOT];
+				while (pOldKnife)
 				{
+					CBasePlayerItem* pNextKnife = pOldKnife->m_pNext;
+					if (!FClassnameIs(pOldKnife->pev, "csgo_zeus") && !FClassnameIs(pOldKnife->pev, "weapon_csgo_zeus"))
+					{
+						if (pPlayer->m_pActiveItem == pOldKnife)
+						{
+							bHadKnifeActive = true;
+							pOldKnife->Holster();
+							pPlayer->m_pActiveItem = nullptr;
+						}
+						pPlayer->RemovePlayerItem(pOldKnife);
+						pOldKnife->Kill();
+					}
+					pOldKnife = pNextKnife;
 				}
-				else
-				{
-					pPlayer->RemovePlayerItem(pPlayer->m_rgpPlayerItems[KNIFE_SLOT]);
-					pPlayer->m_iKnifeID = AliasToKnifeType(iter->pszClassName);
-				}
+				pPlayer->m_iKnifeID = AliasToKnifeType(iter->pszClassName);
 			}
 			break;
 		case GRENADE_SLOT:
-			{		
-					bool bGrenadeChanged = pPlayer->m_iGrenadeID != iter->iID;
-					bool bWasActiveItem = pPlayer->m_pActiveItem && 
-						(pPlayer->m_pActiveItem->m_iId == WEAPON_HEGRENADE || 
-						pPlayer->m_pActiveItem->m_iId == WEAPON_PATROLDRONE || 
-						pPlayer->m_pActiveItem->m_iId == WEAPON_DIVINETITAN || 
-						pPlayer->m_pActiveItem->m_iId == WEAPON_BUNKERBUSTER ||
-						pPlayer->m_pActiveItem->m_iId == WEAPON_SBMINE ||
-						pPlayer->m_pActiveItem->m_iId == WEAPON_CLAYMORE);
+			{
+				bool bGrenadeChanged = pPlayer->m_iGrenadeID != iter->iID;
+				bool bWasActiveItem = pPlayer->m_pActiveItem &&
+					(pPlayer->m_pActiveItem->m_iId == WEAPON_HEGRENADE ||
+					pPlayer->m_pActiveItem->m_iId == WEAPON_PATROLDRONE ||
+					pPlayer->m_pActiveItem->m_iId == WEAPON_DIVINETITAN ||
+					pPlayer->m_pActiveItem->m_iId == WEAPON_BUNKERBUSTER ||
+					pPlayer->m_pActiveItem->m_iId == WEAPON_SBMINE ||
+					pPlayer->m_pActiveItem->m_iId == WEAPON_CLAYMORE);
 
-					if (iter->iID == WEAPON_PATROLDRONE)
-					{
-						CBasePlayerWeapon* pGrenade = (CBasePlayerWeapon*)pPlayer->m_rgpPlayerItems[GRENADE_SLOT];
-						//buy patroldrone ammo
-						while (pGrenade)
-						{
-#if 0 // TODO(CSNZ): enable when wpn_patroldrone is implemented
-							if (pGrenade->m_iId == WEAPON_PATROLDRONE)
-							{
-								//add clip
-								if (pPlayer->m_iAccount < 500) {
-									ClientPrint(pPlayer->pev, HUD_PRINTCENTER, "#Not_Enough_Money");
-									BlinkAccount(pPlayer, 2);
-									return false;
-								}
-
-								if (pPlayer->m_rgAmmo[pGrenade->m_iPrimaryAmmoType] >= PATROLDRONE_MAX_CLIP)
-								{
-									//full ammo
-									ClientPrint(pPlayer->pev, HUD_PRINTCENTER, "#Cstrike_Already_Own_Weapon");
-									return false;
-								}
-
-								CPatrolDrone* pLinkWeapon = dynamic_cast<CPatrolDrone*>(pGrenade);
-								pPlayer->m_rgAmmo[pLinkWeapon->m_iPrimaryAmmoType]++;
-								for (int i = 0; i < PATROLDRONE_MAX_CLIP; i++)
-								{
-									if (pLinkWeapon->m_iClipAmmo[i] == -1)
-									{
-										pLinkWeapon->m_iClipAmmo[i] = 0;
-										MESSAGE_BEGIN(MSG_ONE, gmsgMPToCL, NULL, pPlayer->pev);
-										WRITE_BYTE(24);
-										WRITE_BYTE(i);
-										WRITE_SHORT(pLinkWeapon->m_iClipAmmo[i]);
-										WRITE_BYTE(PATROLDRONE_OFF);
-										MESSAGE_END();
-										break;
-									}
-								}
-								pPlayer->AddAccount(-500);
-								pPlayer->BuildRebuyStruct();
-
-								return true;
-							}
-#endif
-
-							pGrenade = (CBasePlayerWeapon*)pGrenade->m_pNext;
-						}
+				if (bGrenadeChanged)
+				{
+					if (pPlayer->m_iAccount < iEffectiveCost) {
+						ClientPrint(pPlayer->pev, HUD_PRINTCENTER, "#Not_Enough_Money");
+						BlinkAccount(pPlayer, 2);
+						return false;
 					}
 
-					if (bGrenadeChanged)
+					CBasePlayerWeapon* pGrenade = (CBasePlayerWeapon*)pPlayer->m_rgpPlayerItems[GRENADE_SLOT];
+					std::vector<CBasePlayerWeapon*> GrenadesToRemove;
+
+					while (pGrenade)
 					{
-						if (pPlayer->m_iAccount < iter->iCost) {
-							ClientPrint(pPlayer->pev, HUD_PRINTCENTER, "#Not_Enough_Money");
-							BlinkAccount(pPlayer, 2);
-
-							return false;
-						}
-
-						CBasePlayerWeapon* pGrenade = (CBasePlayerWeapon*)pPlayer->m_rgpPlayerItems[GRENADE_SLOT];
-						std::vector<CBasePlayerWeapon*> GrenadesToRemove;
-
-						while (pGrenade)
+						if (pGrenade->m_iId == WEAPON_HEGRENADE ||
+							pGrenade->m_iId == WEAPON_PATROLDRONE ||
+							pGrenade->m_iId == WEAPON_DIVINETITAN ||
+							pGrenade->m_iId == WEAPON_BUNKERBUSTER ||
+							pGrenade->m_iId == WEAPON_SBMINE ||
+							pGrenade->m_iId == WEAPON_CLAYMORE)
 						{
-							if (pGrenade->m_iId == WEAPON_HEGRENADE ||
-								pGrenade->m_iId == WEAPON_PATROLDRONE ||
-								pGrenade->m_iId == WEAPON_DIVINETITAN ||
-								pGrenade->m_iId == WEAPON_BUNKERBUSTER ||
-								pGrenade->m_iId == WEAPON_SBMINE ||
-								pGrenade->m_iId == WEAPON_CLAYMORE)
+							if (pPlayer->m_pActiveItem == pGrenade)
 							{
-								pGrenade->Kill();
-
-								GrenadesToRemove.push_back(pGrenade);
+								pGrenade->Holster();
+								pPlayer->m_pActiveItem = nullptr;
 							}
-
-							pGrenade = (CBasePlayerWeapon*)pGrenade->m_pNext;
+							pGrenade->Kill();
+							GrenadesToRemove.push_back(pGrenade);
 						}
-
-						for (auto iter : GrenadesToRemove)
-						{
-							pPlayer->RemovePlayerItem(iter);
-						}
+						pGrenade = (CBasePlayerWeapon*)pGrenade->m_pNext;
 					}
 
-					pPlayer->m_iGrenadeID = AliasToGrenadeType(iter->pszClassName);
-
-					pPlayer->GiveNamedItem(iter->pszClassName);
-					pPlayer->AddAccount(-iter->iCost);
-					pPlayer->BuildRebuyStruct();
-
-					if (bGrenadeChanged && bWasActiveItem)
+					for (auto pRem : GrenadesToRemove)
 					{
-						// client->SelectItem("weapon_hegrenade");
-						CBasePlayerItem* pGrenade = pPlayer->m_rgpPlayerItems[GRENADE_SLOT];
-
-						while (pGrenade)
-						{
-							if (pGrenade->m_iId == WEAPON_HEGRENADE ||
-								pGrenade->m_iId == WEAPON_PATROLDRONE ||
-								pGrenade->m_iId == WEAPON_DIVINETITAN ||
-								pGrenade->m_iId == WEAPON_BUNKERBUSTER ||
-								pGrenade->m_iId == WEAPON_SBMINE ||
-								pGrenade->m_iId == WEAPON_CLAYMORE)
-							{
-								pPlayer->m_pActiveItem = pGrenade;
-
-								break;
-							}
-
-							pGrenade = pGrenade->m_pNext;
-						}
+						pPlayer->RemovePlayerItem(pRem);
 					}
+				}
 
-					return true;				
+				pPlayer->m_iGrenadeID = AliasToGrenadeType(iter->pszClassName);
+				pPlayer->GiveNamedItem(iter->pszClassName);
+				if (iEffectiveCost > 0)
+					pPlayer->AddAccount(-iEffectiveCost);
+				pPlayer->BuildRebuyStruct();
+
+				if (bGrenadeChanged && bWasActiveItem)
+				{
+					CBasePlayerItem* pGrenade = pPlayer->m_rgpPlayerItems[GRENADE_SLOT];
+					while (pGrenade)
+					{
+						if (FClassnameIs(pGrenade->pev, iter->pszClassName))
+						{
+							pPlayer->SelectItem(iter->pszClassName);
+							break;
+						}
+						pGrenade = pGrenade->m_pNext;
+					}
+				}
+
+				return true;
 			}
-
-			break;
 		default:
 			break;
 	}
 
 	pPlayer->GiveNamedItem(iter->pszClassName);
-	pPlayer->AddAccount(-iter->iCost);
-	pPlayer->BuildRebuyStruct();
+	if (iEffectiveCost > 0)
+		pPlayer->AddAccount(-iEffectiveCost);
 
+	// Grant reserve ammo immediately for newly bought primary/pistol weapons
+	if (iter->iSlot == PRIMARY_WEAPON_SLOT || iter->iSlot == PISTOL_SLOT)
+	{
+		CBasePlayerItem* pBought = pPlayer->m_rgpPlayerItems[iter->iSlot];
+		while (pBought)
+		{
+			if (FClassnameIs(pBought->pev, iter->pszClassName))
+			{
+				const char* pszAmmo = pBought->pszAmmo1();
+				int iMaxAmmo = pBought->iMaxAmmo1();
+				if (pszAmmo && pszAmmo[0] && iMaxAmmo > 0)
+				{
+					int iComputedMax = pPlayer->m_pModStrategy ? pPlayer->m_pModStrategy->ComputeMaxAmmo(pszAmmo, iMaxAmmo) : iMaxAmmo;
+					pPlayer->GiveAmmo(iComputedMax, pszAmmo, iComputedMax);
+				}
+				break;
+			}
+			pBought = pBought->m_pNext;
+		}
+	}
+	else if (iter->iSlot == KNIFE_SLOT && (bHadKnifeActive || !pPlayer->m_pActiveItem))
+	{
+		pPlayer->SelectItem(iter->pszClassName);
+	}
+
+	pPlayer->BuildRebuyStruct();
 	return true;
 }
 
@@ -1680,7 +1712,7 @@ const char* KnifeTypeToAlias(int id)
 {
 	int i = 0;
 
-	while (1)
+	while (knifeInfo[i].alias)
 	{
 		if (id == knifeInfo[i].id)
 			return knifeInfo[i].alias;
@@ -1688,7 +1720,7 @@ const char* KnifeTypeToAlias(int id)
 		i++;
 	}
 
-	return NULL;
+	return "weapon_knife";
 }
 
 int AliasToGrenadeType(const char* alias)

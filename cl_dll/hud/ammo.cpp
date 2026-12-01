@@ -131,17 +131,24 @@ void WeaponsResource :: LoadWeaponSprites( WEAPON *pWeapon )
 				char* buffer = (char*)gEngfuncs.COM_LoadFile((char*)sz, 5, nullptr);
 				char szSpriteName[32]{};
 				int x, y, w, h;
-				if (buffer && sscanf(buffer, "%s %d %d %d %d", szSpriteName, &x, &y, &w, &h) == 5)
+				bool bLoadedLegacy = false;
+				if (buffer && sscanf(buffer, "%31s %d %d %d %d", szSpriteName, &x, &y, &w, &h) == 5)
 				{
 					sprintf(sz, "sprites/%s.spr", szSpriteName);
 					pWeapon->hInactive = pWeapon->hActive = SPR_Load(sz);
-					pWeapon->rcInactive = pWeapon->rcActive = { x, x + w, y, y + h };
-
-					gHR.iHistoryGap = max(gHR.iHistoryGap, pWeapon->rcActive.bottom - pWeapon->rcActive.top);
+					if (pWeapon->hActive)
+					{
+						pWeapon->rcInactive = pWeapon->rcActive = { x, x + w, y, y + h };
+						gHR.iHistoryGap = max(gHR.iHistoryGap, pWeapon->rcActive.bottom - pWeapon->rcActive.top);
+						bLoadedLegacy = true;
+					}
 				}
 
-				gEngfuncs.COM_FreeFile(buffer);
-				return;
+				if (buffer)
+					gEngfuncs.COM_FreeFile(buffer);
+				if (bLoadedLegacy)
+					return;
+				sprintf(sz, "sprites/%s.txt", pWeapon->szName);
 			}
 		}
 	}
@@ -847,13 +854,13 @@ int CHudAmmo::MsgFunc_WeaponList2(const char* pszName, int iSize, void* pbuf)
 	strncpy(Weapon.szName, reader.ReadString(), MAX_WEAPON_NAME);
 	Weapon.iAmmoType = reader.ReadShort();
 
-	Weapon.iMax1 = reader.ReadByte();
-	if (Weapon.iMax1 == 255)
+	Weapon.iMax1 = reader.ReadShort();
+	if (Weapon.iMax1 < 0 || Weapon.iMax1 == 65535)
 		Weapon.iMax1 = -1;
 
 	Weapon.iAmmo2Type = reader.ReadShort();
-	Weapon.iMax2 = reader.ReadByte();
-	if (Weapon.iMax2 == 255)
+	Weapon.iMax2 = reader.ReadShort();
+	if (Weapon.iMax2 < 0 || Weapon.iMax2 == 65535)
 		Weapon.iMax2 = -1;
 
 	Weapon.iSlot = reader.ReadChar();

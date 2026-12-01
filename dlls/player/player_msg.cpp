@@ -270,9 +270,9 @@ void WriteWeaponInfo(CBasePlayer *pPlayer, const ItemInfo &II)
 	MESSAGE_BEGIN(MSG_ONE, gmsgWeaponList2, NULL, pPlayer->pev);
 	WRITE_STRING(pszName);
 	WRITE_SHORT(CBasePlayer::GetAmmoIndex(II.pszAmmo1));
-	WRITE_BYTE(II.iMaxAmmo1);
+	WRITE_SHORT(II.iMaxAmmo1);
 	WRITE_SHORT(CBasePlayer::GetAmmoIndex(II.pszAmmo2));
-	WRITE_BYTE(II.iMaxAmmo2);
+	WRITE_SHORT(II.iMaxAmmo2);
 	WRITE_BYTE(II.iSlot);
 	WRITE_BYTE(II.iPosition);
 	WRITE_SHORT(II.iId);

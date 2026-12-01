@@ -17,9 +17,12 @@ GNU General Public License for more details.
 #define STDLIB_H
 
 #include <stdarg.h>
-#ifndef XASH_SDL
+#if !defined(XASH_SDL) || defined(XASH_SKIPCRTLIB)
 #include <string.h>
 #include <ctype.h>
+#ifndef _WIN32
+#include <strings.h>
+#endif
 #endif
 
 // timestamp modes

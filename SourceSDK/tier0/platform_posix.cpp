@@ -410,7 +410,11 @@ PLATFORM_INTERFACE void* Plat_Alloc( unsigned long size )
 
 PLATFORM_INTERFACE void* Plat_Realloc( void *ptr, unsigned long size )
 {
+#ifdef NO_MALLOC_OVERRIDE
+	void *pRet = realloc( ptr, size );
+#else
 	void *pRet = g_pMemAlloc->Realloc( ptr, size );
+#endif
 	if ( pRet )
 	{
 		return pRet;
@@ -425,7 +429,11 @@ PLATFORM_INTERFACE void* Plat_Realloc( void *ptr, unsigned long size )
 
 PLATFORM_INTERFACE void Plat_Free( void *ptr )
 {
+#ifdef NO_MALLOC_OVERRIDE
+	free( ptr );
+#else
 	g_pMemAlloc->Free( ptr );
+#endif
 }
 
 
@@ -794,7 +802,7 @@ static struct RememberedAlloc_t *FindAddress( void *pAdr, int *pHash = NULL )
 	return NULL;
 }
 
-#ifdef LINUX
+#if defined(LINUX) && (!defined(__GLIBC__) || __GLIBC__ < 2 || (__GLIBC__ == 2 && __GLIBC_MINOR__ < 34))
 static void *MallocHook( size_t, const void * );
 static void FreeHook( void*, const void * );
 static void *ReallocHook( void *ptr, size_t size, const void *caller );
@@ -814,7 +822,7 @@ static void InstallHooks( void )
 	__realloc_hook = ReallocHook;
 
 }
-#elif OSX
+#elif defined(OSX) || defined(LINUX)
 
 
 static void RemoveHooks( void )

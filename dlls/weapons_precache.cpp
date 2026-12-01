@@ -213,6 +213,22 @@ void W_Precache()
 	PRECACHE_SOUND("items/weapondrop1.wav");	// weapon falls to the ground
 	PRECACHE_SOUND("weapons/generic_reload.wav");
 
+	// Precache CSN:Z Super Weapon shared event and helper entities at map load so
+	// clients always receive valid event indices on connect without exhausting MAX_MODELS.
+	PRECACHE_EVENT(1, "events/csnz_super.sc");
+	UTIL_PrecacheOther("csnz_projectile");
+	UTIL_PrecacheOther("csnz_vortex_field");
+
+	// Pre-register common CSO/CSN:Z custom ammo names so GetAmmoIndex always succeeds.
+	static const char *const kExtraAmmoNames[] = {
+		"50BMG", "ammo_50bmg", "46mm", "556Nato2", "762NatoBox",
+		"Plasma", "Energy", "Fuel", "CannonAmmo", "Spear",
+		"Arrow", "Bolts", "Rocket", "40mm", "RailAmmo", "DrillAmmo",
+		"GungnirAmmo", "VoidAmmo", "LaserAmmo", "ChainsawGas"
+	};
+	for (const char *szAmmo : kExtraAmmoNames)
+		AddAmmoNameToAmmoRegistry(szAmmo);
+
     g_pModRunning->W_Precache();
 }
 

@@ -35,6 +35,9 @@ GNU General Public License for more details.
 #include <utility>
 #include <algorithm>
 #include <memory>
+#ifndef _WIN32
+#include <unistd.h>
+#endif
 
 #ifdef XASH_SDL
 #include <SDL.h>
@@ -527,6 +530,37 @@ void ImGui_ImplGL_ReloadFonts()
 
     ImGui_ImplGL_ClearFontCache();
 	
+	// Build merged glyph ranges covering Latin, full Vietnamese diacritics, and CJK fallback
+	static ImVector<ImWchar> s_GlyphRanges;
+	s_GlyphRanges.clear();
+	ImFontGlyphRangesBuilder builder;
+	builder.AddRanges(io.Fonts->GetGlyphRangesDefault());
+	builder.AddRanges(io.Fonts->GetGlyphRangesVietnamese());
+	builder.AddRanges(io.Fonts->GetGlyphRangesChineseSimplifiedCommon());
+	builder.BuildRanges(&s_GlyphRanges);
+
+	bool bLoadedFont = false;
+#ifdef __ANDROID__
+	// Prefer Android system Roboto / NotoSans first because external CSMoE-Full
+	// Chinese TTF packs often lack Vietnamese Extended Latin (0x1E00-0x1EFF) glyphs.
+	static const char *const kAndroidFonts[] = {
+		"/system/fonts/Roboto-Regular.ttf",
+		"/system/fonts/NotoSans-Regular.ttf",
+		"/system/fonts/DroidSans.ttf"
+	};
+	for (const char *sysFont : kAndroidFonts)
+	{
+		if (access(sysFont, R_OK) == 0)
+		{
+			if (io.Fonts->AddFontFromFileTTF(sysFont, size_pixels, NULL, s_GlyphRanges.Data))
+			{
+				bLoadedFont = true;
+				break;
+			}
+		}
+	}
+#endif
+
 	t = FS_Search( "resource/font/*.ttf", true, false );
 	if (t)
 	{
@@ -537,22 +571,41 @@ void ImGui_ImplGL_ReloadFonts()
 			auto file = FS_MapFile(filename, &length, false);
 			if (!file || length <= 0)
 				continue;
-            ImFontConfig cfg = {};
-            cfg.FontDataOwnedByAtlas = false;
-			auto font = io.Fonts->AddFontFromMemoryTTF((void *)file, length, size_pixels, &cfg, io.Fonts->GetGlyphRangesChineseFull());
+			ImFontConfig cfg = {};
+			cfg.FontDataOwnedByAtlas = false;
+			if (bLoadedFont)
+				cfg.MergeMode = true;
+			if (io.Fonts->AddFontFromMemoryTTF((void *)file, length, size_pixels, &cfg, s_GlyphRanges.Data))
+				bLoadedFont = true;
 		}
 		Mem_Free(t);
 	}
-	else
+
+	if (!bLoadedFont)
 	{
 #ifdef _WIN32
 		char buffer[MAX_PATH];
 		GetSystemDirectoryA(buffer, sizeof(buffer));
-		strcat(buffer, "\\..\\Fonts\\simhei.ttf");
-		auto font = io.Fonts->AddFontFromFileTTF(buffer, size_pixels, NULL, io.Fonts->GetGlyphRangesChineseFull());
-#endif
-#ifdef TARGET_OS_MAC
-		auto font = io.Fonts->AddFontFromFileTTF("/System/Library/Fonts/PingFang.ttc", size_pixels, NULL, io.Fonts->GetGlyphRangesChineseFull());
+		strcat(buffer, "\\..\\Fonts\\segoeui.ttf");
+		if (!io.Fonts->AddFontFromFileTTF(buffer, size_pixels, NULL, s_GlyphRanges.Data))
+		{
+			GetSystemDirectoryA(buffer, sizeof(buffer));
+			strcat(buffer, "\\..\\Fonts\\arial.ttf");
+			io.Fonts->AddFontFromFileTTF(buffer, size_pixels, NULL, s_GlyphRanges.Data);
+		}
+#elif defined(TARGET_OS_MAC)
+		io.Fonts->AddFontFromFileTTF("/System/Library/Fonts/Helvetica.ttc", size_pixels, NULL, s_GlyphRanges.Data);
+#elif !defined(__ANDROID__)
+		static const char *const kLinuxFonts[] = {
+			"/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+			"/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+			"/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
+		};
+		for (const char *lf : kLinuxFonts)
+		{
+			if (access(lf, R_OK) == 0 && io.Fonts->AddFontFromFileTTF(lf, size_pixels, NULL, s_GlyphRanges.Data))
+				break;
+		}
 #endif
 	}
 

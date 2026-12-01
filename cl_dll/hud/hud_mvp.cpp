@@ -36,13 +36,13 @@ void CHudMVP::InitHUDData()
 	memset(m_wszGameTime, 0, sizeof(m_wszGameTime));
 	memset(m_wszTitle, 0, sizeof(m_wszTitle));
 
-	strcpy(m_wszLabel[0], "杀敌数");
-	strcpy(m_wszLabel[1], "助攻");
-	strcpy(m_wszLabel[2], "感染");
+	strcpy(m_wszLabel[0], "Hạ gục");
+	strcpy(m_wszLabel[1], "Hỗ trợ");
+	strcpy(m_wszLabel[2], "Lây nhiễm");
 
-	strcpy(m_szScoreType[0], "杀敌");
-	strcpy(m_szScoreType[1], "助攻");
-	strcpy(m_szScoreType[2], "感染");
+	strcpy(m_szScoreType[0], "mạng");
+	strcpy(m_szScoreType[1], "hỗ trợ");
+	strcpy(m_szScoreType[2], "lây nhiễm");
 }
 
 int CHudMVP::MsgFunc_MVPInfo(const char* pszName, int iSize, void* pbuf)
@@ -113,44 +113,44 @@ void CHudMVP::UpdateData(int type, int bombhandler)
 		if (!IsZombieMod())
 		{
 			if (bombhandler)
-				sprintf(m_wszTitle, "玩家%s为本场的拆弹专家!", g_PlayerInfoList[bombhandler].name);
-			sprintf(m_szVictoryTitle, "T阵营 胜利");
+				snprintf(m_wszTitle, sizeof(m_wszTitle), "Người chơi %s là chuyên gia gỡ bom của vòng này!", g_PlayerInfoList[bombhandler].name);
+			snprintf(m_szVictoryTitle, sizeof(m_szVictoryTitle), "Đội T Chiến Thắng");
 		}
 		else
-			sprintf(m_szVictoryTitle, "僵尸胜利");
+			snprintf(m_szVictoryTitle, sizeof(m_szVictoryTitle), "Zombie Chiến Thắng");
 		break;
 	case 2:
 	case 4:
 		if (!IsZombieMod())
 		{
 			if (bombhandler)
-				sprintf(m_wszTitle, "玩家%s为本场的爆破高手!", g_PlayerInfoList[bombhandler].name);
-			sprintf(m_szVictoryTitle, "CT阵营 胜利");
+				snprintf(m_wszTitle, sizeof(m_wszTitle), "Người chơi %s là cao thủ đặt bom của vòng này!", g_PlayerInfoList[bombhandler].name);
+			snprintf(m_szVictoryTitle, sizeof(m_szVictoryTitle), "Đội CT Chiến Thắng");
 		}
 		else
-			sprintf(m_szVictoryTitle, "人类胜利");
+			snprintf(m_szVictoryTitle, sizeof(m_szVictoryTitle), "Con Người Chiến Thắng");
 		break;
 	default:
 		break;
 	}
 
-	snprintf(m_wszGameTime, sizeof(m_wszGameTime), "当前关卡进行时间： %d:%02d", m_iRoundTime / 60, m_iRoundTime % 60);
+	snprintf(m_wszGameTime, sizeof(m_wszGameTime), "Thời gian vòng đấu: %d:%02d", m_iRoundTime / 60, m_iRoundTime % 60);
 
 	if (!bombhandler)
 	{
 		bool bIsZbWin = IsZombieMod() && (m_iType == 1);
 		if (m_MVPData[0][0].iIndex && m_MVPData[0][0].iData > 0 && m_MVPData[0][0].iData >= m_MVPData[1][0].iData && m_MVPData[0][0].iData >= m_MVPData[2][0].iData)
-			snprintf(m_wszTitle, sizeof(m_wszGameTime), "玩家%s为本场的杀敌王牌", g_PlayerInfoList[m_MVPData[0][0].iIndex].name);
+			snprintf(m_wszTitle, sizeof(m_wszTitle), "Người chơi %s là Vua hạ gục của vòng này!", g_PlayerInfoList[m_MVPData[0][0].iIndex].name);
 		else if (m_MVPData[1][0].iIndex && m_MVPData[1][0].iData > 0 && m_MVPData[1][0].iData >= m_MVPData[2][0].iData)
-			snprintf(m_wszTitle, sizeof(m_wszGameTime), "玩家%s为本场的助攻王牌", g_PlayerInfoList[m_MVPData[1][0].iIndex].name);
+			snprintf(m_wszTitle, sizeof(m_wszTitle), "Người chơi %s là Vua hỗ trợ của vòng này!", g_PlayerInfoList[m_MVPData[1][0].iIndex].name);
 		else if (bIsZbWin && m_MVPData[2][0].iIndex && m_MVPData[2][0].iData > 0)
-			snprintf(m_wszTitle, sizeof(m_wszGameTime), "玩家%s为本场的僵尸王牌!", g_PlayerInfoList[m_MVPData[2][0].iIndex].name);
+			snprintf(m_wszTitle, sizeof(m_wszTitle), "Người chơi %s là Vua Zombie của vòng này!", g_PlayerInfoList[m_MVPData[2][0].iIndex].name);
 	}
 
 	if (IsZombieMod())
-		strcpy(m_wszLabel[0], "击毙僵尸");
+		strcpy(m_wszLabel[0], "Diệt Zombie");
 	else
-		strcpy(m_wszLabel[0], "杀敌数");
+		strcpy(m_wszLabel[0], "Hạ gục");
 }
 
 int CHudMVP::VidInit()

@@ -203,7 +203,7 @@ void CBaseUI::Start(struct cl_enginefuncs_s *engineFuncs, int interfaceVersion) 
 		chromeController = (IHTMLChromeController *)m_FactoryList[3](HTML_CHROME_CONTROLLER_INTERFACE_VERSION, NULL);
 	BaseUI_BootLog("[BOOT] VGui2: staticSurface->Init\n");
 	staticSurface->Init(staticPanel->GetVPanel(), chromeController);
-	staticSurface->SetLanguage("schinese");
+	staticSurface->SetLanguage("vietnamese");
 	staticSurface->IgnoreMouseVisibility(true);
 
 	BaseUI_BootLog("[BOOT] VGui2: LoadScheme TrackerScheme.res\n");

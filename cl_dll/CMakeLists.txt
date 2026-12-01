@@ -494,6 +494,14 @@ set (HLWPN_SRCS
 	../dlls/wpn_shared/wpn_recoilblitz.cpp
 	../dlls/wpn_shared/knife_summonknife.cpp
 	../dlls/wpn_shared/wpn_m3dragon.cpp
+
+	# Iconic CSN:Z / CSO Weapon Series (44 additional weapons)
+	../dlls/wpn_shared/wpn_csnz_balrog.cpp
+	../dlls/wpn_shared/wpn_csnz_janus.cpp
+	../dlls/wpn_shared/wpn_csnz_thanatos.cpp
+	../dlls/wpn_shared/wpn_csnz_skull_crow_vulcanus.cpp
+	../dlls/wpn_shared/wpn_csnz_transcendent.cpp
+	../dlls/wpn_shared/wpn_csnz_specials.cpp
 	)
 
 set (HUD_SRCS

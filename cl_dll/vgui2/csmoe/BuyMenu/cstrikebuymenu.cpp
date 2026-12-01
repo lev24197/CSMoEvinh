@@ -110,14 +110,14 @@ void CCSBaseBuyMenu::GotoMenu(int iMenu)
 
 	case MENU_BUY_RIFLE:
 	{
-		command = "VGUI_BuyMenu_Show 2";
+		command = "VGUI_BuyMenu_Show 3";
 
 		break;
 	}
 
 	case MENU_BUY_SUBMACHINEGUN:
 	{
-		command = "VGUI_BuyMenu_Show 3";
+		command = "VGUI_BuyMenu_Show 2";
 
 		break;
 	}

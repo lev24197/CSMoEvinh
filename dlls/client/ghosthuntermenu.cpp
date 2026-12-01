@@ -18,8 +18,8 @@ namespace sv {
         ImMenu(adminid, [round = g_pGameRules->m_iTotalRoundsPlayed](auto context, CBasePlayer *adminid){
             if (round != g_pGameRules->m_iTotalRoundsPlayed)
                 return;
-            context.begin("请选择要使用的英雄");
-            if (context.item("MasterHunter", "终极猎手"))
+            context.begin("Chọn Anh Hùng muốn sử dụng");
+            if (context.item("MasterHunter", "Thợ Săn Tối Thượng"))
             {
                 adminid->RemoveAllItems(FALSE);
                 adminid->m_bHasPrimary = false;
@@ -30,7 +30,7 @@ namespace sv {
 
                 EMIT_SOUND(adminid->edict(), CHAN_AUTO, "zombi/ghosthunterappear.wav", VOL_NORM, ATTN_NORM);
 
-                UTIL_ClientPrintAll(HUD_PRINTCENTER, "终极猎手 %s 出现了", STRING(adminid->pev->netname));
+                UTIL_ClientPrintAll(HUD_PRINTCENTER, "Thợ Săn Tối Thượng %s đã xuất hiện!", STRING(adminid->pev->netname));
 
                 MESSAGE_BEGIN(MSG_ONE, gmsgZBZMsg, nullptr, adminid->edict());
                 WRITE_BYTE(8);
@@ -38,7 +38,7 @@ namespace sv {
                 WRITE_BYTE(2);
                 MESSAGE_END();
             }
-            if (context.item("TimeHunter", "时空猎手"))
+            if (context.item("TimeHunter", "Thợ Săn Thời Không"))
             {
                 adminid->RemoveAllItems(FALSE);
                 adminid->m_bHasPrimary = false;
@@ -49,7 +49,7 @@ namespace sv {
 
                 EMIT_SOUND(adminid->edict(), CHAN_AUTO, "CK_WPN/WEAPON/DualStinger/HumanBossAppear.wav", VOL_NORM, ATTN_NORM);
 
-                UTIL_ClientPrintAll(HUD_PRINTCENTER, "时空猎手 %s 出现了", STRING(adminid->pev->netname));
+                UTIL_ClientPrintAll(HUD_PRINTCENTER, "Thợ Săn Thời Không %s đã xuất hiện!", STRING(adminid->pev->netname));
 
                 MESSAGE_BEGIN(MSG_ONE, gmsgZBZMsg, nullptr, adminid->edict());
                 WRITE_BYTE(8);
@@ -57,7 +57,7 @@ namespace sv {
                 WRITE_BYTE(2);
                 MESSAGE_END();
             }
-            if (context.item("AsceticHero", "圣拳猎手"))
+            if (context.item("AsceticHero", "Thánh Quyền Anh Hùng"))
             {
                 adminid->RemoveAllItems(FALSE);
                 adminid->m_bHasPrimary = false;
@@ -68,7 +68,7 @@ namespace sv {
 
                 EMIT_SOUND(adminid->edict(), CHAN_AUTO, "zombi/ghosthunterappear.wav", VOL_NORM, ATTN_NORM);
 
-                UTIL_ClientPrintAll(HUD_PRINTCENTER, "圣拳猎手 %s 出现了", STRING(adminid->pev->netname));
+                UTIL_ClientPrintAll(HUD_PRINTCENTER, "Thánh Quyền Anh Hùng %s đã xuất hiện!", STRING(adminid->pev->netname));
 
                 MESSAGE_BEGIN(MSG_ONE, gmsgZBZMsg, nullptr, adminid->edict());
                 WRITE_BYTE(8);
@@ -76,7 +76,7 @@ namespace sv {
                 WRITE_BYTE(2);
                 MESSAGE_END();
             }
-            if (context.item("HealHunter", "救赎猎手"))
+            if (context.item("HealHunter", "Thợ Săn Cứu Rỗi"))
             {
                 adminid->RemoveAllItems(FALSE);
                 adminid->m_bHasPrimary = false;
@@ -87,7 +87,7 @@ namespace sv {
 
                 EMIT_SOUND(adminid->edict(), CHAN_AUTO, "CK_WPN/WEAPON/HeartStimulater/Fist_Select.wav", VOL_NORM, ATTN_NORM);
 
-                UTIL_ClientPrintAll(HUD_PRINTCENTER, "救赎猎手 %s 出现了", STRING(adminid->pev->netname));
+                UTIL_ClientPrintAll(HUD_PRINTCENTER, "Thợ Săn Cứu Rỗi %s đã xuất hiện!", STRING(adminid->pev->netname));
 
                 MESSAGE_BEGIN(MSG_ONE, gmsgZBZMsg, nullptr, adminid->edict());
                 WRITE_BYTE(8);
@@ -95,26 +95,7 @@ namespace sv {
                 WRITE_BYTE(2);
                 MESSAGE_END();
             }
-            /*if (context.item("MechanicHero", "机械猎手"))
-            {
-                adminid->RemoveAllItems(FALSE);
-                adminid->m_bHolsterDisabled = false;
-                SET_CLIENT_KEY_VALUE(adminid->entindex(), GET_INFO_BUFFER(adminid->edict()), "model", "mechanichero");
-                adminid->SetNewPlayerModel("models/player/mechanichero/mechanichero.mdl");
-                adminid->GiveNamedItem("z4b_mechanicherogun");
-                adminid->GiveNamedItem("z4b_mechanicxm214");
-                adminid->GiveNamedItem("z4b_mechanichand");
-
-                EMIT_SOUND(adminid->edict(), CHAN_AUTO, "zombi/ghosthunterappear.wav", VOL_NORM, ATTN_NORM);
-
-                UTIL_ClientPrintAll(HUD_PRINTCENTER, "机械猎手 %s 出现了", STRING(adminid->pev->netname));
-
-                MESSAGE_BEGIN(MSG_ONE, gmsgZBZMsg, nullptr, adminid->edict());
-                WRITE_BYTE(8);
-                WRITE_BYTE(6);
-                WRITE_BYTE(2);
-                MESSAGE_END();
-            }*/
+            /* MechanicHero disabled */
             context.end(adminid);
         });
     }

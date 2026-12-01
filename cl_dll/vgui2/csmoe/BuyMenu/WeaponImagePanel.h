@@ -5,6 +5,7 @@
 #pragma once
 #endif
 
+#include <cstddef>
 #include <vgui/IScheme.h>
 #include <vgui_controls/Button.h>
 #include <vgui_controls/ImagePanel.h>
@@ -21,7 +22,7 @@ public:
 	virtual void PaintBackground() override;
 
 	void SetWeapon(const char *weapon);
-	void SetWeapon(nullptr_t);
+	void SetWeapon(std::nullptr_t);
 private:
 	virtual void SetImage(vgui2::IImage *image) override { return BaseClass::SetImage(image); }
 	virtual void SetImage(const char *imageName) override { return BaseClass::SetImage(imageName); }

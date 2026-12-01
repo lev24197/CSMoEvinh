@@ -396,7 +396,21 @@ BOOL CBasePlayerWeapon :: DefaultDeploy( const char *szViewModel, const char *sz
 	if ( !CanDeploy() )
 		return FALSE;
 
-	gEngfuncs.CL_LoadModel( szViewModel, &m_pPlayer->pev->viewmodel );
+	if ( !szViewModel || !szViewModel[0] || !gEngfuncs.CL_LoadModel( szViewModel, &m_pPlayer->pev->viewmodel ) )
+	{
+		const char *ext = szAnimExt ? szAnimExt : "";
+		const char *szFallbackV = "models/v_ak47.mdl";
+		int iFallbackAnim = 2;
+		const int iSlot = iItemSlot();
+		if ( iSlot == KNIFE_SLOT ) { szFallbackV = "models/v_knife.mdl"; iFallbackAnim = 3; }
+		else if ( iSlot == GRENADE_SLOT ) { szFallbackV = "models/v_hegrenade.mdl"; iFallbackAnim = 3; }
+		else if ( iSlot == PISTOL_SLOT ) { szFallbackV = "models/v_deagle.mdl"; iFallbackAnim = 5; }
+		else if ( Q_stristr( ext, "shotgun" ) ) { szFallbackV = "models/v_m3.mdl"; iFallbackAnim = 6; }
+		else if ( Q_stristr( ext, "m249" ) || Q_stristr( ext, "mg" ) || Q_stristr( ext, "m134" ) ) { szFallbackV = "models/v_m249.mdl"; iFallbackAnim = 4; }
+		else if ( Q_stristr( ext, "mp5" ) || Q_stristr( ext, "smg" ) || Q_stristr( ext, "p90" ) ) { szFallbackV = "models/v_mp5.mdl"; iFallbackAnim = 2; }
+		gEngfuncs.CL_LoadModel( szFallbackV, &m_pPlayer->pev->viewmodel );
+		iAnim = iFallbackAnim;
+	}
 
 	SendWeaponAnim( iAnim, skiplocal );
 
@@ -1596,7 +1610,7 @@ void HUD_WeaponsPostThink( local_state_s *from, local_state_s *to, usercmd_t *cm
 		// Force a fixed anim down to viewmodel
 		HUD_SendWeaponAnim(to->client.weaponanim, pWeapon->m_iId, pfrom->iuser2, 1);
 
-	if (pWeapon->m_iPrimaryAmmoType < MAX_AMMO_TYPES)
+	if (pWeapon->m_iPrimaryAmmoType >= 0 && pWeapon->m_iPrimaryAmmoType < MAX_AMMO_TYPES)
 	{
 		to->client.vuser4.x = pWeapon->m_iPrimaryAmmoType;
 		to->client.vuser4.y = player.m_rgAmmo[pWeapon->m_iPrimaryAmmoType];

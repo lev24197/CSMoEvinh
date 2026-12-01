@@ -149,6 +149,9 @@ extern cvar_t voteplayer_kick_percent;
 extern cvar_t assistaim;
 extern cvar_t randomwpn;
 extern cvar_t enhancedzombie;
+extern cvar_t afk_automove;
+extern cvar_t afk_automove_time;
+extern cvar_t free_weapons;
 
 
 void GameDLLInit();

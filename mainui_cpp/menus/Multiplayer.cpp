@@ -108,7 +108,7 @@ void UI_MultiPlayer_Menu( void )
 	if ( gMenu.m_gameinfo.gamemode == GAME_SINGLEPLAYER_ONLY )
 		return;
 #ifdef XASH_IMGUI
-	//ui::MsgBox_Open("是否要连接柑橘服务器？", std::bind(EngFuncs::ClientCmd, false, "connect z4cs.com:5555\n"));
+	//ui::MsgBox_Open("Bạn có muốn kết nối máy chủ CSMoE không?", std::bind(EngFuncs::ClientCmd, false, "connect z4cs.com:5555\n"));
 	Server_Open();
 #else
 	uiMultiPlayer.Show();

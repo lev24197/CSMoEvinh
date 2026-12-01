@@ -16,8 +16,9 @@ void EV_FireCSNZSuper(event_args_t* args)
 	AngleVectors(angles, forward, right, up);
 
 	// iparam1 = viewmodel shoot animation index (default 3 for CS rifle/pistol shoot1)
-	// iparam2 = packed RGB color (0x00RRGGBB) for muzzle dynamic light
-	// bparam1 = pistol/heavy sound style (0 = energy rifle, 1 = heavy cannon/shotgun, 2 = energy pistol)
+	// iparam2 = RGB color (supports 24-bit 0x00RRGGBB or delta-truncated 18-bit value)
+	// bparam1, bparam2 = 1-bit flags in delta.lst:
+	//   (0, 0) = energy rifle, (1, 0) = heavy cannon/shotgun, (0, 1) = MG/pistol, (1, 1) = heavy blast
 	int iAnim = args->iparam1 >= 0 ? args->iparam1 : 3;
 	int iRgb = args->iparam2;
 
@@ -29,12 +30,12 @@ void EV_FireCSNZSuper(event_args_t* args)
 	}
 
 	const char* szSound = "weapons/m4a1_unsil-1.wav";
-	if (args->bparam1 == 1)
+	if (args->bparam1 && !args->bparam2)
 		szSound = "weapons/awp1.wav";
-	else if (args->bparam1 == 2)
-		szSound = "weapons/deagle-1.wav";
-	else if (args->bparam2)
+	else if (!args->bparam1 && args->bparam2)
 		szSound = "weapons/m249-1.wav";
+	else if (args->bparam1 && args->bparam2)
+		szSound = "weapons/deagle-1.wav";
 
 	PLAY_EVENT_SOUND(szSound);
 
@@ -45,9 +46,19 @@ void EV_FireCSNZSuper(event_args_t* args)
 		{
 			dl->origin = origin + forward * 32.0f + Vector(0, 0, 16);
 			dl->radius = 160.0f;
-			dl->color.r = (iRgb >> 16) & 0xFF;
-			dl->color.g = (iRgb >> 8) & 0xFF;
-			dl->color.b = iRgb & 0xFF;
+			unsigned int u = static_cast<unsigned int>(iRgb);
+			if (u > 0xFFFF)
+			{
+				dl->color.r = (u >> 16) & 0xFF;
+				dl->color.g = (u >> 8) & 0xFF;
+				dl->color.b = u & 0xFF;
+			}
+			else
+			{
+				dl->color.r = ((u >> 10) & 0x1F) * 8 + 7;
+				dl->color.g = ((u >> 5) & 0x1F) * 8 + 7;
+				dl->color.b = (u & 0x1F) * 8 + 7;
+			}
 			dl->die = gEngfuncs.GetClientTime() + 0.08f;
 		}
 	}

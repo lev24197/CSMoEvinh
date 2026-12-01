@@ -55,9 +55,6 @@ int MoE_EntityFactory(edict_t *pent, const char *szName )
 
 	entvars_t* pev = &pent->v;
 
-	if (LuaGetClassPtr(szName, pev))
-		return 1;
-
 	auto &sfmap = MapSingleton();
 	auto iter = sfmap.find(std::string(szName));
 	if(iter != sfmap.end())
@@ -66,6 +63,18 @@ int MoE_EntityFactory(edict_t *pent, const char *szName )
 		return 0; // OK
 	}
 
+	// Case-insensitive fallback for mixed-case classnames (e.g. z4b_Frequency9)
+	for (const auto &kv : sfmap)
+	{
+		if (!Q_stricmp(kv.first.c_str(), szName))
+		{
+			(*kv.second.GetClassPtr)(pev);
+			return 0; // OK
+		}
+	}
+
+	if (LuaGetClassPtr(szName, pev))
+		return 1;
 
 	ALERT(at_warning, "MoE_EntityFactory() : Unrecognized entity %s \n", szName);
 	return -1; // NOT FOUND

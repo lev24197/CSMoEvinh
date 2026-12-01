@@ -162,7 +162,8 @@ bool CFontManager::SetFontGlyphSet(HFont font, const char *windowsFontName, int 
 				!V_stricmp( m_szLanguage, "korean" ) ||
 				!V_stricmp( m_szLanguage, "portuguese" ) ||
 				!V_stricmp( m_szLanguage, "schinese" ) ||
-				!V_stricmp( m_szLanguage, "tchinese" ) )
+				!V_stricmp( m_szLanguage, "tchinese" ) ||
+				!V_stricmp( m_szLanguage, "vietnamese" ) )
 			{
 				windowsFontName = GetForeignFallbackFontName();
 				bForceSingleFontForXbox = true;
@@ -182,6 +183,18 @@ bool CFontManager::SetFontGlyphSet(HFont font, const char *windowsFontName, int 
 		{
 			if ( winFont )
 			{
+				// If a custom font (e.g. DFYuanW9-GB) lacks Vietnamese extended Latin glyphs (Ự = 0x1EF0),
+				// prioritize a Vietnamese-capable system font for Latin+Vietnamese so every character renders uniformly.
+				if ( !V_stricmp( m_szLanguage, "vietnamese" ) && !winFont->HasChar( 0x1EF0 ) )
+				{
+					font_t *viFont = CreateOrFindWin32Font( "Roboto", tall, weight, blur, scanlines, flags );
+					if ( !viFont )
+						viFont = CreateOrFindWin32Font( "DejaVu Sans", tall, weight, blur, scanlines, flags );
+					if ( viFont && viFont != winFont )
+					{
+						m_FontAmalgams[font].AddFont( viFont, 0x0000, 0x20FF );
+					}
+				}
 				// font supports the full range of characters
 				m_FontAmalgams[font].AddFont( winFont, 0x0000, 0xFFFF );
                 AddEmojiFont(font, tall, weight, blur, scanlines, flags);

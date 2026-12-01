@@ -55,6 +55,7 @@ SOFTWARE.
 #endif
 #include "imgui_internal.h"
 
+#include <cstdint>
 #include <cstdlib>
 #include <algorithm>
 #include <iostream>

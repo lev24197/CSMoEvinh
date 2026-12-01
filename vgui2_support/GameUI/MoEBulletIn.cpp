@@ -149,15 +149,15 @@ void CCSBTEBulletin::Update_OnGui()
 
 const wchar_t* szFixedBulletinCN[] =
 {
-	L"原作者: [Creators]",
-	L"杰拉德临死前（萌殇小白白）\n",
-	L"共创人员: [Co-Creators]",
-	L"过气的维吉尔 & 血小板 & 橘子  & Rentro",
-	L"ZackMount    & 小文喵 & Titan & Mat\n",
-	L"版权所有: [Contributors]",
+	L"Tác giả gốc: [Creators]",
+	L"CSMoE Original Author (MengShang)\n",
+	L"Đồng sáng lập: [Co-Creators]",
+	L"Virgil & Platelet & Citrus & Rentro",
+	L"ZackMount & XiaoWen & Titan & Mat\n",
+	L"Đóng góp: [Contributors]",
 	L"CSMoE Team\nBTE Team\nXash3D FWGS\n",
-	L"官方组织: [Official Orgs]",
-	L"QQ群:706711420 & 贴吧:百度csoldjb吧\n",
+	L"Phiên bản Tiếng Việt: [Vietnamese Edition]",
+	L"Việt hóa đầy đủ & 181 Vũ khí CSN:Z/CSO\n",
 	L"",
 	NULL
 };
@@ -184,7 +184,7 @@ char g_szLanguage[128] = "";
 
 wchar_t* GetLanguageAuthorText(void)
 {
-	return (wchar_t*)L"CS:Mobile-Oriented Edition\n本游戏完全免费，禁止任何商业用途\n\n";
+	return (wchar_t*)L"CS:Mobile-Oriented Edition\nTrò chơi hoàn toàn miễn phí, nghiêm cấm mọi mục đích thương mại\n\n";
 }
 
 struct CCSBTEBulletin::impl_t
@@ -722,7 +722,7 @@ void CCSBTEBulletin::LoadCreator(void)
 
 	//memset(&temp, 0, sizeof(bulletin_elem));
 
-	wcscpy(temp.szTitle, L"开发人员列表");
+	wcscpy(temp.szTitle, L"Đội ngũ phát triển");
 	wcscpy(temp.szDate, L"[MoE]Creator List");
 
 	const wchar_t** ppText;

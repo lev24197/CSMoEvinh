@@ -81,26 +81,92 @@ void Client_ApperanceToModel(char* buffer, int iApperance, TeamName iTeam)
 	Q_sprintf(buffer, "models/player/%s/%s.mdl", model, model);
 }
 
+static bool PlayerModel_FileExists(const char* path)
+{
+	if (!path || !path[0])
+		return false;
+#ifndef CLIENT_DLL
+	return GET_FILE_SIZE(const_cast<char*>(path)) > 0;
+#else
+	return true;
+#endif
+}
+
+const char* PlayerModel_ResolveSafe(const char* requestedModel, TeamName iTeam, bool& outIsFemale)
+{
+	char path[128];
+	if (requestedModel && requestedModel[0])
+	{
+		Q_snprintf(path, sizeof(path), "models/player/%s/%s.mdl", requestedModel, requestedModel);
+		if (PlayerModel_FileExists(path))
+			return requestedModel;
+	}
+
+	static const char* const kStockCT[] = { "urban", "sas", "gsg9", "gign" };
+	static const char* const kStockTR[] = { "terror", "leet", "arctic", "guerilla" };
+	const char* const* fallbacks = (iTeam == TERRORIST) ? kStockTR : kStockCT;
+	for (int i = 0; i < 4; ++i)
+	{
+		Q_snprintf(path, sizeof(path), "models/player/%s/%s.mdl", fallbacks[i], fallbacks[i]);
+		if (PlayerModel_FileExists(path))
+		{
+			outIsFemale = false;
+			return fallbacks[i];
+		}
+	}
+
+	outIsFemale = false;
+	return (iTeam == TERRORIST) ? "terror" : "urban";
+}
+
+const char* PlayerModel_ResolvePathSafe(const char* requestedPath, TeamName iTeam)
+{
+	if (!requestedPath || !requestedPath[0])
+		return requestedPath;
+	if (PlayerModel_FileExists(requestedPath))
+		return requestedPath;
+
+	bool dummyFemale = false;
+	const char* safeModel = PlayerModel_ResolveSafe(nullptr, iTeam, dummyFemale);
+	static char s_fallbackPath[128];
+	Q_snprintf(s_fallbackPath, sizeof(s_fallbackPath), "models/player/%s/%s.mdl", safeModel, safeModel);
+	if (PlayerModel_FileExists(s_fallbackPath))
+		return s_fallbackPath;
+
+	if (PlayerModel_FileExists("models/player.mdl"))
+		return "models/player.mdl";
+
+	return requestedPath;
+}
+
 void PlayerModel_Precache()
 {
 	for (auto psz : sPlayerModelFiles)
-		PRECACHE_MODEL(const_cast<char*>(psz));
+	{
+		if (PlayerModel_FileExists(psz))
+			PRECACHE_MODEL(const_cast<char*>(psz));
+	}
 
 	char path[128];
 	for (int i = 1; i < NUM_APPEARANCES; i++)
 	{
 		Client_ApperanceToModel(path, i, TERRORIST);
-		PRECACHE_MODEL(path);
+		if (PlayerModel_FileExists(path))
+			PRECACHE_MODEL(path);
 
 		Client_ApperanceToModel(path, i, CT);
-		PRECACHE_MODEL(path);
+		if (PlayerModel_FileExists(path))
+			PRECACHE_MODEL(path);
 	}
 }
 
 void PlayerModel_ForceUnmodified(const Vector &vMin, const Vector &vMax)
 {
 	for (auto psz : sPlayerModelFiles)
-		ENGINE_FORCE_UNMODIFIED(force_model_specifybounds, vMin, vMax, psz);
+	{
+		if (PlayerModel_FileExists(psz))
+			ENGINE_FORCE_UNMODIFIED(force_model_specifybounds, vMin, vMax, psz);
+	}
 }
 
 CPlayerClassManager& PlayerClassManager()
@@ -152,7 +218,8 @@ void CPlayerClassManager::PlayerModel_Precache()
 	for (int i = 1; i < NUM_CLASS; i++)
 	{
 		Client_ApperanceToModel(path, i);
-		PRECACHE_MODEL(path);
+		if (PlayerModel_FileExists(path))
+			PRECACHE_MODEL(path);
 	}
 }
 
@@ -176,23 +243,31 @@ bool CPlayerClassManager::PlayerClass_IsFemale(int iApperance)
 
 void CPlayerClassManager::Client_ApperanceToModel(char* buffer, int iApperance)
 {
+	if (iApperance >= NUM_CLASS || iApperance < 1)
+		iApperance = 1;
 	auto model = gPlayerClass[iApperance].model_name;
 	Q_sprintf(buffer, "models/player/%s/%s.mdl", model, model);
 }
 
 int CPlayerClassManager::Client_ModelToApperance(const char* modelname)
 {
-	if (!strstr(modelname, "models/player/"))
+	if (!modelname)
+		return 0;
+	const char* pStart = strstr(modelname, "models/player/");
+	if (!pStart)
 		return 0;	//cannot find
-	//return back modelname
-	char name[64];
-	strcpy(name, modelname + 14);
-	name[strlen(name) - 4] = 0;
-	name[strlen(name) / 2] = 0;
+	pStart += 14;
+	const char* pSlash = strchr(pStart, '/');
+	char name[64] = {};
+	size_t len = pSlash ? static_cast<size_t>(pSlash - pStart) : strlen(pStart);
+	if (len == 0 || len >= sizeof(name))
+		return 0;
+	memcpy(name, pStart, len);
+	name[len] = '\0';
 
 	for (int i = 1; i < NUM_CLASS; i++)
 	{
-		if (!stricmp(name, gPlayerClass[i].model_name))
+		if (gPlayerClass[i].model_name && !stricmp(name, gPlayerClass[i].model_name))
 			return i;
 	}
 
@@ -233,15 +308,15 @@ int CPlayerClassManager::PlayerClass_GetNumTR()
 
 void CPlayerClassManager::SetPlayerClass(int index, char* name)
 {
-	if (index > 33 || index < 0)
+	if (index >= 33 || index < 0)
 		return;
 
 	int ClassID = Client_ModelToApperance(name);
 	
-	if (!ClassID)
+	if (!ClassID || ClassID >= (int)NUM_CLASS)
 		m_PlayerClass[index] = &m_NullClass;
-
-	m_PlayerClass[index] = &gPlayerClass[ClassID];
+	else
+		m_PlayerClass[index] = &gPlayerClass[ClassID];
 }
 
 

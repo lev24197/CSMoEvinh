@@ -66,9 +66,9 @@ PlayerMenu::PlayerMenu(const char* title, const std::function<void(CBasePlayer*,
 m_NeverExit(false), m_AutoColors(true), thisId(0), func(handler),
 isDestroying(false), items_per_page(7)
 {
-	m_OptNames[abs(MENU_BACK)].assign("返回");
-	m_OptNames[abs(MENU_MORE)].assign("更多");
-	m_OptNames[abs(MENU_EXIT)].assign("退出");
+	m_OptNames[abs(MENU_BACK)].assign("Quay lại");
+	m_OptNames[abs(MENU_MORE)].assign("Xem thêm");
+	m_OptNames[abs(MENU_EXIT)].assign("Thoát");
 }
 
 PlayerMenu::~PlayerMenu()

@@ -204,10 +204,12 @@ void CBasePlayer::SetPlayerModel(BOOL HasC4)
 	m_bIsFemale = PlayerModel_IsFemale(m_iModelName, m_iModelTeam);
 #endif
 
+	model = PlayerModel_ResolveSafe(model, m_iModelTeam, m_bIsFemale);
+
 	if (Q_strcmp(GET_KEY_VALUE(infobuffer, "model"), model))
 	{
 		SET_CLIENT_KEY_VALUE(entindex(), infobuffer, "model", model);
-		static char szModelPath[64];
+		static char szModelPath[128];
 		Q_snprintf(szModelPath, sizeof(szModelPath), "models/player/%s/%s.mdl", model, model);
 		SetNewPlayerModel(szModelPath);
 	}
@@ -1677,8 +1679,13 @@ void packPlayerItem(CBasePlayer *pPlayer, CBasePlayerItem *pItem, bool packAmmo)
 		if (packAmmo)
 		{
 			int iMax = pItem->iMaxAmmo1();
-			int iMaxCarry = pPlayer->m_pModStrategy->ComputeMaxAmmo(pItem->pszAmmo1(), iMax);
-			pWeaponBox->PackAmmo(MAKE_STRING(CBasePlayerItem::ItemInfoArray[pItem->m_iId].pszAmmo1), pPlayer->m_rgAmmo[pItem->PrimaryAmmoIndex()], iMaxCarry);
+			const char *pszAmmo = pItem->pszAmmo1();
+			int iAmmoIdx = pItem->PrimaryAmmoIndex();
+			if (pszAmmo && pszAmmo[0] && iAmmoIdx >= 0 && iAmmoIdx < MAX_AMMO_SLOTS)
+			{
+				int iMaxCarry = pPlayer->m_pModStrategy->ComputeMaxAmmo(pszAmmo, iMax);
+				pWeaponBox->PackAmmo(MAKE_STRING(pszAmmo), pPlayer->m_rgAmmo[iAmmoIdx], iMaxCarry);
+			}
 		}
 		SET_MODEL(ENT(pWeaponBox->pev), modelName);
 	}
@@ -5777,6 +5784,8 @@ void CBasePlayer::CheckPowerups(entvars_t *pev)
 
 void CBasePlayer::SetNewPlayerModel(const char *modelName)
 {
+	if (modelName && modelName[0])
+		modelName = PlayerModel_ResolvePathSafe(modelName, static_cast<TeamName>(m_iTeam));
 	SET_MODEL(edict(), modelName);
 	if (pev->flags & FL_DUCKING)
 		UTIL_SetSize(pev, VEC_DUCK_HULL_MIN, VEC_DUCK_HULL_MAX);
@@ -8840,10 +8849,12 @@ void CBasePlayer::SwitchTeam()
 
 #if PLAYER_CLASS_SYSTEM
 	m_bIsFemale = PlayerClassManager().PlayerClass_IsFemale(m_iModelName);
-	SET_CLIENT_KEY_VALUE(entindex(), GET_INFO_BUFFER(edict()), "model", PlayerClassManager().PlayerClass_GetModelName(m_iModelName));
+	const char *pszSafeSwitchModel = PlayerModel_ResolveSafe(PlayerClassManager().PlayerClass_GetModelName(m_iModelName), m_iModelTeam, m_bIsFemale);
+	SET_CLIENT_KEY_VALUE(entindex(), GET_INFO_BUFFER(edict()), "model", pszSafeSwitchModel);
 #else
 	m_bIsFemale = PlayerModel_IsFemale(m_iModelName, m_iModelTeam);
-	SET_CLIENT_KEY_VALUE(entindex(), GET_INFO_BUFFER(edict()), "model", PlayerModel_GetApperance(m_iModelName, m_iModelTeam));
+	const char *pszSafeSwitchModel = PlayerModel_ResolveSafe(PlayerModel_GetApperance(m_iModelName, m_iModelTeam), m_iModelTeam, m_bIsFemale);
+	SET_CLIENT_KEY_VALUE(entindex(), GET_INFO_BUFFER(edict()), "model", pszSafeSwitchModel);
 #endif
 
 	MESSAGE_BEGIN(MSG_ALL, gmsgTeamInfo);

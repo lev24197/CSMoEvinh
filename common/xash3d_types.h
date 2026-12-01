@@ -2,6 +2,7 @@
 #ifndef XASH_TYPES_H
 #define XASH_TYPES_H
 
+#include <stdint.h>
 #include "util/u_vector.hpp"
 
 #if U_VECTOR_SSE || U_VECTOR_NEON
