@@ -2302,11 +2302,32 @@ qboolean FS_SysFolderExists( const char *path )
 	}
 	if(!strncmp(path, "/android_asset/", 15))
 	{
+		char asset_path[MAX_SYSPATH];
+		Q_strncpy(asset_path, path + 15, sizeof(asset_path));
+		size_t len = Q_strlen(asset_path);
+		while (len > 0 && asset_path[len - 1] == '/')
+			asset_path[--len] = '\0';
+
 		AAssetManager *mgr = Android_GetAssetManager();
-		AAssetDir *assetDir = AAssetManager_openDir(mgr, path + 15);
-		const char *d_name = AAssetDir_getNextFileName( assetDir );
-		AAssetDir_close(assetDir);
-		return d_name != NULL;
+		if (mgr)
+		{
+			AAssetDir *assetDir = AAssetManager_openDir(mgr, asset_path);
+			if (assetDir)
+			{
+				const char *d_name = AAssetDir_getNextFileName( assetDir );
+				AAssetDir_close(assetDir);
+				if (d_name != NULL)
+					return true;
+			}
+		}
+
+		// AAssetDir_getNextFileName skips subdirectories; fall back to AssetManager.list()
+		stringlist_t list;
+		stringlistinit(&list);
+		Android_AssetList(&list, asset_path, stringlistappend);
+		qboolean exists = (list.numstrings > 0);
+		stringlistfreecontents(&list);
+		return exists;
 	}
 #endif
 

@@ -31,32 +31,162 @@ namespace luash
 		return KnownTypeInterfaceMapInst;
 	}
 
+	static const char* const kFallbackLuashStruct = R"lua(
+StructMetaTableCache = StructMetaTableCache or {}
+local function CreateStructMetaTable(struct_name)
+    local struct_meta = StructMetaTableCache[struct_name]
+    if not struct_meta then
+        local ok, struct_index = pcall(require, "struct/" .. struct_name)
+        if ok and struct_index then
+            struct_meta = {
+                __index = function (table, key)
+                    local offset = struct_index[key]
+                    return offset and rawget(table, offset) or rawget(table, key)
+                end,
+                __newindex = function (table, key, value)
+                    local offset = struct_index[key]
+                    if offset then table[offset] = value end
+                end
+            }
+            StructMetaTableCache[struct_name] = struct_meta
+        end
+    end
+    return struct_meta
+end
+function OnStructCreate(struct_table, struct_name)
+    local struct_meta = CreateStructMetaTable(struct_name)
+    if struct_meta then
+        setmetatable(struct_table, struct_meta)
+    end
+    return struct_table
+end
+)lua";
+
+	static const char* const kFallbackLuashClass = R"lua(
+local class_metatable = {
+    __index = function (self, key)
+        local base = rawget(self, "base")
+        return base and base[key] or nil
+    end,
+    __newindex = function (self, key, value)
+        return rawset(self, key, value)
+    end,
+}
+local object_metatable = {
+    __index = function (self, key)
+        return rawget(self.pdata, key) or (self.isa and self.isa[key]) or (self.this and self.this[key]) or nil
+    end,
+    __newindex = function (self, key, value)
+        if self.this and self.this[key] ~= nil then
+            self.this[key] = value
+            return
+        end
+        rawset(self.pdata, key, value)
+    end,
+}
+function is_base_of(base, derived)
+    while derived ~= nil do
+        if base == derived then return true end
+        derived = derived.base
+    end
+    return false
+end
+function isa(object, cls)
+    return is_base_of(cls, object and object.isa or nil)
+end
+local function table_copy(A)
+    local B = {}
+    for k, v in pairs(A) do B[k] = v end
+    return B
+end
+local function build_derive_tree(Class, Raw)
+    if not Class then return Raw end
+    local super = build_derive_tree(Class.base, Raw)
+    local ret = table_copy(super)
+    ret.isa = Class
+    ret.super = super
+    if Class.name then ret[Class.name] = ret end
+    setmetatable(ret, object_metatable)
+    return ret
+end
+function class_new(Class, This)
+    local LuaObject = build_derive_tree(Class, { this = This, pdata = {} })
+    if LuaObject.constructor then LuaObject:constructor() end
+    return LuaObject
+end
+function class_this(LuaObject)
+    return LuaObject.this or LuaObject
+end
+function class_delete(LuaObject, This)
+    if LuaObject.destructor then LuaObject:destructor() end
+    while LuaObject ~= nil do
+        LuaObject.this = nil
+        LuaObject.pdata = nil
+        LuaObject = LuaObject.super
+    end
+end
+function class(ClassName, BaseClass)
+    local Class = { name = ClassName, base = BaseClass }
+    setmetatable(Class, class_metatable)
+    return Class
+end
+)lua";
+
 	int RequireCoreLuaFunc(lua_State* L)
 	{
 		lua_getglobal(L, "require"); // #1 = require
+		if (lua_isfunction(L, -1))
+		{
+			lua_pushvalue(L, -1); // #2 = require
+			lua_pushstring(L, "core/luash_struct"); // #3 = path
+			if (lua_pcall(L, 1, 0, 0) != LUA_OK)
+				lua_pop(L, 1);
 
-		lua_pushvalue(L, -1); // #2 = require
-		lua_pushstring(L, "core/luash_struct"); // #3 = path
-		lua_call(L, 1, 0); // #1 = require
-
-		lua_pushvalue(L, -1); // #2 = require
-		lua_pushstring(L, "core/luash_class"); // #3 = path
-		lua_call(L, 1, 0); // #1 = require
-
+			lua_pushvalue(L, -1); // #2 = require
+			lua_pushstring(L, "core/luash_class"); // #3 = path
+			if (lua_pcall(L, 1, 0, 0) != LUA_OK)
+				lua_pop(L, 1);
+		}
 		lua_pop(L, 1);
+
+		// Guarantee core helpers exist even if external addons/luash/core/*.lua are absent
+		lua_getglobal(L, "OnStructCreate");
+		if (!lua_isfunction(L, -1))
+		{
+			lua_pop(L, 1);
+			if (luaL_dostring(L, kFallbackLuashStruct) != LUA_OK)
+				lua_pop(L, 1);
+		}
+		else
+		{
+			lua_pop(L, 1);
+		}
+
+		lua_getglobal(L, "class");
+		if (!lua_isfunction(L, -1))
+		{
+			lua_pop(L, 1);
+			if (luaL_dostring(L, kFallbackLuashClass) != LUA_OK)
+				lua_pop(L, 1);
+		}
+		else
+		{
+			lua_pop(L, 1);
+		}
+
 		return 0;
 	}
 
 	int OpenLibs(lua_State* L)
 	{
 		lua_pushcfunction(L, SetupTypeInterfaceTable);
-		lua_call(L, 0, 0);
+		if (lua_pcall(L, 0, 0, 0) != LUA_OK) lua_pop(L, 1);
 		lua_pushcfunction(L, SetupPtrMetaTable);
-		lua_call(L, 0, 0);
+		if (lua_pcall(L, 0, 0, 0) != LUA_OK) lua_pop(L, 1);
 		lua_pushcfunction(L, SetupCppNewDelete);
-		lua_call(L, 0, 0);
+		if (lua_pcall(L, 0, 0, 0) != LUA_OK) lua_pop(L, 1);
 		lua_pushcfunction(L, RequireCoreLuaFunc);
-		lua_call(L, 0, 0);
+		if (lua_pcall(L, 0, 0, 0) != LUA_OK) lua_pop(L, 1);
 		return 0;
 	}
 
@@ -104,16 +234,29 @@ namespace luash
 			if (lua_type(L, 2) == LUA_TSTRING)
 			{
 				lua_getglobal(L, "require"); // #N+1 = require
+				if (!lua_isfunction(L, -1))
+				{
+					lua_pop(L, 1);
+					return;
+				}
 				lua_pushlstring(L, PathPrefix.data(), PathPrefix.size()); // #N+2 = "struct/"
 				lua_pushlstring(L, name.data(), name.size()); // #N+3 = "typename"
 				lua_concat(L, 2); // #N+2 = "struct/typename"
-				lua_call(L, 1, 1);	// #N+1 = index table
-				if (!lua_isnil(L, -1))
+				if (lua_pcall(L, 1, 1, 0) != LUA_OK)
 				{
-					lua_pushvalue(L, 2); // #N+1 = N
+					lua_pop(L, 1);
+					return;
+				}
+				if (lua_istable(L, -1))
+				{
+					lua_pushvalue(L, 2); // #N+2 = N
 					lua_gettable(L, -2); // #N+2 = new N
 					lua_replace(L, 2); // #N+1 = index table
 					lua_pop(L, 1); // #N = N => new N
+				}
+				else
+				{
+					lua_pop(L, 1);
 				}
 			}
 		}

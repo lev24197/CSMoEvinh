@@ -1,0 +1,1 @@
+-- Native C++ weapon implementations are registered in dlls/ and cl_dll/ (181 weapons).

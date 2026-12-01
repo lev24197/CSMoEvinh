@@ -23,6 +23,13 @@ namespace cl {
 
 	int LuaSV_ExportCppClass(lua_State* L)
 	{
+		lua_getglobal(L, "class");
+		if (!lua_isfunction(L, -1))
+		{
+			lua_pop(L, 1);
+			return 0;
+		}
+		lua_pop(L, 1);
 
 #define CLASS_BEGIN(ClassName, BaseClassName) { \
 		using ThisClass = ClassName; \
@@ -30,7 +37,10 @@ namespace cl {
 		lua_getglobal(L, "class"); \
 		lua_pushstring(L, #ClassName); \
 		lua_getglobal(L, #BaseClassName); \
-		lua_call(L, 2, 1); \
+		if (lua_pcall(L, 2, 1, 0) != LUA_OK || !lua_istable(L, -1)) { \
+			lua_pop(L, 1); \
+			lua_newtable(L); \
+		} \
 		lua_pushstring(L, CurrentClassName); \
 		lua_setfield(L, -2, "cppclass"); \
 		lua_pushvalue(L, -1); \
